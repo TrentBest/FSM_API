@@ -370,5 +370,40 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+        [Test]
+        public void Update_ReportsOriginalCallbackExceptionToDiagnosticSubscribers()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new System.InvalidOperationException("original callback failure");
+            System.Exception reportedException = null;
+            System.Action<string, System.Exception> handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var fsm = new IntegerFSM(73, processRate: -1);
+                fsm.AddState(new IntegerFSMState(10, null, _ => throw callbackException, null));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(fsm);
+                var handle = runtime.CreateInstance(73, new TestContext());
+
+                Assert.DoesNotThrow(() => handle.Update());
+
+                Assert.That(reportedException, Is.SameAs(callbackException),
+                    "Integer-backed update diagnostics must preserve the original callback exception, matching the string-backed runtime.");
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsDestroyed, Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
