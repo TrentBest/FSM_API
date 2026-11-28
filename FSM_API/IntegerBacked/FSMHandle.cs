@@ -147,14 +147,15 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             }
             catch (Exception ex)
             {
-                var failure = new InvalidOperationException($"Integer FSMHandle {FSM_ID} failed during update.", ex);
                 if (ErrorReporter != null)
                 {
-                    ErrorReporter(failure);
+                    // Match the string-backed runtime: diagnostic subscribers receive the
+                    // original callback exception, not a wrapper that changes its type/identity.
+                    ErrorReporter(ex);
                 }
                 else
                 {
-                    Api.Error.InvokeInternalApiError($"Integer FSMHandle {FSM_ID} failed during update.", failure);
+                    Api.Error.InvokeInternalApiError($"Integer FSMHandle {FSM_ID} failed during update.", ex);
                 }
             }
         }
