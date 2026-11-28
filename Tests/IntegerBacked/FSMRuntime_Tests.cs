@@ -377,7 +377,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             var callbackException = new System.InvalidOperationException("original callback failure");
             System.Exception reportedException = null;
-            System.Action<string, System.Exception> handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
             FsmApi.Error.InstanceErrorThreshold = 5;
             FsmApi.Error.DefinitionErrorThreshold = 3;
             FsmApi.Error.OnInternalApiError += handler;
