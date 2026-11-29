@@ -616,6 +616,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// If diagnostic subscribers throw while reporting, their failures are aggregated and
             /// thrown after the queue has been drained.
             /// </remarks>
+            /// <exception cref="AggregateException">Thrown after all queued actions have been attempted when diagnostic subscribers fail.</exception>
             public static void ProcessDeferredModifications()
             {
                 var diagnosticFailures = new List<Exception>();
