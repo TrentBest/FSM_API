@@ -133,7 +133,7 @@ Documentation must explain the actual implementation—not an aspirational API:
 - Distinguish implemented, partially implemented, experimental, and planned capabilities.
 - Explain ownership, lifecycle, host scheduling, process rates, deferred mutation, diagnostics, identity, and performance without overstating guarantees.
 
-The [GUI.SVG living visual set](Visuals/README.md) now provides source-generated diagrams for ownership, lifecycle, and independent runtime representations, plus animated storyboards for adding a state and executing a transition. The generator uses the pinned GUI source revision and keeps static SVG fallbacks with accessible titles/descriptions.
+The [GUI.SVG living visual set](Visuals/README.md) now provides source-generated diagrams for ownership, lifecycle, and independent runtime representations, plus animated storyboards for adding a state, executing a transition, and observing definition-level process-rate scheduling. The generator uses the pinned GUI source revision and keeps static SVG fallbacks with accessible titles/descriptions.
 
 **Generated API artifacts need reconciliation:** the committed `api/` YAML and `_site/` HTML snapshots still contain older metadata (including the former `FSM_API.Error` surface and the incorrect “consecutive errors” threshold wording). The DocFX workflow regenerates API metadata and the site from source, but those tracked snapshots must either be regenerated from the final 2.0 candidate or removed from version control so they cannot be mistaken for current documentation. The Pages artifact—not the stale committed snapshot—is the rendered reference to validate.
 
