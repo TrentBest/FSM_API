@@ -126,10 +126,11 @@ title: FSM_API — Behavior, made visible
     <a class="fsm-path" href="Documentation/User%20Guide/00_Introduction.md"><strong>04 · Understand</strong><span>What finite state machines are, and when they are useful.</span></a>
     <a class="fsm-path" href="Documentation/User%20Guide/03_Getting_Started_CSharp.md"><strong>05 · Build</strong><span>Create behavior in ordinary C# — no game engine required.</span></a>
     <a class="fsm-path" href="Documentation/User%20Guide/01_Core_Concepts.md"><strong>06 · Explore the engine</strong><span>Definitions, instances, contexts, transitions, and lifecycle.</span></a>
-    <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>07 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
-    <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>08 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
-    <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>09 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
-    <a class="fsm-path" href="https://github.com/TrentBest/FSM_API/issues"><strong>10 · Participate</strong><span>Ask questions, report problems, propose improvements, and help shape the library.</span></a>
+    <a class="fsm-path" href="Documentation/Visuals/README.md"><strong>07 · Watch the model</strong><span>Animated SVGs make ownership, lifecycle, runtime representations, and transition timing visible.</span></a>
+    <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>08 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
+    <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>09 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
+    <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>10 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
+    <a class="fsm-path" href="https://github.com/TrentBest/FSM_API/issues"><strong>11 · Participate</strong><span>Ask questions, report problems, propose improvements, and help shape the library.</span></a>
   </nav>
 </div>
 
@@ -163,6 +164,6 @@ FSM_API is deliberately a small, framework-independent behavior layer. It is not
 
 ## The next experiment
 
-Start with the [C# getting-started guide](Documentation/User%20Guide/03_Getting_Started_CSharp.md), inspect the [generated API reference](https://trentbest.github.io/FSM_API/TheSingularityWorkshop.FSM_API.html), then follow the code and tests behind any behavior that matters to your application.
+Start with the [C# getting-started guide](Documentation/User%20Guide/03_Getting_Started_CSharp.md), watch the [GUI.SVG living diagrams](Documentation/Visuals/README.md), inspect the [generated API reference](https://trentbest.github.io/FSM_API/TheSingularityWorkshop.FSM_API.html), then follow the code and tests behind any behavior that matters to your application.
 
 <sub>The interactive model is a teaching aid. Source code, tests, benchmark provenance, and generated API reference remain authoritative.</sub>
