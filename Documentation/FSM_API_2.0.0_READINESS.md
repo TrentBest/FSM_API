@@ -82,9 +82,9 @@ Known differences are not to be hidden by generic claims of parity:
 - String-backed counters are static/shared; their getters now return snapshot copies.
 - Integer-backed counters are runtime-local and their getters also return snapshot copies.
 - The concise reset surface clears string-backed counters but leaves threshold configuration unchanged; integer resets are per instance/per definition and do not expose a global reset.
-- String definition counters are keyed by definition name alone, so same-named definitions in different processing groups currently share one counter; this identity policy remains an explicit 2.0 decision.
+- String definition counters are now keyed by definition name and processing group. The compatibility getter aggregates by name; an identity-keyed getter and group-specific reset overload provide exact scope. `FSMDefinitionIdentity` is runtime-local diagnostic identity, not a persistence key.
 - Threshold settings are shared, but cleanup scheduling differs between the two runtimes.
-- Multi-handle threshold ordering, same-name definitions across string processing groups, cross-runtime effects of static counters, and diagnostic subscribers that throw still need focused characterization and regression tests. Snapshot isolation, invalid-argument reporting, subscriber exception propagation, and Reset threshold preservation have been added to the current PR's tests but are not yet validated on its final head.
+- Multi-handle threshold ordering, cross-runtime effects of static counters, multi-handle threshold ordering, and diagnostic subscribers that throw still need focused characterization and regression tests. Group-aware definition identity, exact reset, and definition destruction isolation now have characterization tests on the current PR. Snapshot isolation, invalid-argument reporting, subscriber exception propagation, and Reset threshold preservation have been added to the current PR's tests but are not yet validated on its final head.
 
 Choose the intended contract before changing these behaviors. Tests must lock the selected semantics down.
 
