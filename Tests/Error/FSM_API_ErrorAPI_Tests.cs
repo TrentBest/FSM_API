@@ -718,7 +718,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             var handleA = FsmApi.Create.CreateInstance(definitionA, new MockStateContext("Idle", definitionA), group);
             var handleB = FsmApi.Create.CreateInstance(definitionB, new MockStateContext("Idle", definitionB), group);
 
-            FSM_API.Error.InternalApiErrorEventHandler throwingSubscriber =
+            LegacyApi.Error.InternalApiErrorEventHandler throwingSubscriber =
                 (_, __) => throw new InvalidOperationException("diagnostic subscriber failure");
 
             try
