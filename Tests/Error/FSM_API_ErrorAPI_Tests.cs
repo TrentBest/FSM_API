@@ -453,12 +453,77 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         }
 
         [Test]
-        public void DefinitionErrorCounts_ShareNameAcrossGroups_CurrentImplementationCharacterization()
+        public void DefinitionErrorCounts_IsolateSameNameAcrossProcessingGroups()
         {
             FsmApi.Error.InvokeDefinitionError("SameName", "GroupA");
             FsmApi.Error.InvokeDefinitionError("SameName", "GroupB");
 
-            Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["SameName"], Is.EqualTo(2));
+            var exactCounts = FsmApi.Error.GetDefinitionErrorCountsByIdentity();
+            Assert.That(exactCounts.Count, Is.EqualTo(2));
+            Assert.That(exactCounts[new FSMDefinitionIdentity("SameName", "GroupA")], Is.EqualTo(1));
+            Assert.That(exactCounts[new FSMDefinitionIdentity("SameName", "GroupB")], Is.EqualTo(1));
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["SameName"], Is.EqualTo(2),
+                "The compatibility getter aggregates the independent group counters by name.");
+        }
+
+        [Test]
+        public void ResetDefinitionErrorCount_WithGroupResetsOnlyMatchingIdentity()
+        {
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupA");
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupB");
+
+            FsmApi.Error.ResetDefinitionErrorCount("SameName", "GroupA");
+
+            var exactCounts = FsmApi.Error.GetDefinitionErrorCountsByIdentity();
+            Assert.That(exactCounts.ContainsKey(new FSMDefinitionIdentity("SameName", "GroupA")), Is.False);
+            Assert.That(exactCounts.ContainsKey(new FSMDefinitionIdentity("SameName", "GroupB")), Is.True);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["SameName"], Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ResetDefinitionErrorCount_ByNameClearsAllProcessingGroups()
+        {
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupA");
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupB");
+
+            FsmApi.Error.ResetDefinitionErrorCount("SameName");
+
+            Assert.That(FsmApi.Error.GetDefinitionErrorCountsByIdentity(), Is.Empty);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+        }
+
+        [Test]
+        public void DestroyFiniteStateMachine_ClearsOnlyMatchingDefinitionIdentity()
+        {
+            const string definitionName = "ErrorAPI.SameName";
+            const string groupA = "ErrorAPI.GroupA";
+            const string groupB = "ErrorAPI.GroupB";
+            FsmApi.Create.CreateProcessingGroup(groupA);
+            FsmApi.Create.CreateProcessingGroup(groupB);
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: groupA)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: groupB)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+
+                FsmApi.Error.InvokeDefinitionError(definitionName, groupA);
+                FsmApi.Error.InvokeDefinitionError(definitionName, groupB);
+
+                FsmApi.Interaction.DestroyFiniteStateMachine(definitionName, groupA);
+
+                var exactCounts = FsmApi.Error.GetDefinitionErrorCountsByIdentity();
+                Assert.That(exactCounts.ContainsKey(new FSMDefinitionIdentity(definitionName, groupA)), Is.False);
+                Assert.That(exactCounts.ContainsKey(new FSMDefinitionIdentity(definitionName, groupB)), Is.True);
+            }
+            finally
+            {
+                FsmApi.Interaction.RemoveProcessingGroup(groupA);
+                FsmApi.Interaction.RemoveProcessingGroup(groupB);
+            }
         }
 
         [Test]
