@@ -88,7 +88,7 @@ var fsmBuilder = FsmApi.Create.CreateFiniteStateMachine(
       * `processRate = 1`: Participates on every call to update its processing group (same cadence as `-1`).
       * `processRate = N` (where N > 1): Participates on every Nth call to update its processing group (e.g., `processRate = 2` means every other group update call).
       * Values below `-1` are reported through `OnInternalApiError` and coerced to `0`.
-  * `processingGroup` (string, optional): Assigns a **default processing group** name for instances created from this definition. Processing groups (e.g., "Update", "FixedUpdate", "AI\_Logic") allow you to organize and update multiple FSMs together from a single `FsmApi.Interaction.Update("GroupName")` call.
+  * `processingGroup` (string, optional): Assigns a **default processing group** name for instances created from this definition. Processing groups (e.g., "Update", "FixedUpdate", "AI\_Logic") allow you to organize and update multiple FSMs together from a single `FsmApi.Interact.Update("GroupName")` call.
       * Default: `Update`. The host application decides when to tick this group, for example from its own update loop or an explicit C# loop.
 
 -----
@@ -272,7 +272,7 @@ builder.WithProcessingGroup("GameLogic"); // Instances will default to the "Game
 
 ### How the host drives processing groups
 
-FSM_API core does not create engine-specific `Update`, `FixedUpdate`, or `LateUpdate` loops. The host chooses when to call `FsmApi.Interaction.Update(processingGroup)` and which named group to tick. Names such as `Gameplay`, `UI`, or `Physics` are conventions chosen by the application; a name like `FixedUpdate` has no special engine timing semantics inside the core library. See [Getting Started with FSM_API in pure C#](03_Getting_Started_CSharp.md) for a host-neutral example.
+FSM_API core does not create engine-specific `Update`, `FixedUpdate`, or `LateUpdate` loops. The host chooses when to call `FsmApi.Interact.Update(processingGroup)` and which named group to tick. Names such as `Gameplay`, `UI`, or `Physics` are conventions chosen by the application; a name like `FixedUpdate` has no special engine timing semantics inside the core library. See [Getting Started with FSM_API in pure C#](03_Getting_Started_CSharp.md) for a host-neutral example.
 
 -----
 
@@ -313,7 +313,7 @@ An empty builder is allowed. That example registers an unnamed definition with z
 | `AnyTransition(...)`    | Defines a global conditional rule for moving from *any* state to a specific destination state. These have higher priority than regular transitions.                                                                          |
 | `WithProcessRate(...)`  | Sets the default update frequency (`onUpdate` calls and transition checks) for instances of this FSM definition. (e.g., every tick, every N ticks, or only when manually stepped).                                          |
 | `WithName(...)`         | Assigns the unique identifier for this FSM definition blueprint.                                                                                                                                                             |
-| `WithProcessingGroup(...)` | Assigns the default processing group for instances of this FSM definition, controlling when they are collectively updated by `FsmApi.Interaction.Update("GroupName")`.                                                                 |
+| `WithProcessingGroup(...)` | Assigns the default processing group for instances of this FSM definition, controlling when they are collectively updated by `FsmApi.Interact.Update("GroupName")`.                                                                 |
 | `BuildDefinition()`     | Registers the FSM definition. May be used with a populated or empty builder.                                                                                                                                                |
 | `Build()`               | Alias for `BuildDefinition()`; useful for the parameterless `new FSMBuilder().Build()` empty-definition pattern.                                                                                                           |
 
