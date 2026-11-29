@@ -103,6 +103,13 @@ Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies.
 
     FsmApi.Error.Reset(): Clears accumulated string-backed instance and definition counts; it does not reset thresholds, integer-backed counters, or already queued threshold teardown.
 
+Runtime reset is different from a counter reset:
+
+- `FsmApi.Internal.ResetAPI()` destroys registered handles, clears definitions and processing groups, resets tick counts, and discards deferred work/pending threshold teardown. It preserves string-backed error counters as diagnostic history.
+- `FsmApi.Internal.ResetAPI(hardReset: true)` performs the same runtime cleanup and also clears string-backed error counters.
+- Neither reset invalidates or disposes caller-owned contexts, and neither changes configured thresholds.
+
+
 ✅ Benefits for a Non-Coder
 
 Even if you're not a coder, this system provides powerful benefits for your projects:
