@@ -15,7 +15,7 @@
 
 ## FSM_API 2.0.0 development status
 
-**The 2.0 development API is present on `development`, under verification, and not released.** The published NuGet package remains **1.0.13**. Do not use the 2.0 API surface as though it were available from the published 1.x package.
+**The 2.0 development API is present on `development`, under verification, and not released.** The project metadata is staged as **2.0.0-alpha.1**, but that preview has not been published; the published NuGet package remains **1.0.13**. Do not use the 2.0 API surface as though it were available from the published 1.x package.
 
 The current development surface includes the concise `FSM_API.FsmApi` facade and the authoritative `TheSingularityWorkshop.FSM_API.FsmApi` implementation. String-backed and integer-backed execution use independent registries. Definition conversion is explicit through `FsmApi.Transfer`; it does not transfer live instances. The concise facade does not expose every operation from either underlying runtime, and full behavioral and diagnostic parity remains an open release gate.
 
@@ -217,7 +217,7 @@ dotnet build FSM_API.sln -c Release
 dotnet test FSM_API.sln -c Release
 ```
 
-The library project currently targets `net10.0`, `net6.0`, `netcoreapp3.1`, `netstandard2.1`, `netstandard2.0`, and `net47`. Confirm the relevant SDK/reference packs are installed when building all target frameworks.
+The 2.0 library project currently targets `net10.0`, `netstandard2.1`, `netstandard2.0`, and `net47`. The end-of-life .NET 6 and .NET Core 3.1 targets have been removed. Confirm the relevant SDK/reference packs are installed when building all target frameworks.
 
 ---
 
@@ -234,7 +234,7 @@ The library project currently targets `net10.0`, `net6.0`, `netcoreapp3.1`, `net
 
 ## 🔬 Internal Architecture (Advanced)
 
-For academic interest or advanced debugging, the `FsmApi.Internal` namespace exposes the engine's core machinery. 
+For academic interest or advanced debugging, the nested `FsmApi.Internal` module exposes the engine's core machinery. 
 
 > **Warning:** These methods are intended for internal use. Direct modification may bypass safety checks.
 
