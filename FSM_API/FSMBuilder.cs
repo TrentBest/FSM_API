@@ -135,17 +135,20 @@ namespace TheSingularityWorkshop.FSM_API
             _initialState = string.Empty; // Will be set explicitly or default to first state during Build
         }
 
-        private static int ValidateProcessRate(int rate, string fsmName)
+        private int ValidateProcessRate(int rate, string fsmName)
         {
             if (rate >= -1)
             {
                 return rate;
             }
 
+            // Store the safe value before notifying subscribers. If a subscriber throws,
+            // the builder still cannot retain the invalid cadence.
+            _processRate = 0;
             FsmApi.Error.InvokeInternalApiError(
                 $"Invalid processRate '{rate}' for FSM '{fsmName}'. Setting to 0 (event-driven).",
                 null);
-            return 0;
+            return _processRate;
         }
 
         ///// <summary>
