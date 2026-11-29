@@ -3,9 +3,11 @@
 
 # 08\. Performance Tips & Best Practices
 
-> FSM\_API is built for **high performance and efficiency**, capable of managing hundreds or even thousands of active state machines simultaneously. Achieving optimal performance, however, also depends on how you design and integrate your FSMs. This guide provides best practices and tips to ensure your applications run smoothly.
+> FSM\_API is designed to keep runtime overhead small and support large collections of state machines. Actual throughput depends on the host loop, transition workload, context implementation, and target runtime; use reproducible benchmarks for capacity claims. This guide focuses on practices that make those costs visible and controllable.
 
-FSM\_API's core design prioritizes speed and minimal overhead. By following these guidelines, you can maximize its benefits and avoid common pitfalls that might impact performance.
+> **Performance evidence:** The archived `InitialBenchmark.md` is a historical workload observation, not a reproducible 2.0 benchmark. Do not use it as a current capacity or speed guarantee. The 2.0 release benchmark suite must record the exact commit, .NET 10 runtime, OS, hardware, build configuration, workload, warmup, measurement protocol, allocations, and GC data.
+
+FSM\_API's host-driven model makes scheduling explicit: the host decides when a processing group is updated, while each definition controls how often it participates in those calls. Avoid treating an update-call count as a wall-clock guarantee.
 
 -----
 
@@ -57,15 +59,19 @@ Transition conditions (`Func<IStateContext, bool>`) are evaluated frequently, of
   * **Prefer:** Simple property checks, boolean flags, or cached values.
   * **Order Matters:** Define your transitions from most likely/cheapest to least likely/most expensive. FSM\_API checks conditions in the order they are defined. If an early condition is met, subsequent conditions for that tick are skipped.
 
-### 3\. **Smart Use of `processRate`**
+### 3. **Smart Use of `processRate`**
 
-The `processRate` parameter (set via `FSMBuilder.WithProcessRate()` or `FsmApi.Create.CreateFiniteStateMachine()`) controls how often an FSM instance's `onUpdate` and transition conditions are evaluated. This is your primary tool for managing CPU load.
+`processRate` is a **definition-level scheduling policy** shared by every instance of that definition in its processing group. It controls how often the definition participates in calls to `FsmApi.Interaction.Update(processingGroup)`; it is not a per-handle setting and it is not a duration in milliseconds.
 
-  * **`processRate = -1`:** The scheduler processes the instance on every call to `Interaction.Update(processingGroup)`. The host still controls the timing of those calls.
-  * **`processRate = 1`:** The scheduler considers the instance on every update call for its processing group. This is the default for the runtime tick cadence described by this API.
-  * **`processRate = N` (N > 1):** The scheduler processes the instance every Nth call to `Interaction.Update(processingGroup)`. This is a count of update calls—not milliseconds or a wall-clock duration. For example, `processRate: 5` means every fifth call to update that group; if the host calls the group once per frame, that corresponds to every fifth frame.
-  * **`processRate = 0`:** Automatic group ticking skips the instance. Use explicit stepping or event/interaction APIs when you want to control evaluation yourself; do not interpret zero as a timed interval.
-  * **Values below `-1`:** The creation API coerces them to `0` and reports an internal API error. Prefer valid documented values.
+  * **`processRate = 0` (default):** No automatic group ticks. The host must explicitly evaluate the instance through the interaction API when it wants event-driven/manual processing.
+  * **`processRate = -1`:** Process on every call to `FsmApi.Interaction.Update(processingGroup)`. The host still controls when those calls happen.
+  * **`processRate = 1`:** Process on every first update call; this has the same cadence as `-1`, but uses the positive-rate counter path.
+  * **`processRate = N` (N > 1):** Process on every Nth call to update the group. For example, `processRate: 5` processes on the fifth, tenth, fifteenth, and subsequent fifth calls. If the host calls the group once per frame, that is every fifth frame.
+  * **Values below `-1`:** The factory, builder, and registration boundary report the invalid value through `OnInternalApiError` and coerce it to `0`.
+
+The cadence is counted per processing-group update call. If the host updates a group at 20 Hz, `processRate: 5` runs at 4 Hz; if the host updates it at 60 Hz, the same setting runs at 12 Hz.
+
+There is no public per-instance `SetProcessRate` method. To change a definition's cadence, rebuild that definition with the desired rate and group using `FsmApi.Create.CreateFiniteStateMachine(name, processRate, processingGroup)` and `.BuildDefinition()`. Rebuilding replaces the definition blueprint and resets its scheduling counter; supply the complete definition again.
 
 <!-- end list -->
 
@@ -95,20 +101,24 @@ As seen in **[03. Getting Started with C\#](03_Getting_Started_CSharp.md)**, pro
 <!-- end list -->
 
 ```csharp
-// In your main game loop or manager (Pure C#)
-// Update core AI every frame
-FsmApi.Interaction.Update("CoreAI");
+// In a Unity MonoBehaviour. The host owns the wall-clock schedule.
+private float _nextBackgroundUpdate;
 
-// Update background AI less frequently
-if (Time.elapsed % 0.5f == 0) // Example: update every 0.5 seconds
+private void Update()
 {
-    FsmApi.Interaction.Update("BackgroundAI");
+    FsmApi.Interaction.Update("CoreAI");
+
+    if (Time.time >= _nextBackgroundUpdate)
+    {
+        FsmApi.Interaction.Update("BackgroundAI");
+        _nextBackgroundUpdate = Time.time + 0.5f;
+    }
 }
 ```
 
 ### 2\. **Avoid Redundant FSM Updates**
 
-Ensure you only call `FsmApi.Interaction.Update("GroupName")` once per tick for each group. Multiple calls will result in redundant processing and wasted CPU cycles. The `FSM_host-specificIntegration` script is designed to handle this correctly for host-specific.
+Ensure you only call `FsmApi.Interaction.Update("GroupName")` once per tick for each group. Multiple calls will result in redundant processing and wasted CPU cycles. The host integration should own this cadence explicitly and ensure each group is updated only once per scheduled tick.
 
 ### 3\. **Batch Updates for Large Numbers of FSMs**
 
