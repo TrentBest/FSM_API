@@ -81,7 +81,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 
 The following test areas were confirmed by opening their source files during this review. These are evidence anchors, not a claim that every row above is fully covered:
 
-- `Tests/FsmApiFacadeTests.cs` — compile-and-run coverage for the root README legacy Door example and the NuGet README 2.0 LightSwitch facade example, including deferred destination-entry timing. These example checks require current-head CI validation.
+- `Tests/FsmApiFacadeTests.cs` — compile-and-run coverage for the root README legacy Door example, the NuGet README 2.0 LightSwitch facade example, definition/instance lookup through `FsmApi.Interact`, and deferred destination-entry timing. These checks require current-head CI validation.
 - `Tests/Internal/FSM_API_Internal_ResetAPI_Tests.cs` — soft reset clears runtime registrations/deferred work but preserves error history; hard reset also clears error history. These additions require current-head CI validation.
 - `Tests/Interaction/FSM_API_Interaction_Teardown_Tests.cs` — definition and processing-group teardown complete even when state exit callbacks throw; callback failures are surfaced after registry cleanup.
 - `Tests/Error/FSM_API_ErrorAPI_Tests.cs` — group-aware definition identity, exact/name-wide reset, threshold cleanup, duplicate suppression, snapshot isolation, subscriber exceptions, and queued cleanup behavior. These additions require current-head CI validation.
