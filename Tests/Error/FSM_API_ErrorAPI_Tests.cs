@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using TheSingularityWorkshop.FSM_API;
-
-using static TheSingularityWorkshop.FSM_API.FsmApi.Internal;
+using FsmApi = FSM_API.FsmApi;
+using LegacyApi = TheSingularityWorkshop.FSM_API.FSM_API;
 using TheSingularityWorkshop.FSM_API.Tests;
 
 
@@ -38,7 +38,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             FsmApi.Error.DefinitionErrorThreshold = 3;
 
             // Reset API for a clean slate, clearing FSMs and Handles
-            FsmApi.Internal.ResetAPI(true);
+            LegacyApi.Internal.ResetAPI(true);
 
             // Explicitly reset the Error API's internal state
             FsmApi.Error.Reset();
@@ -437,7 +437,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         [Test]
         public void InternalApiError_PropagatesExceptionsThrownBySubscribers()
         {
-            FSM_API.Error.InternalApiErrorEventHandler throwingSubscriber =
+            LegacyApi.Error.InternalApiErrorEventHandler throwingSubscriber =
                 (_, __) => throw new InvalidOperationException("subscriber failure");
             FsmApi.Error.OnInternalApiError += throwingSubscriber;
 
