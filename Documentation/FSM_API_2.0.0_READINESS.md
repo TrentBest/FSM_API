@@ -13,11 +13,13 @@ This is an evidence ledger, not a release authorization. A green build, a comple
 |---|---|
 | NuGet package ID | `TheSingularityWorkshop.FSM_API` |
 | Published package | `1.0.13` |
-| Development project version | `1.0.13` |
-| 2.0 API | Present on `development`; not published |
+| Development project version | `2.0.0-alpha.1` (staged, not published) |
+| 2.0 API | Present on the integration work; not published |
 | Package publication | Must remain disabled until an explicitly reviewed 2.0 release candidate and owner authorization |
 
-The development project still packs version 1.0.13 even though its source contains the 2.0 API. This is acceptable only as a non-published development artifact. Before a release candidate is considered, change the package version to an explicit prerelease such as `2.0.0-alpha.1`, verify the generated `.nupkg` metadata and README, and ensure the publishing workflow cannot mistake development artifacts for the published 1.x line.
+The project metadata is now staged as `2.0.0-alpha.1`; no package has been published. The published stable line remains `1.0.13`. The package project targets .NET 10, .NET Standard 2.1, .NET Standard 2.0, and .NET Framework 4.7. Its package rules now preserve documentation subdirectories and include SVG assets as well as Markdown and PNG files.
+
+Before a release candidate is considered, inspect the generated `.nupkg` metadata and contents, verify that every relative README/documentation link resolves inside the package, and ensure the publishing workflow cannot mistake development artifacts for the published 1.x line.
 
 Do not publish a package built from the current development state.
 
@@ -84,7 +86,7 @@ Known differences are not to be hidden by generic claims of parity:
 - The concise reset surface clears string-backed counters but leaves threshold configuration unchanged; integer resets are per instance/per definition and do not expose a global reset.
 - String definition counters are now keyed by definition name and processing group. The compatibility getter aggregates by name; an identity-keyed getter and group-specific reset overload provide exact scope. `FSMDefinitionIdentity` is runtime-local diagnostic identity, not a persistence key.
 - Threshold settings are shared, but cleanup scheduling differs between the two runtimes.
-- Multi-handle threshold ordering, cross-runtime effects of static counters, and diagnostic subscribers that throw still need focused characterization and regression tests. Group-aware definition identity, exact reset, and definition destruction isolation now have characterization tests on the current PR. Snapshot isolation, group-aware definition identity, invalid-argument reporting, subscriber exception propagation, duplicate-pending suppression, fail-safe queued cleanup, teardown after exit-callback failure, deferred-queue draining, and soft/hard ResetAPI semantics have been added to the current PR's tests but are not yet validated on its final head.
+- Multi-handle threshold ordering, diagnostic subscribers that throw, duplicate-pending suppression, fail-safe queued cleanup, teardown after exit-callback failure, deferred-queue draining, group-aware definition identity, exact reset, snapshot isolation, invalid-argument reporting, and soft/hard ResetAPI semantics now have focused regression tests on the current PR branch. These tests are not yet validated on its latest head. Cross-runtime effects of shared static counters remain a separate characterization gate.
 
 Choose the intended contract before changing these behaviors. Tests must lock the selected semantics down.
 
@@ -100,13 +102,18 @@ Choose the intended contract before changing these behaviors. Tests must lock th
 
 The visible BenchmarkDotNet measurements are historical measurements of the published 1.0.13 package, not measurements of the 2.0 candidate. A 2.0 performance claim requires reproducible paired workloads for equivalent string/integer operations, with runtime and machine provenance, allocations, throughput/latency, dense and sparse IDs, multi-handle scaling, and scheduler traversal. Do not infer a speedup from representation alone.
 
+
+### Scheduling contract
+
+The 2.0 implementation uses a definition-level process rate shared by all instances of that definition in its processing group: `0` (default) disables automatic group ticks, `-1` and `1` participate on every host update call, and positive `N > 1` participates every Nth group update call. Values below `-1` are reported and coerced to `0`. `FSMBuilder.WithName` and `WithProcessingGroup` are implemented and covered by builder tests; rebuilding an existing definition retains the requested rate and group.
+
 ## 5. Framework and package compatibility
 
 The library currently targets:
 
-`net10.0;net6.0;netcoreapp3.1;netstandard2.1;netstandard2.0;net47`
+`net10.0;netstandard2.1;netstandard2.0;net47`
 
-.NET 10 is the current SDK and test runtime. The older target frameworks are retained as compatibility targets; the current CI lane compiles them but does not execute the NUnit suite on each historical runtime. Documentation must describe that distinction and must not imply that end-of-life runtimes remain vendor-supported.
+.NET 10 is the current SDK and test runtime. The .NET 6 and .NET Core 3.1 targets have been removed because they are end-of-life. .NET Standard 2.0/2.1 and .NET Framework 4.7 remain compatibility targets; the current CI lane compiles them but does not execute the NUnit suite on each historical runtime. Documentation must describe that distinction and must not imply that end-of-life runtimes remain vendor-supported.
 
 Before release:
 
