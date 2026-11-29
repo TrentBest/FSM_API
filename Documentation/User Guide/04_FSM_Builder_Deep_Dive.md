@@ -215,6 +215,8 @@ builder.AnyTransition("Dead", ctx => ((CharacterContext)ctx).CurrentHealth <= 0)
 
 While `FsmApi.Create.CreateFiniteStateMachine()` allows you to set an initial `processRate`, you can also define or override it explicitly using `WithProcessRate()`. This method sets the definition-level cadence shared by every instance created from this FSM definition. It controls how often `onUpdate` methods and automatic transition checks run when the host updates the definition's processing group.
 
+The default is `processRate: 0`, which disables automatic group ticks. Choose `-1` for every host update call or a positive N to participate every Nth call.
+
 <a href="Visuals/Processing_Groups_And_Rates.svg" target="_blank"><img src="Visuals/Processing_Groups_And_Rates.svg" alt="Diagram showing host-driven processing-group ticks and how ProcessRate values 1, N greater than 1, and 0 affect automatic updates" width="100%" style="max-width: 100%; height: auto;"></a>
 
 **C\# Example:**
