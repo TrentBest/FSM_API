@@ -268,19 +268,22 @@ namespace FSM_API
                 remove => LegacyApi.Error.OnInternalApiError -= value;
             }
 
-            /// <summary>Raises a diagnostic notification.</summary>
+            /// <summary>Raises a diagnostic notification synchronously.</summary>
+            /// <remarks>Exceptions thrown by event subscribers propagate to the caller.</remarks>
             public static void InvokeInternalApiError(string message, Exception exception)
             {
                 LegacyApi.Error.InvokeInternalApiError(message, exception);
             }
 
             /// <summary>Reports a diagnostic message through the shared error channel.</summary>
+            /// <remarks>Delivery is synchronous; exceptions thrown by subscribers propagate to the caller.</remarks>
             public static void Report(string message, Exception exception = null)
             {
                 LegacyApi.Error.InvokeInternalApiError(message, exception);
             }
 
             /// <summary>Records an error for a specific string-backed instance.</summary>
+            /// <remarks>A null handle is reported through the diagnostic event and the method returns; it does not throw.</remarks>
             public static void InvokeInstanceError(
                 Legacy.FSMHandle handle,
                 string message,
@@ -291,6 +294,7 @@ namespace FSM_API
             }
 
             /// <summary>Records an error for a named definition.</summary>
+            /// <remarks>Invalid names or groups are reported through the diagnostic event and the method returns; it does not throw.</remarks>
             public static void InvokeDefinitionError(string fsmDefinitionName, string processingGroup)
             {
                 LegacyApi.Error.InvokeDefinitionError(fsmDefinitionName, processingGroup);
@@ -308,19 +312,21 @@ namespace FSM_API
                 LegacyApi.Error.ResetInstanceErrorCount(handle);
             }
 
-            /// <summary>Returns the live string-backed instance error-count dictionary; changes to the returned dictionary affect the backing counters.</summary>
+            /// <summary>Returns a snapshot copy of string-backed instance error counts.</summary>
+            /// <remarks>Mutating the returned dictionary does not affect internal counters.</remarks>
             public static Dictionary<Legacy.FSMHandle, int> GetErrorCounts()
             {
                 return LegacyApi.Error.GetErrorCounts();
             }
 
-            /// <summary>Returns the live string-backed definition error-count dictionary; changes to the returned dictionary affect the backing counters.</summary>
+            /// <summary>Returns a snapshot copy of string-backed definition error counts.</summary>
+            /// <remarks>The current string-backed definition counter is keyed by name alone, so same-named definitions in different groups share one count. Mutating the returned dictionary does not affect internal counters.</remarks>
             public static Dictionary<string, int> GetDefinitionErrorCounts()
             {
                 return LegacyApi.Error.GetDefinitionErrorCounts();
             }
 
-            /// <summary>Resets string-backed diagnostic counters.</summary>
+            /// <summary>Clears string-backed diagnostic counters without changing threshold configuration.</summary>
             public static void Reset()
             {
                 LegacyApi.Error.Reset();
