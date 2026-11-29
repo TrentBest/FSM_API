@@ -259,12 +259,12 @@ namespace TheSingularityWorkshop.FSM_API
                 foreach (var instance in bucket.Instances)
                 {
                     instance.DestroyHandle(); // Call DestroyHandle to trigger OnExit logic
-                    Error.GetErrorCounts().Remove(instance);
+                    Error.ResetInstanceErrorCount(instance);
                 }
                 bucket.Instances.Clear();
 
                 // Clean up the definition's error count
-                Error.GetDefinitionErrorCounts().Remove(fsmName);
+                Error.ResetDefinitionErrorCount(fsmName);
 
                 categoryBuckets.Remove(fsmName);
             }
@@ -421,7 +421,7 @@ namespace TheSingularityWorkshop.FSM_API
                         foreach (var instance in bucket.Instances)
                         {
                             instance.DestroyHandle(); // Call DestroyHandle to trigger OnExit logic
-                            Error.GetErrorCounts().Remove(instance);
+                            Error.ResetInstanceErrorCount(instance);
                         }
                         bucket.Instances.Clear();
                     }
@@ -532,7 +532,7 @@ namespace TheSingularityWorkshop.FSM_API
                 //            // Call DestroyHandle to trigger OnExit logic
                 //            instance.DestroyHandle();
                 //            // Also remove its error count entry if it exists
-                //            Error.GetErrorCounts().Remove(instance);
+                //            Error.ResetInstanceErrorCount(instance);
                 //            return; // Instance found and removed, exit early.
                 //        }
                 //    }
