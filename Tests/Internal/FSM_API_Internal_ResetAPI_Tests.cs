@@ -37,8 +37,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateProcessingGroup("TestPG");
 
-            FsmApi.Internal.ResetAPI();
-            var count = FsmApi.Internal.GetProcessingGroups().Count;
+            LegacyApi.Internal.ResetAPI();
+            var count = LegacyApi.Internal.GetProcessingGroups().Count;
             Console.WriteLine($"count:  {count}");
             Assert.That(count, Is.EqualTo(0));
         }
@@ -51,9 +51,9 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateFiniteStateMachine("TestFSM").BuildDefinition();
 
-            FsmApi.Internal.ResetAPI();
+            LegacyApi.Internal.ResetAPI();
 
-            var count = FsmApi.Internal.GetBuckets().Count;
+            var count = LegacyApi.Internal.GetBuckets().Count;
             Console.WriteLine($"count:  {count}");
 
             Assert.That(count, Is.EqualTo(0));
@@ -67,9 +67,9 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateFiniteStateMachine("TestFSM").BuildDefinition();
             var handle = FsmApi.Create.CreateInstance("TestFSM", new FSMTestContext());
-            FsmApi.Internal.ResetAPI();
+            LegacyApi.Internal.ResetAPI();
 
-            Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.EqualTo(0));
+            Assert.That(LegacyApi.Internal.TotalFsmHandleCount, Is.EqualTo(0));
         }
 
         /// <summary>
@@ -80,8 +80,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateProcessingGroup("TestPG");
 
-            FsmApi.Internal.ResetAPI(true);
-            var count = FsmApi.Internal.GetProcessingGroups().Count;
+            LegacyApi.Internal.ResetAPI(true);
+            var count = LegacyApi.Internal.GetProcessingGroups().Count;
             Console.WriteLine($"count:  {count}");
             Assert.That(count, Is.EqualTo(0));
         }
@@ -94,9 +94,9 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateFiniteStateMachine("TestFSM").BuildDefinition();
 
-            FsmApi.Internal.ResetAPI(true);
+            LegacyApi.Internal.ResetAPI(true);
 
-            var count = FsmApi.Internal.GetBuckets().Count;
+            var count = LegacyApi.Internal.GetBuckets().Count;
             Console.WriteLine($"count:  {count}");
 
             Assert.That(count, Is.EqualTo(0));
@@ -112,9 +112,9 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
             var context = new FSMTestContext();
             var handle = FsmApi.Create.CreateInstance("TestFSM", context);
 
-            FsmApi.Internal.ResetAPI(true);
+            LegacyApi.Internal.ResetAPI(true);
 
-            Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.EqualTo(0));
+            Assert.That(LegacyApi.Internal.TotalFsmHandleCount, Is.EqualTo(0));
             Assert.That(handle.IsDestroyed, Is.True);
             Assert.That(context.IsValid, Is.True, "A hard reset must not invalidate caller-owned context.");
         }
@@ -136,11 +136,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
                 Assert.That(diagnosticCount, Is.EqualTo(1));
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True);
 
-                FsmApi.Internal.ResetAPI();
-                FsmApi.Internal.ProcessDeferredModifications();
+                LegacyApi.Internal.ResetAPI();
+                LegacyApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(handle.IsDestroyed, Is.True);
-                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(LegacyApi.Internal.TotalFsmHandleCount, Is.Zero);
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True,
                     "Soft reset preserves error history for diagnosis.");
                 Assert.That(diagnosticCount, Is.EqualTo(1),
@@ -161,7 +161,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
             var handle = FsmApi.Create.CreateInstance("HardResetErrorHistory", new FSMTestContext());
             FsmApi.Error.InvokeInstanceError(handle, "record history", null);
 
-            FsmApi.Internal.ResetAPI(true);
+            LegacyApi.Internal.ResetAPI(true);
 
             Assert.That(handle.IsDestroyed, Is.True);
             Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
