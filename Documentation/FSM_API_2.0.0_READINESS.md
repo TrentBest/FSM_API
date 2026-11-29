@@ -1,111 +1,180 @@
-# FSM_API 2.0.0 — Development Readiness
+# FSM_API 2.0.0 — Release Readiness Audit
 
-**Last reviewed:** 2026-11-28  
-**Branch:** `development`
+**Reviewed:** 2026-11-29  
+**Audit branch:** `feature/fsm-api-evidence-experience`  
+**Integration branch:** `development`  
+**Status:** Not release-ready. The 2.0 API exists in development, but several behavioral, evidence, package, and governance gates remain open.
 
-## Public API migration
+This is an evidence ledger, not a release authorization. A green build, a complete checklist, or a 100% estimate does not authorize publishing.
 
-**Status: Implemented on development**
+## 1. Package and version boundary
 
-- The original string-backed public implementation is now `TheSingularityWorkshop.FSM_API.FsmApi`.
-- Its partial implementation and timer surface are consolidated under `FsmApi`.
-- The concise `FSM_API.FsmApi` namespace facade forwards to that authoritative implementation.
-- `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer` are exposed through the established namespace; the concise namespace exposes `Create`, `Interact`, `Transfer`, and `Error`.
-- Integer-backed execution remains a separate runtime with its own registry and identity model.
-- The repository name, NuGet package ID, and established namespaces have not been renamed.
+| Item | Current state |
+|---|---|
+| NuGet package ID | `TheSingularityWorkshop.FSM_API` |
+| Published package | `1.0.13` |
+| Development project version | `1.0.13` |
+| 2.0 API | Present on `development`; not published |
+| Package publication | Must remain disabled until an explicitly reviewed 2.0 release candidate and owner authorization |
 
-## Validation
+The development project still packs version 1.0.13 even though its source contains the 2.0 API. This is acceptable only as a non-published development artifact. Before a release candidate is considered, change the package version to an explicit prerelease such as `2.0.0-alpha.1`, verify the generated `.nupkg` metadata and README, and ensure the publishing workflow cannot mistake development artifacts for the published 1.x line.
 
-The latest verified full development validation is [.NET workflow run #992](https://github.com/TrentBest/FSM_API/actions/runs/43697312085), on exact commit `4298f7eb002129b09c2e1bc4e1defd0f0f6c7d35`.
+Do not publish a package built from the current development state.
 
-- `build_test_and_package`: completed successfully.
-  - Dependency restore: passed.
-  - .NET 10 build and test step: passed (**489 passed, 0 failed, 0 skipped**).
-  - NuGet package artifact generation: passed.
-  - DLL and NuGet artifact uploads: passed.
-- `build_documentation`: completed successfully.
-  - Local documentation link validation: passed.
-  - DocFX generation: passed.
-  - Documentation artifact upload: passed.
-- `publish_nuget`: skipped; no publication was performed.
-- `sith_branch_policy`: skipped on this ordinary development validation; this run is not evidence of Sith compliance.
-- The commit's Codecov patch status is successful.
+## 2. Public API and implementation boundary
 
-This records workflow/job outcomes and the exact test totals reported by the successful .NET 10 test step.
+The 2.0 consumer entry point is `FSM_API.FsmApi`, with the established implementation in `TheSingularityWorkshop.FSM_API.FsmApi`.
 
-## Remaining 2.0 release gates
+- The concise namespace facade exposes `Create`, `Interact`, `Transfer`, and `Error`.
+- The established namespace exposes `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer`.
+- String-backed and integer-backed runtimes have independent registries and identity spaces.
+- `FsmApi.Transfer` converts definitions; it does not transfer live instances.
+- The concise facade does not expose every operation available in either runtime. In particular, do not imply complete parity for pause/resume, reset, general explicit-transition requests, integer-backed movement, or string-only definition mutation/group management.
+- The host owns the application loop and decides when to call `Update`. FSM_API does not own the host clock.
+- Context objects remain caller-owned. Invalid context is an execution-eligibility gate and suspends execution; invalidity alone is not an implicit destruction request.
+- Runtime callbacks are synchronous. Hosts must serialize runtime interaction; the library does not promise thread-safe concurrent mutation or scheduling.
 
-1. Complete string/integer behavioral parity across lifecycle, transitions, invalidation, mutation, exceptions, and destruction.
-2. Complete and verify error-policy and threshold parity across both runtimes.
-3. Specify deterministic identity, reverse mapping, persistence, and versioning contracts.
-4. Produce reproducible performance benchmarks with equivalent workloads and historical comparisons.
-5. Finish implementation-linked Workshop documentation, API reference, examples, and visual explanations.
-6. Review all evidence and obtain explicit owner authorization before release or NuGet publication.
+The [public API contract](FSM_API_2.0.0_PUBLIC_API_CONTRACT.md) and [source-backed API traceability map](API_TRACEABILITY_2.0.0.md) are the current references for exact surface and known gaps. They are not parity sign-off.
 
-## Branch and publication gate
+## 3. Verification evidence
 
-The live branch inventory checked on 2026-11-27 contains **23 branches**: `master`, `development`, and 21 additional branches. The latest evidence refresh commit (`b79bd725dae58c65b19eee9d31b237605657aac0`) records `branch_count: 23` and `status: NON-COMPLIANT`; the live branch listing independently returns the same 23 branches. The canonical two-branch policy is therefore confirmed non-compliant. No surplus branch has been deleted as part of this review; branch deletion remains owner-controlled.
+### Development evidence
 
-The .NET 10 validation run above skipped its embedded Sith policy job, so it is not evidence of branch compliance. Publication must remain blocked until a fresh live inventory proves that exactly `master` and `development` exist and the explicit owner authorization requirement is independently met.
+The latest recorded full development validation is [.NET workflow run #1134](https://github.com/TrentBest/FSM_API/actions/runs/46087840183), exact commit [`f296d4f93115bdf528699e2c0ca64b753be9850b`](https://github.com/TrentBest/FSM_API/commit/f296d4f93115bdf528699e2c0ca64b753be9850b):
 
-## Release boundary
+- .NET 10 test suite: **492 passed, 0 failed, 0 skipped**.
+- Six configured library target frameworks compiled.
+- Runtime tests ran on .NET 10 only; older targets are compile-validated, not runtime-tested by this lane.
+- Build: 261 warnings, 0 errors.
+- Package and documentation artifacts were generated; NuGet publication was skipped.
 
-All migration work is isolated to `development`. No merge to `master`, package publication, deployment, or release is authorized by this readiness report.
+The current `development` head observed during this audit is [`7fd35ec00ad43762dc780f688f4c64a5f64fff31`](https://github.com/TrentBest/FSM_API/commit/7fd35ec00ad43762dc780f688f4c64a5f64fff31). The available commit-status query showed Codecov patch success only; it did not establish a complete .NET build/test and DocFX run on this exact SHA. Run the full validation workflow on the final integrated candidate before declaring readiness.
 
+### Existing Pages PR evidence
 
-## Review update — 2026-11-26
+PR [#49](https://github.com/TrentBest/FSM_API/pull/49) previously validated exact head [`aad39ebddd554e59809b53150d44afd65f5f183e`](https://github.com/TrentBest/FSM_API/commit/aad39ebddd554e59809b53150d44afd65f5f183e):
 
-### Framework compatibility policy
+- [.NET run #1173](https://github.com/TrentBest/FSM_API/actions/runs/46318528767): **493 passed, 0 failed, 0 skipped**, 262 warnings, 0 errors. Six target frameworks were compiled; package artifact uploaded, not published.
+- [Pages run #112](https://github.com/TrentBest/FSM_API/actions/runs/46318529085): JavaScript syntax checks, both interactive behavior suites, 334 local documentation-link checks, DocFX generation, and 76 generated HTML files passed.
+- The Pages deployment job was skipped. No public Pages deployment was performed by that PR validation.
 
-The multi-target strategy is intentional: preserve the widest practical compatibility reach rather than dropping older target frameworks solely because they are out of mainstream support. The current library project targets:
+Those results apply to the cited PR head, not to later commits added during this audit. The newly added GUI.SVG generator workflow and its regenerated assets still require a fresh validation run on the final PR head.
+
+## 4. Required behavioral and contract gates
+
+### String/integer parity
+
+Parity must be established by equivalent input and observable trace assertions—not by confirming that both implementations avoid throwing. Cover:
+
+- Definition validation, registration, duplicate registration, and replacement.
+- Initial state, first eligible entry, update, guard evaluation, transition precedence, exit, and deferred destination entry.
+- Any-State transitions and replacement/removal behavior.
+- Process rates, processing-group scheduling, update-all, and group isolation.
+- Context validity, suspension, resumption, and explicit destruction.
+- Runtime modification, handle movement, deferred operations, and callback re-entrancy.
+- Exceptions, diagnostics, thresholds, cleanup, and the interaction between invalidation and thrown exceptions.
+- Definition and instance identity, lookup, and state-name reconstruction.
+
+### Error and diagnostic semantics
+
+Known differences are not to be hidden by generic claims of parity:
+
+- String-backed counters are static/shared and their getters expose mutable backing dictionaries.
+- Integer-backed counters are runtime-local and their getters return copies.
+- The concise reset surface clears string-backed counters; integer resets are per instance/per definition and do not expose a global reset.
+- Threshold settings are shared, but cleanup scheduling differs between the two runtimes.
+- Multi-handle threshold ordering, same-name definitions across string processing groups, cross-runtime effects of static counters, getter mutation, and diagnostic subscribers that throw still need focused characterization and regression tests.
+
+Choose the intended contract before changing these behaviors. Tests must lock the selected semantics down.
+
+### Identity and persistence
+
+- Keep runtime-local integer IDs distinct from persistent, serialized, or wire identities.
+- Do not use `GetHashCode()` as a durable or cross-process identity.
+- Document deterministic compiler-generated mappings and reverse mappings.
+- The direct-array runtime bounds supported FSM/state indices to **0 through 1,048,575 inclusive**.
+- Define mapping immutability, schema/version evolution, and storage compatibility before claiming persistence support.
+
+### Performance
+
+The visible BenchmarkDotNet measurements are historical measurements of the published 1.0.13 package, not measurements of the 2.0 candidate. A 2.0 performance claim requires reproducible paired workloads for equivalent string/integer operations, with runtime and machine provenance, allocations, throughput/latency, dense and sparse IDs, multi-handle scaling, and scheduler traversal. Do not infer a speedup from representation alone.
+
+## 5. Framework and package compatibility
+
+The library currently targets:
 
 `net10.0;net6.0;netcoreapp3.1;netstandard2.1;netstandard2.0;net47`
 
-The current CI workflow runs a solution build with the .NET 10 SDK, which builds the library's configured target frameworks, and separately runs the NUnit suite only for `net10.0`. Therefore the evidence model must remain explicit:
+.NET 10 is the current SDK and test runtime. The older target frameworks are retained as compatibility targets; the current CI lane compiles them but does not execute the NUnit suite on each historical runtime. Documentation must describe that distinction and must not imply that end-of-life runtimes remain vendor-supported.
 
-- **Compile compatibility:** the CI build must succeed for every target framework listed by the library project.
-- **Behavioral verification:** the current automated test suite runs on .NET 10 only; it does not establish runtime behavior on every historical target.
-- **Consumer support statement:** retain the older targets as compatibility targets, but describe their validation level accurately. Do not imply Microsoft servicing or security support for end-of-life runtimes.
-- **Release gate:** preserve the six-target matrix unless a specific compatibility blocker is found and the owner approves changing the reach.
+Before release:
 
-### API contract and diagnostics review
+- Verify all target-framework builds from the final candidate.
+- Run consumer compatibility tests against the exact package artifact.
+- Inspect package contents, XML documentation, package README, icon, license, repository metadata, dependencies, and release notes.
+- Verify that the package README and every linked example target the same API/version as the package.
+- Confirm that the release workflow can publish only the reviewed release artifact from `master`, after its manual gate and branch-policy gate succeed.
 
-The public API contract now distinguishes the error-policy implementation more precisely:
+## 6. Documentation and visual learning system
 
-- String and integer runtimes maintain representation-specific instance and definition counters.
-- Both runtimes use the same configured instance and definition threshold values.
-- Integer callback failures report through the shared internal diagnostic event.
-- The concise facade exposes integer counter copies and per-instance/per-definition reset operations, but no global integer-counter reset, separate integer threshold configuration, or public integer-specific error-injection method. The string counter getters return live mutable backing dictionaries, whereas integer getters return copies; `Reset()` clears only string-backed counters.
-- Full threshold and exception-path behavioral parity remains a release gate.
+Documentation must explain the actual implementation—not an aspirational API:
 
-The concise facade's threshold properties and diagnostic event now have XML summaries, and the legacy string-backed `InvokeInstanceError` method now has complete parameter documentation.
+- Every public type/member needs accurate XML documentation, including parameters, defaults, exceptions, return values, and side effects where applicable.
+- Code examples must compile against the stated version and package surface.
+- Conceptual claims must link to implementation and regression tests.
+- Distinguish implemented, partially implemented, experimental, and planned capabilities.
+- Explain ownership, lifecycle, host scheduling, process rates, deferred mutation, diagnostics, identity, and performance without overstating guarantees.
 
-### Remaining evidence gaps found in this review
+The [GUI.SVG living visual set](Visuals/README.md) now provides source-generated diagrams for ownership, lifecycle, and independent runtime representations, plus animated storyboards for adding a state and executing a transition. The generator uses the pinned GUI source revision and keeps static SVG fallbacks with accessible titles/descriptions.
 
-1. **Framework test coverage:** all six target frameworks are included in the library build matrix, but runtime tests currently execute only on `net10.0`. Decide whether compile-only validation is the intended compatibility promise or whether selected historical runtime test lanes are practical.
-2. **Package version boundary:** the development project still declares package version `1.0.13` while the development documentation describes the 2.0.0 API. This is acceptable as long as development artifacts are not published, but the 2.0 release candidate must explicitly set and verify its intended package version and release notes before any publish workflow is authorized.
-3. **Error parity:** equivalent input/trace tests must cover shared thresholds, callback exceptions, pending removal, definition unregister, resets, and interactions between invalidation and thrown exceptions. Cleanup scheduling differs between runtimes, as do counter getter ownership and global reset scope; these are explicit contract differences to resolve or preserve deliberately.
-4. **Public API traceability:** continue mapping every public member to its XML documentation, tests, conceptual explanation, and examples. This review has improved the Error surface but is not a completed whole-library inventory.
-5. **Visual evidence:** living SVGs and theory chapters must be reconciled to the exact runtime implementation and tests before being treated as release evidence.\n6. **API traceability:** an initial source-backed inventory is now recorded in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md). It maps the concise facade to implementation, known test areas, theory, examples, and visuals, while explicitly recording incomplete parity and verification gaps. It is not a parity sign-off.
+These visuals are conceptual teaching aids, not runtime telemetry or benchmarks. Tick-atomic definition replacement is intentionally not illustrated until its implementation and regression tests are integrated and validated on the same branch.
 
-Documentation-only changes made during this review are on `development`; they do not change runtime behavior, package version, branch inventory, or publication authorization.
-\n\n## Review update — 2026-11-27\n\nThe live Sith-policy evidence was refreshed and confirms 23 branches / `NON-COMPLIANT`; this is consistent with the direct branch listing. The 2.0 API traceability inventory was added on `development`. The inventory found that the concise facade should not be described as offering complete string/integer feature parity: its actual exposed members and the independent integer surface must be described explicitly. No runtime behavior, package version, target framework, branch, merge, publication, or deployment was changed by this documentation pass.\n
+The [visual coverage map](Design/FSM_API/Visual_Coverage.md) records the existing assets and remaining opportunities. The [integer-backed status page](Design/FSM_API/Integer_Backing_Progress.md) describes the integrated runtime without a stale percentage.
 
-## Review update — 2026-11-28
+## 7. Branch reconciliation and publication gate
 
-### Transfer and diagnostic contract findings
+The live branch inventory checked on 2026-11-29 contains **25 branches**: the required `development` and `master`, plus 23 noncanonical branches. The exact-two-branch Sith policy is **NON-COMPLIANT**.
 
-- The concise Transfer facade is fully located: `FSM_API/FsmApi.cs` delegates to `IntegerBacked.FSMCompiler.Compile` and `Decompile`. Conversion preserves definition behavior through shared callbacks/conditions and explicit state mappings; it does not transfer live instances.
-- Existing compiler tests cover deterministic dense IDs, initial-state preservation, action and regular/Any-State transition preservation, invalid source/target/initial states, read-only mapping objects, reverse conversion, and round-trip behavior. These are existing tests, not newly added tests.
-- The string-backed `GetErrorCounts()` and `GetDefinitionErrorCounts()` methods return their live mutable backing dictionaries. Integer-backed getters return copies. The concise `Reset()` clears only string-backed counters; integer reset methods are per-handle/per-definition.
-- The runtimes share threshold settings but schedule threshold cleanup differently: string-backed cleanup uses the deferred-modification queue; integer-backed cleanup processes pending lifecycle changes at the end of its update call. These differences remain explicit parity/contract questions, not assumed equivalence.
+Noncanonical branches observed:
 
-### Current verification and branch evidence
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/integer-backed-runtime`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/sith-policy-fail-closed`
+- `test/integer-scheduler-parity`
 
-- Latest completed full .NET workflow observed during this review: [run #1125](https://github.com/TrentBest/FSM_API/actions/runs/46087202082), exact commit `14be41e594e3d2cd2c6db7d23b84a1832c373db6`. Solution build/package and documentation jobs succeeded; .NET 10 tests reported **489 passed, 0 failed, 0 skipped**. The build emitted 282 warnings and 0 errors. NuGet publication and the embedded Sith gate were skipped.
-- Newer documentation commits are being validated separately. The latest observed .NET run is [run #1130](https://github.com/TrentBest/FSM_API/actions/runs/46087374098), currently in progress at the time of this update; do not treat the earlier successful run as validation of the latest commit.
-- The latest direct live branch inventory contains **24 branches**, including `development`, `master`, and 22 additional branches. The exact-two-branch Sith policy remains **NON-COMPLIANT**. No branch was deleted; surplus-branch cleanup remains owner-controlled.
-- The Pages workflow is push-triggered and uses the CiAi deployment workflow. Its latest observed run is [run #71](https://github.com/TrentBest/FSM_API/actions/runs/46087374455), in progress. I did not manually dispatch a deployment; this automation is triggered by development pushes.
-- Package version remains `1.0.13`; all six library target frameworks remain unchanged. No runtime implementation, package publication, merge to `master`, or branch deletion was performed.
+Preserve unique work and reconcile it deliberately. Several 2.0 and documentation branches are divergent and overlap runtime files; do not merge them wholesale. No surplus branch is cleared for automatic deletion. Branch deletion remains owner-controlled.
 
-The detailed source/test map is maintained in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md). These findings improve documentation accuracy but do not constitute 2.0 parity sign-off.
+## 8. Release decision
+
+The package is **not release-ready** until all of the following are evidenced on one exact candidate SHA:
+
+1. Full .NET build/test and documentation workflows pass.
+2. Behavioral parity and diagnostic semantics are either resolved or explicitly documented and tested as intentional differences.
+3. Identity, persistence, and compatibility contracts are complete.
+4. Paired 2.0 benchmarks are reproducible and honestly reported.
+5. Public API XML docs and examples are complete and version-correct.
+6. GUI.SVG generation, DocFX inclusion, local links, and rendered Pages experience are validated.
+7. Package metadata and package contents identify the 2.0 prerelease correctly.
+8. Branch governance is reconciled to exactly `development` and `master`.
+9. The owner explicitly authorizes the release and NuGet publication.
+
+No merge to `master`, branch deletion, public Pages deployment, package publication, or release is authorized by this readiness audit.
