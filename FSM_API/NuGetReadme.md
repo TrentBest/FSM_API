@@ -75,11 +75,14 @@ public static class Program
             .Transition("On", "Off", shouldTurnOff)
             .BuildDefinition();
 
-        var kitchenLight = new LightSwitch();
+        var kitchenLight = new LightSwitch { RequestedOn = true };
         FsmApi.Create.CreateInstance("LightSwitchFSM", kitchenLight, "MainLoop");
 
         // The host owns the clock and chooses when to advance the group.
+        // The transition selects On during the first update; OnEnter runs on the next eligible update.
         FsmApi.Interaction.Update("MainLoop");
+        FsmApi.Interaction.Update("MainLoop");
+        Console.WriteLine($"Light on: {kitchenLight.IsOn}");
     }
 }
 
