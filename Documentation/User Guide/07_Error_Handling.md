@@ -50,17 +50,17 @@ When an internal error occurs within the API, such as an exception in user code 
 
 You can subscribe to this event to get real-time diagnostic notifications about non-FSM-specific internal errors, warnings, or significant API events. This allows you to integrate FSM errors with your application's logging or telemetry systems.
 
-The event is invoked synchronously. Exceptions thrown by a subscriber are not swallowed and propagate to the operation that raised the diagnostic; they can interrupt later reporting or cleanup. Keep diagnostic subscribers short and non-throwing, and forward failures to a logging sink that does not throw.
+The event is invoked synchronously. Exceptions thrown by a subscriber are not swallowed and propagate to the caller. Threshold paths enqueue their teardown before invoking diagnostic subscribers; the deferred cleanup attempts the remaining reporting and destruction steps even if a subscriber or an exit callback throws, then surfaces collected failures after cleanup. For other API operations, a subscriber exception can still interrupt the operation. Keep diagnostic subscribers short and non-throwing.
 
 3. Instance Degradation (FUBAR'd Instances)
 
-If an FSMHandle instance reports errors, the API increments a per-handle count in an internal dictionary. The implementation does not reset this count after a successful update; it remains until explicitly reset or the handle's count entry is removed during teardown. Therefore, the threshold is a cumulative count since the last reset—not necessarily a run of consecutive failures. When the threshold is reached, shutdown is enqueued for deferred processing.
+If an FSMHandle instance reports errors, the API increments a per-handle count in an internal dictionary. The implementation does not reset this count after a successful update; it remains until explicitly reset or the handle's count entry is removed during teardown. Therefore, the threshold is a cumulative count since the last reset—not necessarily a run of consecutive failures. When the threshold is reached, one shutdown action is enqueued for deferred processing. Further errors while that handle is already pending do not enqueue duplicate teardown actions. The queued action unregisters the handle from its group when registered, runs exit logic, and clears its instance counter even when diagnostics or exit callbacks fail.
 
     Instance Error Threshold: The FsmApi.Error.InstanceErrorThreshold property sets the number of reported instance errors required to enqueue shutdown. The count is cumulative until reset or cleanup. The default value is 5.
 
 4. Definition Degradation (FUBAR'd Definitions)
 
-If a fundamental flaw exists in an FSM Definition (the blueprint), it can cause repeated errors across multiple instances. The system tracks these occurrences. When a definition's error count reaches a certain threshold, the entire definition and all its remaining active instances are scheduled for complete destruction.
+If a fundamental flaw exists in an FSM Definition (the blueprint), it can cause repeated errors across multiple instances. Definition counts are isolated by `FSMDefinitionIdentity` (definition name plus processing group). When one identity reaches its threshold, one deferred action removes that definition and its remaining active instances; same-named definitions in other processing groups are independent.
 
     Definition Error Threshold: The FsmApi.Error.DefinitionErrorThreshold property sets the number of times an FSM definition can cause an instance to be shut down due to errors before the entire definition is scheduled for destruction. The default value is 3.
 
@@ -72,9 +72,9 @@ As a developer, you have control over how sensitive the system is and can manual
 
 Visualizing the threshold path
 
-<a href="Visuals/Error_Threshold_Flow.svg" target="_blank"><img src="Visuals/Error_Threshold_Flow.svg" alt="Flow diagram of cumulative instance errors, deferred instance shutdown, definition error counting, definition-threshold destruction, and the different cleanup guarantees" width="100%" style="max-width: 100%; height: auto;"></a>
+The earlier static threshold-flow graphic has been retired because its cleanup sequence no longer matches the implementation. The current [GUI.SVG living visual gallery](../Visuals/README.md) explains the ownership and lifecycle rules that threshold cleanup relies on. A dedicated animated error-threshold storyboard is a remaining visual task.
 
-The diagram reflects the current implementation, including an important asymmetry: definition destruction uses `try/catch/finally` for its destruction attempt and count cleanup, while the instance-threshold callback does not wrap its full reporting-and-destruction path in an encompassing `try/finally`. Do not treat threshold handling as a guarantee that every exception is contained or every cleanup step always completes.
+The current implementation queues threshold teardown before diagnostic callbacks, prevents duplicate pending teardown for the same handle or definition identity, and completes registry/counter cleanup even when exit callbacks fail. Collected callback and diagnostic failures are surfaced after the cleanup attempt; this is not a promise that user callbacks or subscribers cannot throw.
 
 Adjusting Thresholds
 
@@ -91,17 +91,17 @@ Manual Reset
 
 The API provides methods to manually reset error counts for specific instances or definitions. This is useful for debugging and testing.
 
-Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies. Editing a returned dictionary does not modify the API's internal counters. `Reset()` clears the accumulated counters but leaves the configured thresholds unchanged.
+Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies. The definition getter aggregates independent group counters by name; use `GetDefinitionErrorCountsByIdentity()` for exact name/group values. Editing a returned dictionary does not modify internal counters. Counter-reset methods clear counts but do not cancel threshold teardown that is already queued. `Reset()` clears string-backed counters but leaves thresholds and already queued teardown unchanged.
 
     FsmApi.Error.ResetInstanceErrorCount(FSMHandle handle): Removes the accumulated error count for a specific FSM instance; use this explicitly if your policy requires a fresh count after recovery.
 
-    FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName): Clears the definition's count across every processing group with that name.
+    FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName): Clears counters for that definition name across every processing group.
 
     FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName, string processingGroup): Clears the count for one exact definition identity.
 
     FsmApi.Error.GetDefinitionErrorCountsByIdentity(): Returns a snapshot keyed by `FSMDefinitionIdentity` (name + processing group). The type is a runtime diagnostic key, not a persistent or wire identity.
 
-    FsmApi.Error.Reset(): Clears accumulated string-backed instance and definition counts; it does not reset thresholds or integer-backed counters.
+    FsmApi.Error.Reset(): Clears accumulated string-backed instance and definition counts; it does not reset thresholds, integer-backed counters, or already queued threshold teardown.
 
 ✅ Benefits for a Non-Coder
 
