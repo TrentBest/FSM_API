@@ -300,10 +300,16 @@ namespace FSM_API
                 LegacyApi.Error.InvokeDefinitionError(fsmDefinitionName, processingGroup);
             }
 
-            /// <summary>Resets the error count for a named definition.</summary>
+            /// <summary>Resets the error counts for a definition name across all processing groups.</summary>
             public static void ResetDefinitionErrorCount(string fsmDefinitionName)
             {
                 LegacyApi.Error.ResetDefinitionErrorCount(fsmDefinitionName);
+            }
+
+            /// <summary>Resets the error count for one definition name and processing group.</summary>
+            public static void ResetDefinitionErrorCount(string fsmDefinitionName, string processingGroup)
+            {
+                LegacyApi.Error.ResetDefinitionErrorCount(fsmDefinitionName, processingGroup);
             }
 
             /// <summary>Resets the error count for a specific instance.</summary>
@@ -319,11 +325,17 @@ namespace FSM_API
                 return LegacyApi.Error.GetErrorCounts();
             }
 
-            /// <summary>Returns a snapshot copy of string-backed definition error counts.</summary>
-            /// <remarks>The current string-backed definition counter is keyed by name alone, so same-named definitions in different groups share one count. Mutating the returned dictionary does not affect internal counters.</remarks>
+            /// <summary>Returns string-backed definition error counts aggregated by definition name across groups.</summary>
+            /// <remarks>Mutating the returned snapshot does not affect internal counters. Use the identity-keyed getter for exact per-group counts.</remarks>
             public static Dictionary<string, int> GetDefinitionErrorCounts()
             {
                 return LegacyApi.Error.GetDefinitionErrorCounts();
+            }
+
+            /// <summary>Returns exact string-backed definition error counts keyed by name and processing group.</summary>
+            public static Dictionary<FSMDefinitionIdentity, int> GetDefinitionErrorCountsByIdentity()
+            {
+                return LegacyApi.Error.GetDefinitionErrorCountsByIdentity();
             }
 
             /// <summary>Clears string-backed diagnostic counters without changing threshold configuration.</summary>
