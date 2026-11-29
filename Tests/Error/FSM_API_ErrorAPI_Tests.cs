@@ -460,5 +460,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
             Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["SameName"], Is.EqualTo(2));
         }
+
+        [Test]
+        public void DestroyInstance_RemovesErrorCountWhenGettersReturnSnapshots()
+        {
+            const string group = "ErrorAPI.DestroyInstance";
+            const string definitionName = "ErrorAPI.DestroyInstance.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+            FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                .State("Idle", null, null, null)
+                .BuildDefinition();
+            var handle = FsmApi.Create.CreateInstance(
+                definitionName, new MockStateContext("Idle", definitionName), group);
+
+            FsmApi.Error.InvokeInstanceError(handle, "characterization", null);
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True);
+
+            FsmApi.Interaction.DestroyInstance(handle);
+
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+        }
+
+        [Test]
+        public void RemoveProcessingGroup_ClearsDefinitionAndInstanceErrorCountsWithSnapshotGetters()
+        {
+            const string group = "ErrorAPI.RemoveGroup";
+            const string definitionName = "ErrorAPI.RemoveGroup.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+            FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                .State("Idle", null, null, null)
+                .BuildDefinition();
+            var handle = FsmApi.Create.CreateInstance(
+                definitionName, new MockStateContext("Idle", definitionName), group);
+
+            FsmApi.Error.InvokeInstanceError(handle, "characterization", null);
+            FsmApi.Error.InvokeDefinitionError(definitionName, group);
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey(definitionName), Is.True);
+
+            FsmApi.Interaction.RemoveProcessingGroup(group);
+
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey(definitionName), Is.False);
+        }
     }
 }
