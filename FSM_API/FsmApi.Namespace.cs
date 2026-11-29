@@ -146,6 +146,7 @@ namespace FSM_API
             }
 
             /// <summary>Destroys a named definition and its registered instances.</summary>
+            /// <remarks>Teardown completes even when exit callbacks fail; collected callback failures are thrown afterward as an AggregateException.</remarks>
             public static void DestroyFiniteStateMachine(
                 string fsmName,
                 string processingGroup = "Update")
@@ -175,12 +176,14 @@ namespace FSM_API
             }
 
             /// <summary>Destroys a processing group and its registered definitions and instances.</summary>
+            /// <remarks>The group is removed even when exit callbacks fail; collected callback failures are thrown afterward as an AggregateException.</remarks>
             public static void RemoveProcessingGroup(string processingGroup)
             {
                 LegacyApi.Interaction.RemoveProcessingGroup(processingGroup);
             }
 
             /// <summary>Explicitly destroys a live FSM instance.</summary>
+            /// <remarks>The handle is unregistered and its error counter is cleared even if its exit callback throws.</remarks>
             public static void DestroyInstance(Legacy.FSMHandle instance)
             {
                 LegacyApi.Interaction.DestroyInstance(instance);
