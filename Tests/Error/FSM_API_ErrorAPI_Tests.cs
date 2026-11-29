@@ -437,7 +437,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         [Test]
         public void InternalApiError_PropagatesExceptionsThrownBySubscribers()
         {
-            FsmApi.Error.InternalApiErrorEventHandler throwingSubscriber =
+            FSM_API.Error.InternalApiErrorEventHandler throwingSubscriber =
                 (_, __) => throw new InvalidOperationException("subscriber failure");
             FsmApi.Error.OnInternalApiError += throwingSubscriber;
 
