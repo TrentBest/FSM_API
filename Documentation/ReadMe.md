@@ -6,6 +6,8 @@ A state machine is easier to understand when you can watch its structure and tim
 
 > **Version boundary:** This documentation follows the 2.0 development API on `development`. The published NuGet 1.0.13 package remains on the legacy `FSM_API` entry point; the 2.0 `FsmApi` surface shown here is not yet published. For a 1.0.13-compatible quick-start, see the repository [README](https://github.com/TrentBest/FSM_API/blob/development/README.md).
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 [![NuGet](https://img.shields.io/nuget/v/TheSingularityWorkshop.FSM_API?style=flat-square&logo=nuget)](https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/dotnet.yml?branch=development&style=flat-square)](https://github.com/TrentBest/FSM_API/actions)
