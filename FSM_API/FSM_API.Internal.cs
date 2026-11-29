@@ -611,11 +611,14 @@ namespace TheSingularityWorkshop.FSM_API
             /// <remarks>
             /// This method is public for advanced integrations and deterministic tests that need
             /// to explicitly drain deferred work. Normal application code should allow the
-            /// interaction update cycle to process the queue automatically.
+            /// interaction update cycle to process the queue automatically. Action failures are
+            /// reported through the diagnostic event; all queued actions are still attempted.
+            /// If diagnostic subscribers throw while reporting, their failures are aggregated and
+            /// thrown after the queue has been drained.
             /// </remarks>
             public static void ProcessDeferredModifications()
             {
-                //Console.WriteLine($"DeferredModifications:  {_deferredModifications.Count}");
+                var diagnosticFailures = new List<Exception>();
                 while (_deferredModifications.Count > 0)
                 {
                     var action = _deferredModifications.Dequeue();
@@ -625,8 +628,23 @@ namespace TheSingularityWorkshop.FSM_API
                     }
                     catch (Exception ex)
                     {
-                        Error.InvokeInternalApiError("Error during deferred API modification.", ex);
+                        try
+                        {
+                            Error.InvokeInternalApiError("Error during deferred API modification.", ex);
+                        }
+                        catch (Exception subscriberException)
+                        {
+                            diagnosticFailures.Add(ex);
+                            diagnosticFailures.Add(subscriberException);
+                        }
                     }
+                }
+
+                if (diagnosticFailures.Count > 0)
+                {
+                    throw new AggregateException(
+                        "Deferred work was drained, but one or more diagnostic subscribers threw while reporting failures.",
+                        diagnosticFailures);
                 }
             }
 
