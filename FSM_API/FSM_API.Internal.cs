@@ -227,7 +227,7 @@ namespace TheSingularityWorkshop.FSM_API
                 }
 
                 // Reset the error count for this definition.
-                Error.ResetDefinitionErrorCount(fsmDefinitionName);
+                Error.ResetDefinitionErrorCount(fsmDefinitionName, processingGroup);
             }
 
             /// <summary>
