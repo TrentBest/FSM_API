@@ -91,18 +91,19 @@ The host decides when to call Update. Transition conditions determine whether an
 ## 🟢 04 See it in a minute
 
 - Start with the [C# getting-started guide](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/03_Getting_Started_CSharp.md).
-- Explore [core concepts](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/01_Core_Concepts.md).
+- Explore [core concepts](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/01_Core_Concepts.md).
+- Watch the [GUI.SVG living diagrams and animated storyboards](https://github.com/TrentBest/FSM_API/blob/development/Documentation/Visuals/README.md).
 - Read the [theory guides](https://github.com/TrentBest/FSM_API/tree/development/Documentation/User%20Guide/Theory).
-- Inspect the [animated architecture SVG](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg).
+- Inspect the [animated architecture SVG](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg).
 
 ## 🟪 05 Documentation and theory
 
-- [Full documentation index](https://github.com/TrentBest/FSM_API/blob/master/Documentation/ReadMe.md)
-- [FSMBuilder deep dive](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/04_FSM_Builder_Deep_Dive.md)
-- [Context implementation](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/05_Context_Implementation.md)
-- [Runtime modification](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/06_FSM_Modifier_Deep_Dive.md)
-- [Error handling](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/07_Error_Handling.md)
-- [Performance tips](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/08_Performance_Tips.md)
+- [Full documentation index](https://github.com/TrentBest/FSM_API/blob/development/Documentation/ReadMe.md)
+- [FSMBuilder deep dive](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/04_FSM_Builder_Deep_Dive.md)
+- [Context implementation](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/05_Context_Implementation.md)
+- [Runtime modification](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/06_FSM_Modifier_Deep_Dive.md)
+- [Error handling](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/07_Error_Handling.md)
+- [Performance tips](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/08_Performance_Tips.md)
 - [GUI.SVG adapter documentation](https://github.com/TrentBest/TheSingularityWorkshop.GUI/blob/development/docs/SVG_ADAPTER.md)
 - [Source repository and issues](https://github.com/TrentBest/FSM_API)
 
