@@ -812,6 +812,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// <param name="processingGroup">The processing group this FSM belongs to. Defaults to "Update".</param>
             /// <exception cref="ArgumentException">Thrown if <paramref name="fsmName"/> or <paramref name="processingGroup"/> is null, empty, or consists only of white-space characters.</exception>
             /// <exception cref="ArgumentNullException">Thrown if <paramref name="fsm"/> is null.</exception>
+            /// <remarks>Process rates below -1 are reported through the diagnostic event and coerced to 0 before registration.</remarks>
             internal static void Register(
                 string fsmName,
                 FSM fsm, // This 'fsm' parameter is non-nullable by signature, and checked. Correct.
