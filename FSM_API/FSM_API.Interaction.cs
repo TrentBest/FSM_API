@@ -264,7 +264,7 @@ namespace TheSingularityWorkshop.FSM_API
                 bucket.Instances.Clear();
 
                 // Clean up the definition's error count
-                Error.ResetDefinitionErrorCount(fsmName);
+                Error.ResetDefinitionErrorCount(fsmName, processingGroup);
 
                 categoryBuckets.Remove(fsmName);
             }
@@ -415,7 +415,7 @@ namespace TheSingularityWorkshop.FSM_API
                     {
                         if (bucket.Definition != null)
                         {
-                            Error.ResetDefinitionErrorCount(bucket.Definition.Name);
+                            Error.ResetDefinitionErrorCount(bucket.Definition.Name, processingGroup);
                         }
                         // Explicitly shut down each instance before clearing
                         foreach (var instance in bucket.Instances)
