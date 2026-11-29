@@ -315,7 +315,7 @@ namespace FSM_API
                 LegacyApi.Error.ResetDefinitionErrorCount(fsmDefinitionName, processingGroup);
             }
 
-            /// <summary>Resets the error count for a specific instance.</summary>
+            /// <summary>Clears the error count for a specific instance without cancelling already queued threshold destruction.</summary>
             public static void ResetInstanceErrorCount(Legacy.FSMHandle handle)
             {
                 LegacyApi.Error.ResetInstanceErrorCount(handle);
