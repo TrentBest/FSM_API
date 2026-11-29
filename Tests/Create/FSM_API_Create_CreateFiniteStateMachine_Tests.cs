@@ -156,37 +156,76 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Create
         [Test]
         public void Create_CreateFiniteStateMachine_InvalidProcessRate_CoercesToZeroAndLogsError()
         {
-            // Arrange
-            string fsmName = "FSMWithBadRate";
-            string processingGroup = "TestGroup";
-            int invalidProcessRate = -5; // Value less than -1
+            const string fsmName = "FSMWithBadRate";
+            const string processingGroup = "TestGroup";
+            var messages = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, _) => messages.Add(message);
+            FsmApi.Error.OnInternalApiError += handler;
 
-            // You might need to mock FsmApi.Error or capture its calls if you want to assert on the logging.
-            // For example, if FsmApi.Error had a static event or a way to inspect messages:
-            // var loggedErrors = new List<string>();
-            // FsmApi.Error.OnErrorOccurred += (msg, ex) => loggedErrors.Add(msg);
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine(fsmName, -5, processingGroup)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
 
-            // Act
-            // Call BuildDefinition to ensure it attempts to register it,
-            // even though the rate coercion happens within CreateFiniteStateMachine.
-            FsmApi.Create.CreateFiniteStateMachine(fsmName, invalidProcessRate, processingGroup).BuildDefinition();
+                Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1));
+                Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(processingGroup, fsmName), Is.True);
+                Assert.That(FsmApi.Internal.GetBuckets()[processingGroup][fsmName].ProcessRate, Is.EqualTo(0));
+                Assert.That(messages.Any(message => message.Contains("Invalid processRate '-5'")), Is.True);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
 
-            // Assert
-            Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1), "Expected one FSM definition to be created despite invalid rate.");
-            Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(processingGroup, fsmName), Is.True,  "FSM should exist after creation with coerced rate.");
+        [Test]
+        public void BuilderWithProcessRate_InvalidValue_CoercesToZeroAndLogsError()
+        {
+            const string fsmName = "BuilderWithBadRate";
+            const string processingGroup = "BuilderRateGroup";
+            var messages = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, _) => messages.Add(message);
+            FsmApi.Error.OnInternalApiError += handler;
 
-            // Verification of coercion:
-            // This requires access to the FsmBucket's ProcessRate property.
-            // If FsmApi.Internal doesn't expose a way to get the FsmBucket, this assertion is difficult.
-            // Assuming FsmApi.Internal.GetFsmBucket(group, name) returns FsmBucket:
-            // var bucket = FsmApi.Internal.GetFsmBucket(processingGroup, fsmName);
-            // Assert.IsNotNull(bucket);
-            // Assert.AreEqual(0, bucket.ProcessRate, "Invalid processRate should be coerced to 0.");
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine(fsmName, 2, processingGroup)
+                    .WithProcessRate(-5)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
 
-            // Verification of error logging:
-            // If FsmApi.Error had a mockable or inspectable interface:
-            // MockErrorLogging.VerifyErrorLoggedContains("Invalid processRate '-5'", Times.Once);
-            // Assert.IsTrue(loggedErrors.Any(msg => msg.Contains("Invalid processRate '-5'") && msg.Contains("Setting to 0")), "Error message about rate coercion should be logged.");
+                Assert.That(FsmApi.Internal.GetBuckets()[processingGroup][fsmName].ProcessRate, Is.EqualTo(0));
+                Assert.That(messages.Any(message => message.Contains("Invalid processRate '-5'")), Is.True);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
+        public void BuilderConstructor_InvalidValue_CoercesToZeroAndLogsError()
+        {
+            const string fsmName = "ConstructorWithBadRate";
+            const string processingGroup = "ConstructorRateGroup";
+            var messages = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, _) => messages.Add(message);
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                new FSMBuilder(fsmName, -5, processingGroup)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+
+                Assert.That(FsmApi.Internal.GetBuckets()[processingGroup][fsmName].ProcessRate, Is.EqualTo(0));
+                Assert.That(messages.Any(message => message.Contains("Invalid processRate '-5'")), Is.True);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
         }
 
         /// <summary>
