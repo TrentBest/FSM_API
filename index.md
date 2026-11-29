@@ -129,6 +129,7 @@ title: FSM_API — Behavior, made visible
     <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>07 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
     <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>08 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
     <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>09 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
+    <a class="fsm-path" href="https://github.com/TrentBest/FSM_API/issues"><strong>10 · Participate</strong><span>Ask questions, report problems, propose improvements, and help shape the library.</span></a>
   </nav>
 </div>
 
@@ -151,12 +152,12 @@ See the [public API contract](Documentation/FSM_API_2.0.0_PUBLIC_API_CONTRACT.md
 FSM_API is deliberately a small, framework-independent behavior layer. It is not a monolithic application framework, and the projects around it are not required dependencies. They demonstrate why a reusable behavior substrate matters.
 
 <section class="fsm-ecosystem" aria-label="Related Singularity Workshop projects">
-  <p class="fsm-ecosystem-intro">One behavior model can serve very different systems. These neighboring projects compose, consume, visualize, or demonstrate the same broader Workshop architecture.</p>
+  <p class="fsm-ecosystem-intro">Pick the problem that interests you. Each project has its own scope, source, and place to participate. These are neighboring applications and experiments—not dependencies required to use FSM_API.</p>
   <div class="fsm-ecosystem-grid">
-    <a class="fsm-ecosystem-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS"><strong>FSM_COS · Composition</strong><span>Directly depends on FSM_API for FSM and context primitives. Its responsibility is assembling capabilities, not replacing the behavior engine.</span></a>
-    <a class="fsm-ecosystem-card" href="https://github.com/TrentBest/TheSingularityWorkshop.SingularityBot"><strong>SingularityBot · Application</strong><span>A StarCraft II strategy system whose documented architecture uses FSM_API for match, player, and unit lifecycles. Foundation in progress; not presented as ladder-ready.</span></a>
-    <a class="fsm-ecosystem-card" href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer"><strong>Renderer · Observation</strong><span>An independent rendering stack exploring Event Horizons and observer-relative computational detail.</span></a>
-    <a class="fsm-ecosystem-card" href="https://github.com/TrentBest/WebPage"><strong>WebPage · Experience</strong><span>The Workshop's public-facing web surface and experimental proving ground — where technology should become something visitors can experience.</span></a>
+    <article class="fsm-ecosystem-card"><strong>FSM_COS · Composition</strong><span>Assembles capabilities around FSM and context primitives. Explore how a behavior foundation fits into a larger compute architecture.</span><div class="fsm-ecosystem-actions"><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS">Explore source ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues">Contribute ↗</a></div></article>
+    <article class="fsm-ecosystem-card"><strong>SingularityBot · Strategy AI</strong><span>A StarCraft II strategy system exploring stateful match, player, and unit behavior. Its foundation is in progress; it is not presented as ladder-ready.</span><div class="fsm-ecosystem-actions"><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularityBot">Explore source ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularityBot/issues">Contribute ↗</a></div></article>
+    <article class="fsm-ecosystem-card"><strong>Renderer · Observation</strong><span>An independent rendering stack exploring Event Horizons and observer-relative computational detail.</span><div class="fsm-ecosystem-actions"><a href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer">Explore source ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer/issues">Contribute ↗</a></div></article>
+    <article class="fsm-ecosystem-card"><strong>WebPage · Experience</strong><span>The Workshop's public-facing web surface and experimental proving ground—where technology should become something visitors can experience.</span><div class="fsm-ecosystem-actions"><a href="https://github.com/TrentBest/WebPage">Explore source ↗</a><a href="https://github.com/TrentBest/WebPage/issues">Contribute ↗</a></div></article>
   </div>
 </section>
 
