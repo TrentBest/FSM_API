@@ -128,6 +128,8 @@ Documentation must explain the actual implementation—not an aspirational API:
 
 The [GUI.SVG living visual set](Visuals/README.md) now provides source-generated diagrams for ownership, lifecycle, and independent runtime representations, plus animated storyboards for adding a state and executing a transition. The generator uses the pinned GUI source revision and keeps static SVG fallbacks with accessible titles/descriptions.
 
+**Generated API artifacts need reconciliation:** the committed `api/` YAML and `_site/` HTML snapshots still contain older metadata (including the former `FSM_API.Error` surface and the incorrect “consecutive errors” threshold wording). The DocFX workflow regenerates API metadata and the site from source, but those tracked snapshots must either be regenerated from the final 2.0 candidate or removed from version control so they cannot be mistaken for current documentation. The Pages artifact—not the stale committed snapshot—is the rendered reference to validate.
+
 These visuals are conceptual teaching aids, not runtime telemetry or benchmarks. Tick-atomic definition replacement is intentionally not illustrated until its implementation and regression tests are integrated and validated on the same branch.
 
 The [visual coverage map](Design/FSM_API/Visual_Coverage.md) records the existing assets and remaining opportunities. The [integer-backed status page](Design/FSM_API/Integer_Backing_Progress.md) describes the integrated runtime without a stale percentage.
