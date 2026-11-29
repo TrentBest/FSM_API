@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 using TheSingularityWorkshop.FSM_API;
-
-using static TheSingularityWorkshop.FSM_API.FsmApi.Internal;
+using FsmApi = FSM_API.FsmApi;
+using LegacyApi = TheSingularityWorkshop.FSM_API.FSM_API;
 using TheSingularityWorkshop.FSM_API.Tests;
 
 
@@ -26,7 +26,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         [SetUp]
         public void Setup()
         {
-            FsmApi.Internal.ResetAPI(true);
+            LegacyApi.Internal.ResetAPI(true);
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
             var originalThreshold = FsmApi.Error.InstanceErrorThreshold;
             FsmApi.Error.InstanceErrorThreshold = 1;
             var diagnosticCount = 0;
-            FSM_API.Error.InternalApiErrorEventHandler handler = (_, __) => diagnosticCount++;
+            LegacyApi.Error.InternalApiErrorEventHandler handler = (_, __) => diagnosticCount++;
             FsmApi.Error.OnInternalApiError += handler;
 
             try
