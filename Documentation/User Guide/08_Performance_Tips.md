@@ -9,6 +9,8 @@
 
 FSM\_API's host-driven model makes scheduling explicit: the host decides when a processing group is updated, while each definition controls how often it participates in those calls. Avoid treating an update-call count as a wall-clock guarantee.
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 -----
 
 ## 📚 Table of Contents
