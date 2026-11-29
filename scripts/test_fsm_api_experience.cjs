@@ -93,3 +93,74 @@ assert.equal(elements["[data-tick]"].textContent, "0");
 assert.match(elements["[data-log]"].textContent, /Reset to the initial state/);
 
 console.log("PASS: LightSwitch experience requests, host ticks, deferred entry, reverse transition, and reset.");
+
+const groupElements = {
+  "[data-group-tick]": { textContent: "0" },
+  "[data-instance-log]": { textContent: "" },
+  "[data-instance-step]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } },
+  "[data-instance-reset]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } }
+};
+const makeInstance = (id, name) => {
+  const nodes = {
+    ".fsm-instance-top strong": { textContent: name },
+    "[data-instance-state]": { textContent: "" },
+    "[data-instance-request]": { textContent: "" },
+    "[data-instance-ticks]": { textContent: "" },
+    "[data-request-open]": { listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; } },
+    "[data-request-close]": { listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; } }
+  };
+  return {
+    dataset: { instanceId: id, currentState: "" },
+    classes: new Set(),
+    classList: { toggle(name, enabled) { if (enabled) this.owner.classes.add(name); else this.owner.classes.delete(name); }, owner: null },
+    querySelector(selector) { assert.ok(nodes[selector], "unexpected instance selector: " + selector); return nodes[selector]; },
+    nodes
+  };
+};
+const groupCards = [
+  makeInstance("gate", "North Gate"),
+  makeInstance("lab", "Research Lab"),
+  makeInstance("hangar", "Hangar Bay")
+];
+for (const card of groupCards) card.classList.owner = card;
+const groupRoot = {
+  querySelectorAll(selector) { assert.equal(selector, "[data-instance]"); return groupCards; },
+  querySelector(selector) { assert.ok(groupElements[selector], "unexpected group selector: " + selector); return groupElements[selector]; }
+};
+const originalQuerySelector = document.querySelector;
+document.querySelector = selector => {
+  if (selector === "[data-fsm-instances]") return groupRoot;
+  return originalQuerySelector(selector);
+};
+vm.runInNewContext(source, { document }, { filename: "fsm-api-experience.js" });
+const groupClick = selector => {
+  const callback = groupElements[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing group click handler: " + selector);
+  callback();
+};
+const instanceClick = (index, selector) => {
+  const callback = groupCards[index].nodes[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing instance click handler: " + selector);
+  callback();
+};
+assert.equal(groupElements["[data-group-tick]"].textContent, "0");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"]);
+instanceClick(0, "[data-request-open]");
+instanceClick(2, "[data-request-open]");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"], "requests must not advance any instance");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-request]"].textContent), ["Open", "Closed", "Open"], "each context request must remain independent");
+groupClick("[data-instance-step]");
+assert.equal(groupElements["[data-group-tick]"].textContent, "1");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Open", "Closed", "Open"], "one host tick processes all independent instances");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["1", "1", "1"]);
+assert.match(groupElements["[data-instance-log]"].textContent, /North Gate: onEnter\(Closed\)/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Research Lab: onEnter\(Closed\).*no transition/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Hangar Bay:.*Closed → Open/);
+instanceClick(0, "[data-request-close]");
+groupClick("[data-instance-step]");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Open"], "changing one context must not change the other instances' requests");
+groupClick("[data-instance-reset]");
+assert.equal(groupElements["[data-group-tick]"].textContent, "0");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"]);
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["0", "0", "0"]);
+console.log("PASS: shared definition, independent instance contexts, shared host ticks, deferred entry, and reset.");
