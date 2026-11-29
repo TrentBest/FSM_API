@@ -468,5 +468,45 @@ namespace TheSingularityWorkshop.FSM_API.Tests
         //    // without re-configuring it, as the initial state and states list should be cleared.
         //    Assert.Throws<InvalidOperationException>(() => builder.BuildDefinition());
         //}
+
+        [Test]
+        public void FSMBuilder_WithName_RegistersDefinitionUnderNewName()
+        {
+            var builder = new FSMBuilder("OriginalName")
+                .State("Idle", null, null, null)
+                .WithName("RenamedDefinition");
+
+            builder.BuildDefinition();
+
+            Assert.That(FsmApi.Internal.GetFsmDefinition("RenamedDefinition", "Update"), Is.Not.Null);
+            Assert.That(FsmApi.Internal.GetFsmDefinition("OriginalName", "Update"), Is.Null);
+        }
+
+        [Test]
+        public void FSMBuilder_WithName_RejectsBlankNames()
+        {
+            var builder = new FSMBuilder("OriginalName");
+            Assert.Throws<ArgumentException>(() => builder.WithName("   "));
+        }
+
+        [Test]
+        public void FSMBuilder_WithProcessingGroup_RegistersDefinitionInSelectedGroup()
+        {
+            var builder = new FSMBuilder(FsmName)
+                .State("Idle", null, null, null)
+                .WithProcessingGroup(ValidProcessingGroup);
+
+            builder.BuildDefinition();
+
+            Assert.That(FsmApi.Internal.GetFsmDefinition(FsmName, ValidProcessingGroup), Is.Not.Null);
+            Assert.That(FsmApi.Internal.GetFsmDefinition(FsmName, "Update"), Is.Null);
+        }
+
+        [Test]
+        public void FSMBuilder_WithProcessingGroup_RejectsBlankGroupNames()
+        {
+            var builder = new FSMBuilder(FsmName);
+            Assert.Throws<ArgumentException>(() => builder.WithProcessingGroup("   "));
+        }
     }
 }
