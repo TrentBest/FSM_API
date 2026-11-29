@@ -134,7 +134,11 @@ public class MyCharacterData : IStateContext
 
     // The 'IsValid' property, required by IStateContext
     // For pure C#, this might reflect if the object is considered "active" or "disposed"
-    public bool IsValid => IsAlive; // For this example, if character is not alive, it's not valid
+    public bool IsValid
+    {
+        get => IsAlive;
+        set => IsAlive = value;
+    } // For this example, if character is not alive, it's not valid
 
     public MyCharacterData(string name, float initialHealth)
     {
@@ -200,7 +204,12 @@ public class EnemyAI : MonoBehaviour, IStateContext
     // The 'IsValid' property, required by IStateContext.
     // For host-specific, we check if the GameObject is still active in the hierarchy.
     // 'this != null' is crucial if the MonoBehaviour script itself might be nullified.
-    public bool IsValid => this != null && gameObject.activeInHierarchy;
+    private bool _isValid = true;
+    public bool IsValid
+    {
+        get => _isValid && this != null && gameObject.activeInHierarchy;
+        set => _isValid = value;
+    }
 
     // --- FSM Handle for this instance ---
     private FSMHandle myFSM;
