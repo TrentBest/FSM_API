@@ -632,48 +632,51 @@ namespace TheSingularityWorkshop.FSM_API
 
 
             /// <summary>
-            /// Resets the internal state of the FSM API.
+            /// Destroys all registered instances and clears every processing group and definition.
             /// </summary>
             /// <param name="hardReset">
-            /// If <c>true</c>, all FSM definitions and instances are completely cleared.
-            /// If <c>false</c>, all existing FSM instances are unregistered and transitioned to their initial state,
-            /// and all processing groups are cleared, effectively starting fresh without removing definitions.
-            /// The deferred modifications queue and error counters are always cleared.
+            /// If true, accumulated string-backed error counters are also cleared. If false, error counters
+            /// are preserved as diagnostic history. Both modes clear deferred work and pending threshold teardown.
             /// </param>
+            /// <remarks>
+            /// Both modes invoke each registered handle's exit callback, mark the handle destroyed, clear the
+            /// registry, and reset processing-group tick counts. Caller-owned contexts are not invalidated or disposed.
+            /// If one or more exit callbacks fail, reset still completes and an <see cref="AggregateException"/>
+            /// is thrown afterward.
+            /// </remarks>
+            /// <exception cref="AggregateException">Thrown after reset completes when one or more exit callbacks fail.</exception>
             public static void ResetAPI(bool hardReset = false)
             {
-                if (hardReset)
+                var failures = new List<Exception>();
+                foreach (var instance in GetAllFsmHandles().ToList())
                 {
-                    // A hard reset removes every registered handle, so mark each handle as
-                    // destroyed before dropping the registry. Contexts remain caller-owned.
-                    foreach (var instance in GetAllFsmHandles().ToList())
+                    try
                     {
                         instance.DestroyHandle();
                     }
+                    catch (Exception ex)
+                    {
+                        failures.Add(ex);
+                    }
+                }
 
-                    _buckets.Clear();
+                _buckets.Clear();
+                _deferredModifications.Clear();
+                _processingGroupTickCounts.Clear();
+                Error.ClearPendingThresholdDestruction();
+
+                if (hardReset)
+                {
                     Error.Reset();
                 }
-                else
+
+                if (failures.Count > 0)
                 {
-                    foreach (var processGroup in _buckets)
-                    {
-                        foreach (var fsmBucket in processGroup.Value)
-                        {
-                            foreach (var instance in fsmBucket.Value.Instances)
-                            {
-                                instance.DestroyHandle();
-                            }
-                            fsmBucket.Value.Instances.Clear();
-                        }
-                        processGroup.Value.Clear();
-                    }
-                    _buckets.Clear();
-
+                    throw new AggregateException(
+                        "FSM_API reset completed, but one or more instance exit callbacks failed.",
+                        failures);
                 }
-                _processingGroupTickCounts.Clear();
             }
-
 
 
             /// <summary>
