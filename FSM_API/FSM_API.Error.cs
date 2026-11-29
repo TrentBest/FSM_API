@@ -122,6 +122,12 @@ namespace TheSingularityWorkshop.FSM_API
                             {
                                 return;
                             }
+                            if (handle.IsDestroyed)
+                            {
+                                _errorCounts.Remove(handle);
+                                _pendingInstanceDestruction.Remove(handle);
+                                return;
+                            }
 
                             var failures = new List<Exception>();
                             try
@@ -234,6 +240,12 @@ namespace TheSingularityWorkshop.FSM_API
                             {
                                 return;
                             }
+                            if (!Interaction.Exists(fsmDefinitionName, processingGroup))
+                            {
+                                _fsmDefinitionErrorCounts.Remove(identity);
+                                _pendingDefinitionDestruction.Remove(identity);
+                                return;
+                            }
 
                             var failures = new List<Exception>();
                             try
@@ -318,7 +330,6 @@ namespace TheSingularityWorkshop.FSM_API
                 foreach (var identity in identitiesToRemove)
                 {
                     _fsmDefinitionErrorCounts.Remove(identity);
-                    _pendingDefinitionDestruction.Remove(identity);
                 }
             }
 
@@ -336,7 +347,6 @@ namespace TheSingularityWorkshop.FSM_API
 
                 var identity = new FSMDefinitionIdentity(fsmDefinitionName, processingGroup);
                 _fsmDefinitionErrorCounts.Remove(identity);
-                _pendingDefinitionDestruction.Remove(identity);
             }
 
             /// <summary>
@@ -351,7 +361,6 @@ namespace TheSingularityWorkshop.FSM_API
                 }
 
                 _errorCounts.Remove(handle);
-                _pendingInstanceDestruction.Remove(handle);
             }
 
             /// <summary>
@@ -418,8 +427,6 @@ namespace TheSingularityWorkshop.FSM_API
             public static void Reset()
             {
                 _fsmDefinitionErrorCounts.Clear();
-                _pendingInstanceDestruction.Clear();
-                _pendingDefinitionDestruction.Clear();
                 _errorCounts.Clear();
             }
         }
