@@ -27,7 +27,7 @@ Do not publish a package built from the current development state.
 
 The 2.0 consumer entry point is `FSM_API.FsmApi`, with the established implementation in `TheSingularityWorkshop.FSM_API.FsmApi`.
 
-- The concise namespace facade exposes `Create`, `Interact`, `Transfer`, and `Error`.
+- The concise namespace facade exposes `Create`, `Interact`, `Transfer`, and `Error`. `Interact` includes definition and instance lookup (`GetFSMDefinition`, `GetInstances`, and `GetInstance`) in addition to the documented update/mutation/teardown operations.
 - The established namespace exposes `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer`.
 - String-backed and integer-backed runtimes have independent registries and identity spaces.
 - `FsmApi.Transfer` converts definitions; it does not transfer live instances.
