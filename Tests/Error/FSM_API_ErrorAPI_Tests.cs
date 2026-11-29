@@ -24,12 +24,19 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         private List<string> _capturedErrorMessages;
         private List<Exception> _capturedExceptions;
         private int _eventInvokeCount;
+        private int _previousInstanceErrorThreshold;
+        private int _previousDefinitionErrorThreshold;
         /// <summary>
         /// 
         /// </summary>
         [SetUp]
         public void Setup()
         {
+            _previousInstanceErrorThreshold = FsmApi.Error.InstanceErrorThreshold;
+            _previousDefinitionErrorThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
             // Reset API for a clean slate, clearing FSMs and Handles
             FsmApi.Internal.ResetAPI(true);
 
@@ -50,8 +57,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         [TearDown]
         public void Teardown()
         {
-            // Unsubscribe from the event after each test to prevent cross-test interference
+            // Unsubscribe and restore static configuration to prevent cross-test interference.
             FsmApi.Error.OnInternalApiError -= OnInternalApiError_Handler;
+            FsmApi.Error.Reset();
+            FsmApi.Error.InstanceErrorThreshold = _previousInstanceErrorThreshold;
+            FsmApi.Error.DefinitionErrorThreshold = _previousDefinitionErrorThreshold;
         }
 
         // Event handler to capture event data
