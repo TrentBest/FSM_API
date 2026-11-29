@@ -83,6 +83,10 @@ namespace TheSingularityWorkshop.FSM_API
             /// <param name="message">A descriptive message for the failure.</param>
             /// <param name="exception">The associated exception, or null when no exception is available.</param>
             /// <param name="processGroup">The processing group associated with the failure.</param>
+            /// <remarks>
+            /// A null handle is reported through <see cref="OnInternalApiError"/> and the method returns.
+            /// Exceptions thrown by diagnostic subscribers propagate to the caller.
+            /// </remarks>
             public static void InvokeInstanceError(FSMHandle handle, string message, Exception exception, string processGroup = "Update")
             {
                 if (handle == null)
@@ -151,7 +155,8 @@ namespace TheSingularityWorkshop.FSM_API
             /// <remarks>
             /// If either argument is null, empty, or whitespace, the method reports an
             /// <see cref="ArgumentException"/> through <see cref="OnInternalApiError"/> and returns.
-            /// It does not throw that exception directly.
+            /// It does not throw that exception directly. Exceptions thrown by diagnostic subscribers
+            /// propagate to the caller.
             /// </remarks>
             public static void InvokeDefinitionError(string fsmDefinitionName, string processingGroup)
             {
