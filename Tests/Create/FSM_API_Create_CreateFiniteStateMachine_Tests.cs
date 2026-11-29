@@ -263,5 +263,28 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Create
             Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(volume),
                 "Total FSM definitions should match the requested volume.");
         }
+
+        [Test]
+        public void InternalRegistration_InvalidProcessRate_CoercesToZeroAndLogsError()
+        {
+            const string fsmName = "DirectRegistrationWithBadRate";
+            const string processingGroup = "DirectRegistrationRateGroup";
+            var messages = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, _) => messages.Add(message);
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new FSM { Name = fsmName, ProcessingGroup = processingGroup };
+                FsmApi.Internal.Register(fsmName, definition, -5, processingGroup);
+
+                Assert.That(FsmApi.Internal.GetBuckets()[processingGroup][fsmName].ProcessRate, Is.EqualTo(0));
+                Assert.That(messages.Any(message => message.Contains("during registration")), Is.True);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
     }
 }
