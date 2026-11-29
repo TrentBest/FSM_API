@@ -13,6 +13,11 @@ The new [GUI.SVG living visual set](../../Visuals/README.md) adds source-generat
 
 | Concept | Visual | What it teaches | Evidence / boundary |
 |---|---|---|---|
+| Ownership boundaries | [GUI.SVG ownership](../../Visuals/fsm-api-ownership.svg) | Host clock, caller-owned context, definition, and live handle responsibilities. | Architecture explanation; the application retains its context and update loop. |
+| Lifecycle timing | [GUI.SVG lifecycle](../../Visuals/fsm-api-lifecycle.svg) | First eligible entry, update, guard, exit, next-update entry, suspension, and explicit destruction. | Source-backed teaching model; not live runtime telemetry. |
+| String/integer representations | [GUI.SVG representations](../../Visuals/fsm-api-representations.svg) | Independent registries and explicit definition transfer. | Architecture only; not a claim of complete behavioral parity. |
+| Add a state | [Animated add-state storyboard](../../Visuals/fsm-api-add-state.svg) | A proposed state resolves into the definition while existing state remains. | Generated with GUI.SVG; validate against modifier tests when the implementation changes. |
+| Execute a transition | [Animated transition storyboard](../../Visuals/fsm-api-state-transition.svg) | Exit belongs to the old state; destination entry occurs on the next eligible update. | Generated with GUI.SVG; lifecycle tests define the exact contract. |
 | Recognize state-driven behavior in everyday life | [Everyday state model](../../User%20Guide/Theory/Visuals/Everyday_State_Model.svg) | A door moves through named phases under triggers. | Conceptual example; not a physical door controller or safety design. |
 | Reusable definition, live instance, application context | [FSM_API architecture](../../User%20Guide/Visuals/FSM_API_Architecture.svg) | One blueprint can be instantiated repeatedly; each instance has its own current state and interacts with application-owned context. | Conceptual animation; see the core concepts and executable examples. |
 | State lifecycle and transition timing | [State lifecycle](../../User%20Guide/Visuals/State_Lifecycle.svg) | Entry, update, condition evaluation, exit, and next-tick entry. | Must remain aligned with the lifecycle implementation and tests. |
