@@ -300,13 +300,13 @@ namespace FSM_API
                 LegacyApi.Error.InvokeDefinitionError(fsmDefinitionName, processingGroup);
             }
 
-            /// <summary>Resets the error counts for a definition name across all processing groups.</summary>
+            /// <summary>Clears counters for a definition name across all processing groups; already queued threshold destruction remains scheduled.</summary>
             public static void ResetDefinitionErrorCount(string fsmDefinitionName)
             {
                 LegacyApi.Error.ResetDefinitionErrorCount(fsmDefinitionName);
             }
 
-            /// <summary>Resets the error count for one definition name and processing group.</summary>
+            /// <summary>Clears the counter for one definition name and processing group; already queued threshold destruction remains scheduled.</summary>
             public static void ResetDefinitionErrorCount(string fsmDefinitionName, string processingGroup)
             {
                 LegacyApi.Error.ResetDefinitionErrorCount(fsmDefinitionName, processingGroup);
@@ -338,7 +338,7 @@ namespace FSM_API
                 return LegacyApi.Error.GetDefinitionErrorCountsByIdentity();
             }
 
-            /// <summary>Clears string-backed diagnostic counters without changing threshold configuration.</summary>
+            /// <summary>Clears string-backed diagnostic counters without changing threshold configuration or cancelling already queued threshold destruction.</summary>
             public static void Reset()
             {
                 LegacyApi.Error.Reset();
