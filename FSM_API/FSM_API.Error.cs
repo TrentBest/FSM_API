@@ -301,7 +301,7 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Resets definition error counts for every processing group that contains the named definition.
+            /// Clears definition error counters for every processing group that contains the named definition. Already queued threshold destruction remains scheduled.
             /// </summary>
             /// <param name="fsmDefinitionName">The definition name whose counts should be cleared.</param>
             public static void ResetDefinitionErrorCount(string fsmDefinitionName)
@@ -334,7 +334,7 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Resets the error count for one definition identity.
+            /// Clears the error counter for one definition identity. Already queued threshold destruction remains scheduled.
             /// </summary>
             /// <param name="fsmDefinitionName">The definition name.</param>
             /// <param name="processingGroup">The processing group containing the definition.</param>
@@ -350,7 +350,7 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Resets the accumulated error count for a specific FSMHandle
+            /// Clears the accumulated error count for a specific FSMHandle without cancelling already queued threshold destruction.
             /// </summary>
             /// <param name="handle"></param>
             public static void ResetInstanceErrorCount(FSMHandle handle)
@@ -422,7 +422,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// </summary>
             /// <remarks>
             /// This method clears all accumulated instance-specific and definition-specific error counts.
-            /// It does not reset <see cref="InstanceErrorThreshold"/> or <see cref="DefinitionErrorThreshold"/>.
+            /// It does not cancel already queued threshold destruction and does not reset <see cref="InstanceErrorThreshold"/> or <see cref="DefinitionErrorThreshold"/>.
             /// </remarks>
             public static void Reset()
             {
