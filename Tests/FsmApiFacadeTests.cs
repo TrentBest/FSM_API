@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using TheSingularityWorkshop.FSM_API;
 using FsmApi = FSM_API.FsmApi;
+using LegacyApi = TheSingularityWorkshop.FSM_API.FSM_API;
 
 namespace TheSingularityWorkshop.FSM_API.Tests
 {
@@ -159,7 +160,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests
 
             try
             {
-                FSM_API.Create.CreateFiniteStateMachine(
+                LegacyApi.Create.CreateFiniteStateMachine(
                         definitionName, processRate: 1, processingGroup: group)
                     .State("Closed", onEnter: context => ((DoorContext)context).IsOpen = false)
                     .State("Open", onEnter: context => ((DoorContext)context).IsOpen = true)
@@ -168,15 +169,15 @@ namespace TheSingularityWorkshop.FSM_API.Tests
                     .Transition("Open", "Closed", context => !((DoorContext)context).RequestOpen)
                     .BuildDefinition();
 
-                _ = FSM_API.Create.CreateInstance(definitionName, door, group);
+                _ = LegacyApi.Create.CreateInstance(definitionName, door, group);
                 for (var tick = 0; tick < 3; tick++)
-                    FSM_API.Interaction.Update(group);
+                    LegacyApi.Interaction.Update(group);
 
                 Assert.That(door.IsOpen, Is.True);
             }
             finally
             {
-                FSM_API.Interaction.RemoveProcessingGroup(group);
+                LegacyApi.Interaction.RemoveProcessingGroup(group);
             }
         }
     }
