@@ -117,12 +117,35 @@ namespace TheSingularityWorkshop.FSM_API
         /// <param name="fsmName">The unique name for your new FSM blueprint (e.g., "PlayerMovementFSM").</param>
         /// <param name="processRate">How often instances of this FSM should automatically update. See <see cref="FSM.ProcessRate"/> for details.</param>
         /// <param name="processingGroup">A name for a group this FSM belongs to, which helps organize updates. See <see cref="FSM.ProcessingGroup"/> for details.</param>
+        /// <exception cref="ArgumentException">Thrown when the FSM name or processing group is blank.</exception>
         public FSMBuilder(string fsmName, int processRate = 0, string processingGroup = "Update")
         {
+            if (string.IsNullOrWhiteSpace(fsmName))
+            {
+                throw new ArgumentException("FSM name cannot be null or empty.", nameof(fsmName));
+            }
+            if (string.IsNullOrWhiteSpace(processingGroup))
+            {
+                throw new ArgumentException("Processing group cannot be null or empty.", nameof(processingGroup));
+            }
+
             _fsmName = fsmName;
-            _processRate = processRate;
+            _processRate = ValidateProcessRate(processRate, fsmName);
             _processGroup = processingGroup;
             _initialState = string.Empty; // Will be set explicitly or default to first state during Build
+        }
+
+        private static int ValidateProcessRate(int rate, string fsmName)
+        {
+            if (rate >= -1)
+            {
+                return rate;
+            }
+
+            FsmApi.Error.InvokeInternalApiError(
+                $"Invalid processRate '{rate}' for FSM '{fsmName}'. Setting to 0 (event-driven).",
+                null);
+            return 0;
         }
 
         ///// <summary>
@@ -217,9 +240,10 @@ namespace TheSingularityWorkshop.FSM_API
         /// </remarks>
         /// <param name="rate">The desired update rate.</param>
         /// <returns>The builder itself, for chaining.</returns>
+        /// <remarks>Values less than -1 are reported through <see cref="FsmApi.Error.OnInternalApiError"/> and coerced to 0 (event-driven).</remarks>
         public FSMBuilder WithProcessRate(int rate)
         {
-            _processRate = rate;
+            _processRate = ValidateProcessRate(rate, _fsmName);
             return this;
         }
 
