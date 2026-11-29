@@ -699,5 +699,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Interaction.RemoveProcessingGroup(group);
             }
         }
+
+        [Test]
+        public void DeferredProcessing_DrainsAllThresholdCleanupWhenDiagnosticSubscriberThrows()
+        {
+            var originalThreshold = FsmApi.Error.InstanceErrorThreshold;
+            const string group = "ErrorAPI.ThrowingSubscriberQueue";
+            const string definitionA = "ErrorAPI.ThrowingSubscriberQueue.A";
+            const string definitionB = "ErrorAPI.ThrowingSubscriberQueue.B";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            FsmApi.Create.CreateFiniteStateMachine(definitionA, processRate: -1, processingGroup: group)
+                .State("Idle", null, null, null)
+                .BuildDefinition();
+            FsmApi.Create.CreateFiniteStateMachine(definitionB, processRate: -1, processingGroup: group)
+                .State("Idle", null, null, null)
+                .BuildDefinition();
+            var handleA = FsmApi.Create.CreateInstance(definitionA, new MockStateContext("Idle", definitionA), group);
+            var handleB = FsmApi.Create.CreateInstance(definitionB, new MockStateContext("Idle", definitionB), group);
+
+            FSM_API.Error.InternalApiErrorEventHandler throwingSubscriber =
+                (_, __) => throw new InvalidOperationException("diagnostic subscriber failure");
+
+            try
+            {
+                FsmApi.Error.InstanceErrorThreshold = 1;
+                FsmApi.Error.InvokeInstanceError(handleA, "queue A", null);
+                FsmApi.Error.InvokeInstanceError(handleB, "queue B", null);
+                FsmApi.Error.OnInternalApiError += throwingSubscriber;
+
+                Assert.Throws<AggregateException>(() => LegacyApi.Internal.ProcessDeferredModifications());
+
+                Assert.That(handleA.IsDestroyed, Is.True);
+                Assert.That(handleB.IsDestroyed, Is.True);
+                Assert.That(LegacyApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= throwingSubscriber;
+                FsmApi.Error.InstanceErrorThreshold = originalThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
     }
 }
