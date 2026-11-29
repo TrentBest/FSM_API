@@ -56,7 +56,7 @@ At its most fundamental level, FSM\_API identifies objects that an FSM can work 
 
 ```csharp
 // FSM_API.IContext.cs
-namespace TheSingularityWorkshop.FSM.API
+namespace TheSingularityWorkshop.FSM_API
 {
     public interface IContext
     {
@@ -82,7 +82,7 @@ The `IStateContext` interface extends `IContext`, adding the vital `IsValid` pro
 
 ```csharp
 // FSM_API.IStateContext.cs
-namespace TheSingularityWorkshop.FSM.API
+namespace TheSingularityWorkshop.FSM_API
 {
     // IStateContext builds upon the simpler IContext.
     // This means any class implementing IStateContext also fulfills the IContext contract.
@@ -187,7 +187,8 @@ In host-specific, your FSM contexts will typically be `MonoBehaviour` scripts at
 
 ```csharp
 using host-specificEngine;
-using TheSingularityWorkshop.FSM.API; // Your FSM_API namespace
+using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 public class EnemyAI : MonoBehaviour, IStateContext
 {
@@ -233,6 +234,8 @@ public class EnemyAI : MonoBehaviour, IStateContext
                 .State("Attack",
                     onEnter: ctx => ((EnemyAI)ctx).StartAttack(),
                     onUpdate: ctx => ((EnemyAI)ctx).DoAttack())
+                .State("Dead",
+                    onEnter: ctx => Debug.Log($"[{((EnemyAI)ctx).Name}] is dead."))
                 .WithInitialState("Patrol")
                 .Transition("Patrol", "Chase", ctx => ((EnemyAI)ctx).TargetDetected())
                 .Transition("Chase", "Attack", ctx => ((EnemyAI)ctx).IsInAttackRange())
