@@ -7,6 +7,8 @@
 
 Think of your `IStateContext` as the **actor** in a play, and the FSM as its **director**. The director tells the actor *what kind of action to perform* (e.g., "enter state 'Idle'"), but the actor (your `IStateContext` object) is the one who *actually knows how to perform* that action (e.g., "play the idle animation"). This separation ensures your FSMs are generic and reusable, while your application's data and logic remain encapsulated.
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 -----
 
 ## 📚 Table of Contents
@@ -116,7 +118,8 @@ For console applications, backend services, or custom engines, you'll implement 
 
 ```csharp
 using System;
-using TheSingularityWorkshop.FSM.API;
+using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 public class MyCharacterData : IStateContext
 {
