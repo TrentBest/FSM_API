@@ -118,3 +118,9 @@
 .fsm-group-controls .fsm-controls { margin:0; }
 .fsm-group-controls button.primary { color:#07111f; background:var(--fsm-cyan); border-color:var(--fsm-cyan); }
 @media(max-width:760px) { .fsm-ciai-layout,.fsm-instances-heading { grid-template-columns:1fr; } .fsm-ciai-signal { flex-direction:row; flex-wrap:wrap; } .fsm-ciai-signal i { width:14px; height:0; border-left:0; border-top:2px solid var(--fsm-amber); } .fsm-ciai-signal small { flex-basis:100%; } .fsm-instance-grid { grid-template-columns:1fr; } .fsm-group-controls { align-items:flex-start; } }
+
+
+.fsm-ecosystem-card { display:flex; flex-direction:column; gap:.5rem; }
+.fsm-ecosystem-actions { display:flex; flex-wrap:wrap; gap:.55rem 1rem; margin-top:auto; padding-top:.4rem; }
+.fsm-ecosystem-actions a { color:var(--fsm-cyan)!important; font-size:.78rem; font-weight:750; }
+.fsm-ecosystem-actions a + a { color:var(--fsm-amber)!important; }
