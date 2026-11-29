@@ -742,5 +742,47 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Interaction.RemoveProcessingGroup(group);
             }
         }
+
+        [Test]
+        public void MultipleInstanceFailures_ReachOneDefinitionThresholdAfterAllQueuedInstancesAreProcessed()
+        {
+            var originalInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var originalDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            const string group = "ErrorAPI.MultiHandleThreshold";
+            const string definitionName = "ErrorAPI.MultiHandleThreshold.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            try
+            {
+                FsmApi.Error.InstanceErrorThreshold = 1;
+                FsmApi.Error.DefinitionErrorThreshold = 2;
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+
+                var handleA = FsmApi.Create.CreateInstance(definitionName, new MockStateContext("Idle", definitionName), group);
+                var handleB = FsmApi.Create.CreateInstance(definitionName, new MockStateContext("Idle", definitionName), group);
+                var handleC = FsmApi.Create.CreateInstance(definitionName, new MockStateContext("Idle", definitionName), group);
+
+                FsmApi.Error.InvokeInstanceError(handleA, "A failed", null);
+                FsmApi.Error.InvokeInstanceError(handleB, "B failed", null);
+                FsmApi.Error.InvokeInstanceError(handleC, "C failed", null);
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handleA.IsDestroyed, Is.True);
+                Assert.That(handleB.IsDestroyed, Is.True);
+                Assert.That(handleC.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Interaction.Exists(definitionName, group), Is.False);
+                Assert.That(LegacyApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCountsByIdentity(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = originalInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = originalDefinitionThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
     }
 }
