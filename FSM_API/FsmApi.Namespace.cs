@@ -175,6 +175,28 @@ namespace FSM_API
                 return LegacyApi.Interaction.GetInstances(fsmName, processingGroup);
             }
 
+            /// <summary>Gets a registered definition, or creates a blank definition when none exists.</summary>
+            /// <param name="fsmName">The definition name.</param>
+            /// <param name="processingGroup">The processing group; defaults to <c>Update</c>.</param>
+            /// <returns>The registered definition or a newly registered blank definition.</returns>
+            public static Legacy.FSM GetFSMDefinition(string fsmName, string processingGroup = "Update")
+            {
+                return LegacyApi.Interaction.GetFSMDefinition(fsmName, processingGroup);
+            }
+
+            /// <summary>Finds an instance by definition name and context reference.</summary>
+            /// <param name="fsmName">The definition name.</param>
+            /// <param name="context">The caller-owned context reference.</param>
+            /// <param name="processingGroup">The processing group; defaults to <c>Update</c>.</param>
+            /// <returns>The matching handle, or <c>null</c> when no match exists.</returns>
+            public static Legacy.FSMHandle GetInstance(
+                string fsmName,
+                Legacy.IStateContext context,
+                string processingGroup = "Update")
+            {
+                return LegacyApi.Interaction.GetInstance(fsmName, context, processingGroup);
+            }
+
             /// <summary>Destroys a processing group and its registered definitions and instances.</summary>
             /// <remarks>The group is removed even when exit callbacks fail; collected callback failures are thrown afterward as an AggregateException.</remarks>
             public static void RemoveProcessingGroup(string processingGroup)
