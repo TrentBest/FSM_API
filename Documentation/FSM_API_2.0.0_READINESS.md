@@ -79,11 +79,12 @@ Parity must be established by equivalent input and observable trace assertionsâ€
 
 Known differences are not to be hidden by generic claims of parity:
 
-- String-backed counters are static/shared and their getters expose mutable backing dictionaries.
-- Integer-backed counters are runtime-local and their getters return copies.
-- The concise reset surface clears string-backed counters; integer resets are per instance/per definition and do not expose a global reset.
+- String-backed counters are static/shared; their getters now return snapshot copies.
+- Integer-backed counters are runtime-local and their getters also return snapshot copies.
+- The concise reset surface clears string-backed counters but leaves threshold configuration unchanged; integer resets are per instance/per definition and do not expose a global reset.
+- String definition counters are keyed by definition name alone, so same-named definitions in different processing groups currently share one counter; this identity policy remains an explicit 2.0 decision.
 - Threshold settings are shared, but cleanup scheduling differs between the two runtimes.
-- Multi-handle threshold ordering, same-name definitions across string processing groups, cross-runtime effects of static counters, getter mutation, and diagnostic subscribers that throw still need focused characterization and regression tests.
+- Multi-handle threshold ordering, same-name definitions across string processing groups, cross-runtime effects of static counters, and diagnostic subscribers that throw still need focused characterization and regression tests. Snapshot isolation, invalid-argument reporting, subscriber exception propagation, and Reset threshold preservation have been added to the current PR's tests but are not yet validated on its final head.
 
 Choose the intended contract before changing these behaviors. Tests must lock the selected semantics down.
 
