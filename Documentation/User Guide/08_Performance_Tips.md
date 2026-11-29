@@ -78,7 +78,7 @@ There is no public per-instance `SetProcessRate` method. To change a definition'
 <!-- end list -->
 
 ```csharp
-// Example: An ambient bird FSM only needs to update every 10 frames
+// Example: An ambient bird FSM participates every tenth group update call (every tenth frame if the host ticks once per frame)
 FsmApi.Create.CreateFiniteStateMachine("AmbientBirdFSM", processRate: 10)
     .State("Flying", onUpdate: ctx => { /* ... */ })
     // ...
