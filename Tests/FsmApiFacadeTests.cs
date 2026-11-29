@@ -14,6 +14,14 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             public bool HasEnteredCurrentState { get; set; }
         }
 
+        private sealed class LightSwitchContext : IStateContext
+        {
+            public string Name { get; set; } = "KitchenLight";
+            public bool IsValid { get; set; } = true;
+            public bool RequestedOn { get; set; }
+            public bool IsOn { get; set; }
+        }
+
         [Test]
         public void CreateFiniteStateMachine_OverloadsKeepStringAndIntegerBuildersDistinct()
         {
@@ -77,6 +85,59 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             finally
             {
                 FsmApi.Interaction.Unregister(fsmID);
+            }
+        }
+
+        [Test]
+        public void NuGetReadme_LightSwitchExample_CompilesAndShowsDeferredEntryTiming()
+        {
+            const string group = "FsmApiFacadeTests.NuGetReadme";
+            const string definitionName = "FsmApiFacadeTests.NuGetReadme.LightSwitch";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            try
+            {
+                Func<IStateContext, bool> shouldTurnOn =
+                    context => context is LightSwitchContext light && light.RequestedOn;
+                Func<IStateContext, bool> shouldTurnOff =
+                    context => context is LightSwitchContext light && !light.RequestedOn;
+
+                FsmApi.Create.CreateFiniteStateMachine(
+                        definitionName, processRate: 1, processingGroup: group)
+                    .State("Off", onEnter: context =>
+                    {
+                        if (context is LightSwitchContext light) light.IsOn = false;
+                    })
+                    .State("On", onEnter: context =>
+                    {
+                        if (context is LightSwitchContext light) light.IsOn = true;
+                    })
+                    .WithInitialState("Off")
+                    .Transition("Off", "On", shouldTurnOn)
+                    .Transition("On", "Off", shouldTurnOff)
+                    .BuildDefinition();
+
+                var context = new LightSwitchContext { RequestedOn = true };
+                var handle = FsmApi.Create.CreateInstance(definitionName, context, group);
+
+                FsmApi.Interaction.Update(group);
+                Assert.That(handle.CurrentState, Is.EqualTo("On"));
+                Assert.That(context.IsOn, Is.False, "Destination OnEnter is deferred until the next eligible update.");
+
+                FsmApi.Interaction.Update(group);
+                Assert.That(context.IsOn, Is.True);
+
+                context.RequestedOn = false;
+                FsmApi.Interaction.Update(group);
+                Assert.That(handle.CurrentState, Is.EqualTo("Off"));
+                Assert.That(context.IsOn, Is.True, "Destination OffEnter is deferred until the next eligible update.");
+
+                FsmApi.Interaction.Update(group);
+                Assert.That(context.IsOn, Is.False);
+            }
+            finally
+            {
+                FsmApi.Interaction.RemoveProcessingGroup(group);
             }
         }
     }
