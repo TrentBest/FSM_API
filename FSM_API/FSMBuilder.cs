@@ -115,7 +115,7 @@ namespace TheSingularityWorkshop.FSM_API
         /// <see cref="FsmApi.Create.CreateFiniteStateMachine(string, int, string)"/>, which then uses this behind the scenes.
         /// </remarks>
         /// <param name="fsmName">The unique name for your new FSM blueprint (e.g., "PlayerMovementFSM").</param>
-        /// <param name="processRate">How often instances of this FSM should automatically update. See <see cref="FSM.ProcessRate"/> for details.</param>
+        /// <param name="processRate">The scheduling cadence: 0 (default) is event-driven, -1 processes on every group update, and positive N processes every Nth group update call. Values below -1 are reported and coerced to 0.</param>
         /// <param name="processingGroup">A name for a group this FSM belongs to, which helps organize updates. See <see cref="FSM.ProcessingGroup"/> for details.</param>
         /// <exception cref="ArgumentException">Thrown when the FSM name or processing group is blank.</exception>
         public FSMBuilder(string fsmName, int processRate = 0, string processingGroup = "Update")
