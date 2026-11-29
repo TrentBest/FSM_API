@@ -47,7 +47,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// <item><term>&gt; 0</term><description>Tick-based: FSM instances are processed every Nth call to `Interaction.Update(processingGroup)`, where N is `processRate`, in addition to event triggers. This is update-call/frame-based scheduling, not a wall-clock interval; the host determines how often `Interaction.Update` is called.</description></item>
             /// <item><term>-1</term><description>Tick every update: FSM instances are processed on every call to `Interaction.Update(processingGroup)`. This is still driven by the host's update calls, not by an independent clock.</description></item>
             /// </list>
-            /// Values less than -1 will be silently coerced to 0 (event-driven).
+            /// Values less than -1 are reported through `OnInternalApiError` and coerced to 0 (event-driven).
             /// </param>
             /// <param name="processingGroup">
             /// The name of the processing group this FSM definition belongs to.
@@ -58,6 +58,10 @@ namespace TheSingularityWorkshop.FSM_API
             /// An <see cref="FSMBuilder"/> object, which acts as a fluent API for
             /// defining the FSM's states, transitions, and actions.
             /// </returns>
+            /// <remarks>
+            /// Calling this method for an existing definition in the requested processing group returns a fresh
+            /// builder for redefining that definition. The supplied process rate and processing group are retained.
+            /// </remarks>
             /// <exception cref="ArgumentException">
             /// Thrown if <paramref name="fsmName"/> or <paramref name="processingGroup"/> is null, empty, or consists only of white-space characters.
             /// </exception>
