@@ -4,7 +4,7 @@
 
 **Explore:** [Enter the interactive Behavior Laboratory](https://trentbest.github.io/FSM_API/) · [Read the API and learning guides](Documentation/ReadMe.md) · [Inspect the benchmark evidence](Documentation/Benchmarking.md).
 
-[![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/FSM_API/actions/workflows/sith-policy.yml) [![2.0.0 readiness gates](https://img.shields.io/badge/2.0.0-readiness%20gates-blue)](Documentation/FSM_API_2.0.0_READINESS.md)
+[Sith branch policy: **NON-COMPLIANT — 25 branches** (checked 2026-11-29)](https://github.com/TrentBest/FSM_API/actions/workflows/sith-policy.yml) [![2.0.0 readiness gates](https://img.shields.io/badge/2.0.0-readiness%20gates-blue)](Documentation/FSM_API_2.0.0_READINESS.md)
 **FSM_API is a framework-independent C# finite-state-machine library for defining behavior separately from the objects whose behavior it controls.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
