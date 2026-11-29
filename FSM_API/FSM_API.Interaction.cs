@@ -713,12 +713,16 @@ namespace TheSingularityWorkshop.FSM_API
 
 
             /// <summary>
-            /// Returns the requested definition or a default FSM.
+            /// Returns the requested definition, creating and registering a blank definition when it does not exist.
             /// </summary>
-            /// <param name="fsmName">Name of the FSM Definition to Get</param>
-            /// <param name="processingGroup">Name of the Processing Group to find the FSM in.</param>
-            /// <returns></returns>
-            /// <exception cref="NotImplementedException"></exception>
+            /// <param name="fsmName">Name of the FSM definition to retrieve or create.</param>
+            /// <param name="processingGroup">Processing group in which to find or create the definition.</param>
+            /// <returns>The existing definition or the newly registered blank definition.</returns>
+            /// <remarks>
+            /// Call <see cref="Exists(string, string)"/> first when the caller requires an already-built definition,
+            /// such as before constructing an <see cref="FSMModifier"/>.
+            /// </remarks>
+            /// <exception cref="ArgumentException">Thrown when the definition name or processing group is invalid.</exception>
             public static FSM GetFSMDefinition(string fsmName, string processingGroup = "Update")
             {
                 if (FsmApi.Internal.DoesFsmDefinitionExist(processingGroup, fsmName))
