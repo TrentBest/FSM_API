@@ -6,6 +6,8 @@ This guide shows how to use FSM\_API in non-Unity environments (console, service
 
 > **Version boundary:** The examples in this guide target the **2.0 development API** on the repository's `development` branch. The published NuGet **1.0.13** package still exposes the legacy `FSM_API` entry point and does not contain the 2.0 `FsmApi` facade. For a sample that compiles against the published package, use the 1.0.13 quick-start in the repository [README](https://github.com/TrentBest/FSM_API/blob/development/README.md).
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 ## Build the 2.0 development API from source
 
 The 2.0 API is not yet published to NuGet. From your application directory, clone the development branch and add a project reference:
@@ -103,6 +105,7 @@ Example c#:
 ```csharp
 using System;
 using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 public class GameCharacterContext : IStateContext
 {
