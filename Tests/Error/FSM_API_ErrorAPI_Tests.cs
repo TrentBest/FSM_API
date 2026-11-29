@@ -568,5 +568,45 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
             Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey(definitionName), Is.False);
         }
+
+        [Test]
+        public void DefinitionErrorThreshold_DestroysOnlyMatchingNameAndProcessingGroup()
+        {
+            var originalThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            const string definitionName = "ErrorAPI.ThresholdIdentity";
+            const string groupA = "ErrorAPI.ThresholdGroupA";
+            const string groupB = "ErrorAPI.ThresholdGroupB";
+            FsmApi.Create.CreateProcessingGroup(groupA);
+            FsmApi.Create.CreateProcessingGroup(groupB);
+
+            try
+            {
+                FsmApi.Error.DefinitionErrorThreshold = 2;
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: groupA)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: groupB)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+
+                FsmApi.Error.InvokeDefinitionError(definitionName, groupA);
+                FsmApi.Error.InvokeDefinitionError(definitionName, groupB);
+                FsmApi.Error.InvokeDefinitionError(definitionName, groupA);
+
+                FsmApi.Interaction.Update(groupA);
+
+                Assert.That(FsmApi.Interaction.Exists(definitionName, groupA), Is.False);
+                Assert.That(FsmApi.Interaction.Exists(definitionName, groupB), Is.True);
+                var exactCounts = FsmApi.Error.GetDefinitionErrorCountsByIdentity();
+                Assert.That(exactCounts.ContainsKey(new FSMDefinitionIdentity(definitionName, groupA)), Is.False);
+                Assert.That(exactCounts[new FSMDefinitionIdentity(definitionName, groupB)], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.DefinitionErrorThreshold = originalThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(groupA);
+                FsmApi.Interaction.RemoveProcessingGroup(groupB);
+            }
+        }
     }
 }
