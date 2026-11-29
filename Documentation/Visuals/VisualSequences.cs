@@ -13,6 +13,7 @@ public static class VisualSequences
         Directory.CreateDirectory(destinationDirectory);
         Write(destinationDirectory, "fsm-api-add-state.svg", BuildAddState().Build(), 1280, 720);
         Write(destinationDirectory, "fsm-api-state-transition.svg", BuildTransition().Build(), 1280, 720);
+        Write(destinationDirectory, "fsm-api-process-rate.svg", BuildProcessRate().Build(), 1280, 720);
     }
 
     private static void Write(string destinationDirectory, string name, GuiNode scene, int width, int height)
@@ -86,6 +87,77 @@ public static class VisualSequences
             .Property("font-size", "2.25"));
         scene.Child("svg-text", "fallback-note", n => n.Text("Static fallback: both states and their completed relationship remain visible.")
             .Property("x", "12").Property("y", "52").Property("fill", "#9fb5c7")
+            .Property("font-size", "2.0"));
+        return scene;
+    }
+
+
+    private static GuiBuilder BuildProcessRate()
+    {
+        var scene = Frame("fsm-api-process-rate",
+            "processRate: one host clock, three scheduling policies",
+            "The host advances the processing group. Rate -1 and rate 1 participate on every host update call, rate 0 is not automatically ticked, and rate 3 participates on every third call. The cadence is a call count, not a duration.");
+
+        scene.Child("svg-line", "host-timeline", n => n
+            .Property("x1", "14").Property("y1", "14")
+            .Property("x2", "86").Property("y2", "14")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55"));
+
+        scene.Child("svg-circle", "host-cursor", n => n
+            .Property("cx", "14").Property("cy", "14").Property("r", "1.5")
+            .Property("fill", "#ffcf86").Property("stroke", "#fff1ce").Property("stroke-width", "0.35")
+            .Child("svg-animate", "host-cursor-motion", a => a
+                .Property("attributeName", "cx").Property("values", "14;86")
+                .Property("dur", "6s").Property("begin", "0s")
+                .Property("repeatCount", "indefinite")));
+
+        for (var tick = 0; tick < 6; tick++)
+        {
+            var x = 14 + tick * 14.4;
+            var tickNumber = tick + 1;
+            scene.Child("svg-line", $"host-tick-{tickNumber}", n => n
+                .Property("x1", x.ToString("0.0")).Property("y1", "12")
+                .Property("x2", x.ToString("0.0")).Property("y2", "17")
+                .Property("stroke", "#d6e7f4").Property("stroke-width", "0.4"));
+            scene.Child("svg-text", $"host-tick-label-{tickNumber}", n => n
+                .Text($"T{tickNumber}").Property("x", (x - 1.2).ToString("0.0"))
+                .Property("y", "21").Property("fill", "#9fb5c7").Property("font-size", "1.9"));
+
+            scene.Child("svg-circle", $"every-call-{tickNumber}", n => n
+                .Property("cx", x.ToString("0.0")).Property("cy", "29").Property("r", "2.1")
+                .Property("fill", "#174b49").Property("stroke", "#7ee0bd").Property("stroke-width", "0.5")
+                .Child("svg-animate", $"every-call-pulse-{tickNumber}", a => a
+                    .Property("attributeName", "opacity").Property("values", "0.35;1;0.35")
+                    .Property("dur", "6s").Property("begin", $"{tick}s")
+                    .Property("repeatCount", "indefinite")));
+
+            if (tick == 2 || tick == 5)
+            {
+                scene.Child("svg-circle", $"every-third-{tickNumber}", n => n
+                    .Property("cx", x.ToString("0.0")).Property("cy", "47").Property("r", "2.1")
+                    .Property("fill", "#493b2d").Property("stroke", "#ffcf86").Property("stroke-width", "0.6")
+                    .Child("svg-animate", $"every-third-pulse-{tickNumber}", a => a
+                        .Property("attributeName", "opacity").Property("values", "0.35;1;0.35")
+                        .Property("dur", "6s").Property("begin", $"{tick}s")
+                        .Property("repeatCount", "indefinite")));
+            }
+        }
+
+        scene.Child("svg-text", "every-call-label", n => n.Text("-1 / 1  •  every host update call")
+            .Property("x", "8").Property("y", "26").Property("fill", "#7ee0bd")
+            .Property("font-size", "2.5").Property("font-weight", "700"));
+        scene.Child("svg-text", "manual-label", n => n.Text("0  •  no automatic group tick")
+            .Property("x", "8").Property("y", "38").Property("fill", "#9fb5c7")
+            .Property("font-size", "2.5").Property("font-weight", "700"));
+        scene.Child("svg-line", "manual-lane", n => n
+            .Property("x1", "14").Property("y1", "40").Property("x2", "86").Property("y2", "40")
+            .Property("stroke", "#536b7d").Property("stroke-width", "0.45")
+            .Property("stroke-dasharray", "2 2"));
+        scene.Child("svg-text", "every-third-label", n => n.Text("3  •  every third host update call")
+            .Property("x", "8").Property("y", "44").Property("fill", "#ffcf86")
+            .Property("font-size", "2.5").Property("font-weight", "700"));
+        scene.Child("svg-text", "call-count-note", n => n.Text("N counts calls to Update(group), not milliseconds. If the host ticks once per frame, N = 3 means every third frame.")
+            .Property("x", "8").Property("y", "55").Property("fill", "#eef6ff")
             .Property("font-size", "2.0"));
         return scene;
     }
