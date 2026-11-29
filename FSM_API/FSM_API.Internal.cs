@@ -282,6 +282,37 @@ namespace TheSingularityWorkshop.FSM_API
                 }
             }
 
+            /// <summary>
+            /// Attempts to unregister and destroy a handle without reporting when it is not registered.
+            /// </summary>
+            /// <param name="handle">The handle to destroy.</param>
+            /// <returns>True when the handle was registered and removed; otherwise false.</returns>
+            internal static bool TryDestroyInstance(FSMHandle handle)
+            {
+                if (handle == null || handle.Definition == null || string.IsNullOrWhiteSpace(handle.ProcessingGroup))
+                {
+                    return false;
+                }
+
+                if (!Internal.GetBuckets().TryGetValue(handle.ProcessingGroup, out var categoryBuckets)
+                    || !categoryBuckets.TryGetValue(handle.Definition.Name, out var bucket)
+                    || !bucket.Instances.Remove(handle))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    handle.DestroyHandle();
+                }
+                finally
+                {
+                    Error.ResetInstanceErrorCount(handle);
+                }
+
+                return true;
+            }
+
 
                        /// <summary>
             /// Moves one live FSM instance between compatible processing-group buckets.
