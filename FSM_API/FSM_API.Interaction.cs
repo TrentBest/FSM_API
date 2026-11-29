@@ -415,7 +415,7 @@ namespace TheSingularityWorkshop.FSM_API
                     {
                         if (bucket.Definition != null)
                         {
-                            Error.GetDefinitionErrorCounts().Remove(bucket.Definition.Name);
+                            Error.ResetDefinitionErrorCount(bucket.Definition.Name);
                         }
                         // Explicitly shut down each instance before clearing
                         foreach (var instance in bucket.Instances)
