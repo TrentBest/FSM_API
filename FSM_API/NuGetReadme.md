@@ -48,42 +48,48 @@ The NuGet badge above reports the published 1.x package version only; it does no
 using System;
 using TheSingularityWorkshop.FSM_API;
 
+public static class Program
+{
+    public static void Main()
+    {
+        FsmApi.Create.CreateProcessingGroup("MainLoop");
+
+        Func<IStateContext, bool> shouldTurnOn =
+            context => context is LightSwitch light && light.RequestedOn;
+
+        Func<IStateContext, bool> shouldTurnOff =
+            context => context is LightSwitch light && !light.RequestedOn;
+
+        FsmApi.Create.CreateFiniteStateMachine(
+                "LightSwitchFSM", processRate: 1, processingGroup: "MainLoop")
+            .State("Off", onEnter: context =>
+            {
+                if (context is LightSwitch light) light.IsOn = false;
+            })
+            .State("On", onEnter: context =>
+            {
+                if (context is LightSwitch light) light.IsOn = true;
+            })
+            .WithInitialState("Off")
+            .Transition("Off", "On", shouldTurnOn)
+            .Transition("On", "Off", shouldTurnOff)
+            .BuildDefinition();
+
+        var kitchenLight = new LightSwitch();
+        FsmApi.Create.CreateInstance("LightSwitchFSM", kitchenLight, "MainLoop");
+
+        // The host owns the clock and chooses when to advance the group.
+        FsmApi.Interaction.Update("MainLoop");
+    }
+}
+
 public sealed class LightSwitch : IStateContext
 {
     public string Name { get; set; } = "KitchenLight";
-    public bool IsValid => true;
+    public bool IsValid { get; set; } = true;
     public bool RequestedOn { get; set; } // Set by application input.
     public bool IsOn { get; set; }        // Set by FSM state actions.
 }
-
-FsmApi.Create.CreateProcessingGroup("MainLoop");
-
-Func<IStateContext, bool> shouldTurnOn =
-    context => context is LightSwitch light && light.RequestedOn;
-
-Func<IStateContext, bool> shouldTurnOff =
-    context => context is LightSwitch light && !light.RequestedOn;
-
-FsmApi.Create.CreateFiniteStateMachine(
-        "LightSwitchFSM", processRate: 1, processingGroup: "MainLoop")
-    .State("Off", onEnter: context =>
-    {
-        if (context is LightSwitch light) light.IsOn = false;
-    })
-    .State("On", onEnter: context =>
-    {
-        if (context is LightSwitch light) light.IsOn = true;
-    })
-    .WithInitialState("Off")
-    .Transition("Off", "On", shouldTurnOn)
-    .Transition("On", "Off", shouldTurnOff)
-    .BuildDefinition();
-
-var kitchenLight = new LightSwitch();
-var handle = FsmApi.Create.CreateInstance(
-    "LightSwitchFSM", kitchenLight, "MainLoop");
-
-FsmApi.Interaction.Update("MainLoop");
 ```
 
 The host decides when to call Update. Transition conditions determine whether an instance changes state; the application context remains yours to own and evolve.
