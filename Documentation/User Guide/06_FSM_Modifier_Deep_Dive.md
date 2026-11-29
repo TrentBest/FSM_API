@@ -71,6 +71,11 @@ using System;
 using TheSingularityWorkshop.FSM_API;
 using FsmApi = FSM_API.FsmApi;
 
+if (!FsmApi.Interact.Exists("PlayerFSM", "Update"))
+{
+    throw new InvalidOperationException("Define PlayerFSM before modifying it.");
+}
+
 var definition = FsmApi.Interact.GetFSMDefinition("PlayerFSM", "Update");
 var modifier = new FSMModifier(definition);
 
