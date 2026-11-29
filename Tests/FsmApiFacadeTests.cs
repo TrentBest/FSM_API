@@ -188,18 +188,23 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             CoreApi.Internal.ResetAPI(true);
             const string group = "FsmApiFacadeTests.Lookup";
             const string definitionName = "FsmApiFacadeTests.Lookup.Definition";
-            var context = new Context { Name = "LookupContext" };
 
-            FsmApi.Create.CreateFiniteStateMachine(definitionName, -1, group)
-                .State("Idle", null, null, null)
-                .BuildDefinition();
-            var handle = FsmApi.Create.CreateInstance(definitionName, context, group);
+            try
+            {
+                var context = new Context { Name = "LookupContext" };
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, -1, group)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(definitionName, context, group);
 
-            Assert.That(FsmApi.Interaction.GetFSMDefinition(definitionName, group), Is.Not.Null);
-            Assert.That(FsmApi.Interaction.GetInstances(definitionName, group), Does.Contain(handle));
-            Assert.That(FsmApi.Interaction.GetInstance(definitionName, context, group), Is.SameAs(handle));
-
-            CoreApi.Internal.ResetAPI(true);
+                Assert.That(FsmApi.Interaction.GetFSMDefinition(definitionName, group), Is.Not.Null);
+                Assert.That(FsmApi.Interaction.GetInstances(definitionName, group), Does.Contain(handle));
+                Assert.That(FsmApi.Interaction.GetInstance(definitionName, context, group), Is.SameAs(handle));
+            }
+            finally
+            {
+                CoreApi.Internal.ResetAPI(true);
+            }
         }
     }
 }
