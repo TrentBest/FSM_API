@@ -89,23 +89,25 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Create
         /// Tests the creation of finite state machine which already exists
         /// </summary>
         [Test]
-        public void Create_CreateFiniteStateMachine_ReturnsExistingBuilderForExistingFSM()
+        public void Create_CreateFiniteStateMachine_RebuildsExistingDefinitionWithRequestedSchedule()
         {
             // Arrange
             string existingFsmName = "ExistingFSM";
             string existingProcessingGroup = "Gameplay";
-            FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 100, existingProcessingGroup).BuildDefinition(); // Create it first
+            FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 100, existingProcessingGroup)
+                .State("Initial", null, null, null)
+                .BuildDefinition();
 
-            // Act
-            // Call CreateFiniteStateMachine again with the same parameters
-            FSMBuilder builder1 = FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 100, existingProcessingGroup);
-            FSMBuilder builder2 = FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 200, existingProcessingGroup); // Even with different processRate, should return existing
+            // Act: rebuild the same definition with a different cadence.
+            FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 200, existingProcessingGroup)
+                .State("Updated", null, null, null)
+                .BuildDefinition();
 
-            // Assert
-            // The key assertion here is that no *new* FSM definition is created.
-            Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1), "Expected only one FSM definition to exist, not a new one.");
-            Assert.That(FsmApi.Internal.ProcessingGroupCount, Is.EqualTo(1), "Expected only one processing group to exist.");
-            Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(existingProcessingGroup, existingFsmName), Is.True, "Existing FSM definition should still be present.");
+            // Assert: no duplicate definition/group is created and the requested schedule is retained.
+            Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1));
+            Assert.That(FsmApi.Internal.ProcessingGroupCount, Is.EqualTo(1));
+            Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(existingProcessingGroup, existingFsmName), Is.True);
+            Assert.That(FsmApi.Internal.GetBuckets()[existingProcessingGroup][existingFsmName].ProcessRate, Is.EqualTo(200));
         }
 
         /// <summary>
