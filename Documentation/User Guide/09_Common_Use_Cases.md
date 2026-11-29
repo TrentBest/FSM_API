@@ -61,7 +61,7 @@ This is perhaps the most common application. FSMs provide a structured way to de
 **Conceptual C\# Example (Enemy AI):**
 
 ```csharp
-FsmApi.Create.CreateFiniteStateMachine("EnemyPatrolAI", processingGroup: "AI_Update", processRate: 2) // Update every 2 frames
+FsmApi.Create.CreateFiniteStateMachine("EnemyPatrolAI", processingGroup: "AI_Update", processRate: 2) // Process on every second AI_Update group call (every other frame if the host ticks once per frame)
     .State("Patrol",
         onEnter: ctx => ((EnemyContext)ctx).StartPatrolRoute(),
         onUpdate: ctx => ((EnemyContext)ctx).AdvancePatrol(),
