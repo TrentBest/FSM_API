@@ -213,14 +213,14 @@ builder.AnyTransition("Dead", ctx => ((CharacterContext)ctx).CurrentHealth <= 0)
 
 ## ⏱ Controlling Update Rate: `.WithProcessRate()`
 
-While `FsmApi.Create.CreateFiniteStateMachine()` allows you to set an initial `processRate`, you can also define or override it explicitly using `WithProcessRate()`. This method controls how frequently `onUpdate` methods are called and how often transitions are checked for *instances* created from this specific FSM definition.
+While `FsmApi.Create.CreateFiniteStateMachine()` allows you to set an initial `processRate`, you can also define or override it explicitly using `WithProcessRate()`. This method sets the definition-level cadence shared by every instance created from this FSM definition. It controls how often `onUpdate` methods and automatic transition checks run when the host updates the definition's processing group.
 
 <a href="Visuals/Processing_Groups_And_Rates.svg" target="_blank"><img src="Visuals/Processing_Groups_And_Rates.svg" alt="Diagram showing host-driven processing-group ticks and how ProcessRate values 1, N greater than 1, and 0 affect automatic updates" width="100%" style="max-width: 100%; height: auto;"></a>
 
 **C\# Example:**
 
 ```csharp
-builder.WithProcessRate(5); // Instances of this FSM will update every 5 ticks of their processing group.
+builder.WithProcessRate(5); // This definition participates on every fifth call to update its processing group.
 ```
 
 ### Parameters:
@@ -230,7 +230,7 @@ builder.WithProcessRate(5); // Instances of this FSM will update every 5 ticks o
       * `0`: Skip automatic group ticks. Use explicit stepping or interaction/event APIs when evaluation should be controlled directly.
       * `1`: Process on every update call.
       * `N` (where N > 1): Process every Nth update call for that group. This is a count of calls, not a duration in milliseconds or wall-clock time.
-      * Values below `-1` are coerced to `0` by the creation API and report an internal API error.
+      * Values below `-1` are reported through `OnInternalApiError` and coerced to `0` by the factory, builder, and registration boundary.
 
 -----
 
@@ -289,7 +289,7 @@ FsmApi.Create.CreateFiniteStateMachine("PlayerFSM")
 new FSMBuilder().Build();
 ```
 
-An empty builder is allowed. That example registers an unnamed definition with zero states and zero transitions. It is inert—not a failure. Similarly, `FsmApi.Create.CreateFiniteStateMachine("Works", -1, "Update").BuildDefinition();` registers an empty definition with manual processing rate `-1`. An FSM with no states has no state behavior to execute; when a populated FSM needs recovery, design its initial state deliberately.
+An empty builder is allowed. That example registers an unnamed definition with zero states and zero transitions. It is inert—not a failure. Similarly, `FsmApi.Create.CreateFiniteStateMachine("Works", -1, "Update").BuildDefinition();` registers an empty definition that participates on every call to update the `Update` processing group. An FSM with no states has no state behavior to execute; when a populated FSM needs recovery, design its initial state deliberately.
 
 ### What the build call does
 
