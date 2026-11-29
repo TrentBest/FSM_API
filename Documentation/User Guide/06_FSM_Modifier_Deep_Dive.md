@@ -54,7 +54,7 @@ C)  Hot Reloading: Modifying FSM logic in a live environment (e.g., development 
 
 D)  A/B Testing: Dynamically switching between different FSM behaviors for experimentation.
 
-> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `FSMHandle` and `IStateContext`.
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = global::FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `FSMHandle` and `IStateContext`.
 
 ## 🔑 Accessing and using FSMModifier
 
@@ -69,7 +69,7 @@ Retrieve the registered definition, then create a modifier:
 ```csharp
 using System;
 using TheSingularityWorkshop.FSM_API;
-using FsmApi = FSM_API.FsmApi;
+using FsmApi = global::FSM_API.FsmApi;
 
 if (!FsmApi.Interact.Exists("PlayerFSM", "Update"))
 {
