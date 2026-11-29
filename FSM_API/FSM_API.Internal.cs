@@ -780,6 +780,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// thereby preventing <see cref="KeyNotFoundException"/> when attempting to add FSM definitions
             /// to a non-existent group.
             /// </remarks>
+            /// <remarks>Process rates below -1 are reported through the diagnostic event and coerced to 0 before registration.</remarks>
             /// <param name="processingGroup">The name of the processing group (e.g., "Update", "FixedUpdate").</param>
             /// <returns>A dictionary containing FSM buckets for the specified processing group, keyed by FSM name.</returns>
             /// <exception cref="ArgumentException">Thrown if <paramref name="processingGroup"/> is null or empty.</exception>
