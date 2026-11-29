@@ -25,7 +25,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 
 | Facade member | Implementation | Verification/documentation status |
 |---|---|---|
-| `CreateFiniteStateMachine(string, int, string)` | `FsmApi.Create.CreateFiniteStateMachine` → `FSMBuilder` | XML docs exist on implementation; builder deep-dive and core concepts explain the fluent definition model. Verify invalid input, process-rate normalization, existing-definition behavior, and build/registration semantics with focused tests. |
+| `CreateFiniteStateMachine(string, int, string)` | `FsmApi.Create.CreateFiniteStateMachine` → `FSMBuilder` | XML docs exist on implementation; builder deep-dive and core concepts explain the fluent definition model. `Tests/Create/FSM_API_Create_CreateFiniteStateMachine_Tests.cs` covers invalid process-rate coercion, existing-definition rebuild with requested group/rate, and the absence of false error diagnostics. |
 | `CreateFiniteStateMachine(int, int, int)` | `IntegerBacked.FsmApi.Create.CreateFiniteStateMachine` → `FSMBuilderInt` | Integer builder validates non-negative FSM/group IDs and duplicate state IDs. Verify sparse IDs, initial-state ordering, invalid process rates, and empty-definition behavior. |
 | `CreateInstance(string, IStateContext, string)` | `FsmApi.Create.CreateInstance` | XML docs exist; verify missing definition, null context, handle identity, initial validity, and registry insertion. |
 | `CreateInstance(int, IStateContext)` | `IntegerBacked.FsmApi.Create.CreateInstance` → `FSMRuntime.CreateInstance` | Integer surface tests exist; verify parity for lifecycle and context validity. |
@@ -82,6 +82,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 The following test areas were confirmed by opening their source files during this review. These are evidence anchors, not a claim that every row above is fully covered:
 
 - `Tests/FsmApiFacadeTests.cs` — compile-and-run coverage for the root README legacy Door example, the NuGet README 2.0 LightSwitch facade example, definition/instance lookup through `FsmApi.Interact`, and deferred destination-entry timing. These checks require current-head CI validation.
+- `Tests/FSM_API_Builder_Tests.cs` — builder naming and processing-group selection, including invalid blank values; `Tests/Create/FSM_API_Create_CreateFiniteStateMachine_Tests.cs` also covers rate normalization and re-registration. These checks require current-head CI validation.
 - `Tests/Internal/FSM_API_Internal_ResetAPI_Tests.cs` — soft reset clears runtime registrations/deferred work but preserves error history; hard reset also clears error history. These additions require current-head CI validation.
 - `Tests/Interaction/FSM_API_Interaction_Teardown_Tests.cs` — definition and processing-group teardown complete even when state exit callbacks throw; callback failures are surfaced after registry cleanup.
 - `Tests/Error/FSM_API_ErrorAPI_Tests.cs` — group-aware definition identity, exact/name-wide reset, threshold cleanup, duplicate suppression, snapshot isolation, subscriber exceptions, and queued cleanup behavior. These additions require current-head CI validation.
