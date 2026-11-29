@@ -15,10 +15,25 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             public bool IsValid { get; set; } = true;
         }
 
+        private int _originalInstanceThreshold;
+        private int _originalDefinitionThreshold;
+
         [SetUp]
         public void SetUp()
         {
+            _originalInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            _originalDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 100;
+            FsmApi.Error.DefinitionErrorThreshold = 100;
             LegacyApi.Internal.ResetAPI(true);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            LegacyApi.Internal.ResetAPI(true);
+            FsmApi.Error.InstanceErrorThreshold = _originalInstanceThreshold;
+            FsmApi.Error.DefinitionErrorThreshold = _originalDefinitionThreshold;
         }
 
         [Test]
@@ -63,6 +78,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             var throwingHandle = FsmApi.Create.CreateInstance(throwingDefinition, new TestContext(), group);
             var normalHandle = FsmApi.Create.CreateInstance(normalDefinition, new TestContext(), group);
             FsmApi.Interaction.Update(group);
+            FsmApi.Error.InvokeInstanceError(throwingHandle, "record before group teardown", null);
+            FsmApi.Error.InvokeInstanceError(normalHandle, "record before group teardown", null);
 
             var exception = Assert.Throws<AggregateException>(() => FsmApi.Interaction.RemoveProcessingGroup(group));
 
