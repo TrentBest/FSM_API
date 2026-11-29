@@ -1,6 +1,11 @@
-﻿# FSM API: Performance Benchmarks & Optimization Analysis
+﻿# FSM_API: Historical Baseline Stress Test (Pre-2.0)
 
 This document presents the baseline stress test results for the FSM API. These tests were conducted to establish the current performance limits and identify key areas for architectural optimization—specifically the transition from string-based lookups to integer-based hashing.
+
+> **Evidence status:** Historical baseline only. This report does not describe the current 2.0 implementation and is not a release benchmark. The original record does not capture enough environment metadata (exact commit, CPU/RAM, OS, runtime patch, build configuration, warmup/measurement protocol, or benchmark harness version) to support a reproducible comparison. Treat the table as an early workload observation, not a current performance guarantee.
+>
+> The 2.0 release needs a reproducible .NET 10 benchmark suite in [FSM_API_Benchmark](https://github.com/TrentBest/FSM_API_Benchmark), with per-public-method coverage and controlled string-backed versus integer-backed comparisons. This historical report should remain separate from that evidence.
+
 
 ## Stress Test Methodology
 
@@ -110,6 +115,6 @@ While these numbers confirm the API is production-ready for high-density simulat
 We have identified that `string` comparisons for state keys are a primary contributor to the "Logic Ops" overhead seen in the table above.
 
 **Anticipated Impact of Switching to Hashing:**
-1.  **Reduced CPU Cycles:** Changing from String Equality (O(N)) to Integer/Hash Equality (O(1)) will drastically lower the cost of every state transition check.
-2.  **Memory Stability:** Hashing eliminates the need for temporary string allocations during lookups, which we expect will flatten the "Mem Delta" curve significantly, reducing Garbage Collection pressure.
-3.  **Throughput Increase:** By removing the string overhead, we anticipate the **Logic Ops/Frame** capacity to increase by an order of magnitude, potentially allowing **Interval 1** to match or exceed the current performance of **Interval 3**.
+1.  **Reduced CPU Cycles:** String comparison cost depends on the compared string lengths; hash-table lookup is average O(1), while integer key comparison is constant-time. The actual end-to-end gain depends on hashing, lookup, allocation, cache behavior, and workload, and must be measured.
+2.  **Memory Stability:** Integer-backed lookup may reduce repeated string handling and allocation pressure, but the effect depends on where strings are created and cached. Measure allocations and GC directly rather than infer them from this table.
+3.  **Throughput Increase:** An increase in throughput is a hypothesis, not a measured result. The 2.0 benchmark suite must quantify it on the same host, workload, and runtime before any improvement claim is made.
