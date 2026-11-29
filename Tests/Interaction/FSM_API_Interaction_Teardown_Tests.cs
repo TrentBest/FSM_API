@@ -1,8 +1,7 @@
 using System;
 using NUnit.Framework;
 using TheSingularityWorkshop.FSM_API;
-using FsmApi = FSM_API.FsmApi;
-using LegacyApi = TheSingularityWorkshop.FSM_API.FSM_API;
+using FsmApi = TheSingularityWorkshop.FSM_API.FsmApi;
 
 namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
 {
@@ -25,13 +24,13 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             _originalDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             FsmApi.Error.InstanceErrorThreshold = 100;
             FsmApi.Error.DefinitionErrorThreshold = 100;
-            LegacyApi.Internal.ResetAPI(true);
+            FsmApi.Internal.ResetAPI(true);
         }
 
         [TearDown]
         public void TearDown()
         {
-            LegacyApi.Internal.ResetAPI(true);
+            FsmApi.Internal.ResetAPI(true);
             FsmApi.Error.InstanceErrorThreshold = _originalInstanceThreshold;
             FsmApi.Error.DefinitionErrorThreshold = _originalDefinitionThreshold;
         }
@@ -86,7 +85,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             Assert.That(exception.InnerExceptions, Has.Count.EqualTo(1));
             Assert.That(throwingHandle.IsDestroyed, Is.True);
             Assert.That(normalHandle.IsDestroyed, Is.True);
-            Assert.That(LegacyApi.Internal.GetProcessingGroups().Contains(group), Is.False);
+            Assert.That(FsmApi.Internal.GetProcessingGroups().Contains(group), Is.False);
             Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(throwingHandle), Is.False);
             Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(normalHandle), Is.False);
         }
