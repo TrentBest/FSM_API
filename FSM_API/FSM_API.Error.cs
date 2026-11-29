@@ -29,7 +29,7 @@ namespace TheSingularityWorkshop.FSM_API
         public static class Error
         {
             private static readonly Dictionary<FSMHandle, int> _errorCounts = new Dictionary<FSMHandle, int>();
-            private static readonly Dictionary<string, int> _fsmDefinitionErrorCounts = new Dictionary<string, int>();
+            private static readonly Dictionary<FSMDefinitionIdentity, int> _fsmDefinitionErrorCounts = new Dictionary<FSMDefinitionIdentity, int>();
 
             /// <summary>
             /// The number of reported instance errors required to enqueue shutdown. Counts are cumulative until explicitly reset or removed during teardown; successful updates do not automatically reset the count.
@@ -142,21 +142,14 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Invokes an error specifically related to an FSM definition, typically when an instance
-            /// derived from it has been shut down due to repeated errors.
+            /// Records a definition-level failure and schedules cleanup when its threshold is reached.
             /// </summary>
-            /// <remarks>
-            /// This method tracks definition-specific errors and will automatically schedule the
-            /// complete destruction of the FSM definition and all its instances if its error count
-            /// reaches the <see cref="DefinitionErrorThreshold"/>.
-            /// </remarks>
             /// <param name="fsmDefinitionName">The name of the FSM definition that caused the error.</param>
-            /// <param name="processingGroup">The processing group of the FSM definition.</param>
+            /// <param name="processingGroup">The processing group containing that definition.</param>
             /// <remarks>
-            /// If either argument is null, empty, or whitespace, the method reports an
-            /// <see cref="ArgumentException"/> through <see cref="OnInternalApiError"/> and returns.
-            /// It does not throw that exception directly. Exceptions thrown by diagnostic subscribers
-            /// propagate to the caller.
+            /// Error counts are isolated by the pair of definition name and processing group.
+            /// Invalid arguments are reported through <see cref="OnInternalApiError"/> and return without throwing.
+            /// Exceptions thrown by diagnostic subscribers propagate to the caller.
             /// </remarks>
             public static void InvokeDefinitionError(string fsmDefinitionName, string processingGroup)
             {
@@ -171,16 +164,17 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
+                var identity = new FSMDefinitionIdentity(fsmDefinitionName, processingGroup);
                 int newDefinitionCount;
-                if (_fsmDefinitionErrorCounts.TryGetValue(fsmDefinitionName, out int currentDefinitionCount))
+                if (_fsmDefinitionErrorCounts.TryGetValue(identity, out int currentDefinitionCount))
                 {
                     newDefinitionCount = currentDefinitionCount + 1;
-                    _fsmDefinitionErrorCounts[fsmDefinitionName] = newDefinitionCount;
+                    _fsmDefinitionErrorCounts[identity] = newDefinitionCount;
                 }
                 else
                 {
                     newDefinitionCount = 1;
-                    _fsmDefinitionErrorCounts.Add(fsmDefinitionName, newDefinitionCount);
+                    _fsmDefinitionErrorCounts.Add(identity, newDefinitionCount);
                 }
 
                 InvokeInternalApiError(
@@ -190,45 +184,69 @@ namespace TheSingularityWorkshop.FSM_API
 
                 if (newDefinitionCount >= DefinitionErrorThreshold)
                 {
-                    // Log the scheduling message HERE, before enqueuing the deferred action.
-                    InvokeInternalApiError($"FSM Definition '{fsmDefinitionName}' in processing group '{processingGroup}' hit DefinitionErrorThreshold ({DefinitionErrorThreshold}). Scheduling complete destruction.", null);
+                    InvokeInternalApiError(
+                        $"FSM Definition '{fsmDefinitionName}' in processing group '{processingGroup}' hit DefinitionErrorThreshold ({DefinitionErrorThreshold}). Scheduling complete destruction.",
+                        null);
 
                     Internal.GetDeferred().Enqueue(() =>
                     {
                         try
                         {
-                            // The actual destruction attempt
                             Interaction.DestroyFiniteStateMachine(fsmDefinitionName, processingGroup);
                         }
                         catch (Exception ex)
                         {
-                            // Log any exceptions that occur during the actual destruction attempt
                             InvokeInternalApiError(
                                 $"Error encountered while attempting to destroy FSM Definition '{fsmDefinitionName}' in group '{processingGroup}' after hitting error threshold: {ex.Message}",
-                                ex
-                            );
+                                ex);
                         }
                         finally
                         {
-                            // This line ensures the error count is cleared regardless of
-                            // whether the destruction succeeded or failed.
-                            _fsmDefinitionErrorCounts.Remove(fsmDefinitionName);
+                            _fsmDefinitionErrorCounts.Remove(identity);
                         }
                     });
                 }
             }
 
             /// <summary>
-            /// Resets the accumulated error count for a specific FSM definition.
-            /// This is typically called when an FSM definition is explicitly destroyed
-            /// or reloaded, to clear its error history.
+            /// Resets definition error counts for every processing group that contains the named definition.
             /// </summary>
-            /// <param name="fsmDefinitionName">The name of the FSM definition whose error count to reset.</param>
+            /// <param name="fsmDefinitionName">The definition name whose counts should be cleared.</param>
             public static void ResetDefinitionErrorCount(string fsmDefinitionName)
             {
-                // Note: No processingGroup needed here as _fsmDefinitionErrorCounts key is just fsmDefinitionName.
-                // If it were keyed by (fsmName, processingGroup), then processingGroup would be needed.
-                _fsmDefinitionErrorCounts.Remove(fsmDefinitionName);
+                if (string.IsNullOrWhiteSpace(fsmDefinitionName))
+                {
+                    return;
+                }
+
+                var identitiesToRemove = new List<FSMDefinitionIdentity>();
+                foreach (var identity in _fsmDefinitionErrorCounts.Keys)
+                {
+                    if (StringComparer.Ordinal.Equals(identity.Name, fsmDefinitionName))
+                    {
+                        identitiesToRemove.Add(identity);
+                    }
+                }
+
+                foreach (var identity in identitiesToRemove)
+                {
+                    _fsmDefinitionErrorCounts.Remove(identity);
+                }
+            }
+
+            /// <summary>
+            /// Resets the error count for one definition identity.
+            /// </summary>
+            /// <param name="fsmDefinitionName">The definition name.</param>
+            /// <param name="processingGroup">The processing group containing the definition.</param>
+            public static void ResetDefinitionErrorCount(string fsmDefinitionName, string processingGroup)
+            {
+                if (string.IsNullOrWhiteSpace(fsmDefinitionName) || string.IsNullOrWhiteSpace(processingGroup))
+                {
+                    return;
+                }
+
+                _fsmDefinitionErrorCounts.Remove(new FSMDefinitionIdentity(fsmDefinitionName, processingGroup));
             }
 
             /// <summary>
@@ -261,20 +279,41 @@ namespace TheSingularityWorkshop.FSM_API
 
 
             /// <summary>
-            /// Returns a snapshot of the current definition-specific error counts, keyed by definition name.
+            /// Returns definition error counts aggregated by definition name across processing groups.
             /// </summary>
             /// <remarks>
-            /// The returned dictionary is a copy. Mutating it does not change the API's internal counters.
-            /// The current string-backed implementation keys these counts by definition name alone, so
-            /// same-named definitions in different processing groups share one counter.
+            /// The returned dictionary is a snapshot. If the same definition name exists in multiple
+            /// processing groups, its value is the sum of those independent definition counters.
+            /// Use <see cref="GetDefinitionErrorCountsByIdentity"/> for exact per-group values.
             /// </remarks>
-            /// <returns>A snapshot dictionary keyed by FSM definition name.</returns>
+            /// <returns>A snapshot dictionary keyed by definition name.</returns>
             public static Dictionary<string, int> GetDefinitionErrorCounts()
             {
-                return new Dictionary<string, int>(_fsmDefinitionErrorCounts);
+                var snapshot = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var entry in _fsmDefinitionErrorCounts)
+                {
+                    if (snapshot.TryGetValue(entry.Key.Name, out int currentCount))
+                    {
+                        snapshot[entry.Key.Name] = currentCount + entry.Value;
+                    }
+                    else
+                    {
+                        snapshot.Add(entry.Key.Name, entry.Value);
+                    }
+                }
+
+                return snapshot;
             }
 
-
+            /// <summary>
+            /// Returns exact definition error counts keyed by definition name and processing group.
+            /// </summary>
+            /// <remarks>The returned dictionary is a snapshot and does not expose internal counters.</remarks>
+            /// <returns>A snapshot dictionary keyed by <see cref="FSMDefinitionIdentity"/>.</returns>
+            public static Dictionary<FSMDefinitionIdentity, int> GetDefinitionErrorCountsByIdentity()
+            {
+                return new Dictionary<FSMDefinitionIdentity, int>(_fsmDefinitionErrorCounts);
+            }
 
             /// <summary>
             /// Resets all internal error tracking counters for both FSM instances and FSM definitions.
