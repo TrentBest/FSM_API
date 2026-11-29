@@ -129,7 +129,7 @@ public static class VisualSequences
                 .Property("fill", "#174b49").Property("stroke", "#7ee0bd").Property("stroke-width", "0.5")
                 .Child("svg-animate", $"every-call-pulse-{tickNumber}", a => a
                     .Property("attributeName", "opacity").Property("values", "0.35;1;0.35")
-                    .Property("dur", "6s").Property("begin", $"{tick}s")
+                    .Property("keyTimes", "0;0.05;1").Property("dur", "6s").Property("begin", $"{tick}s")
                     .Property("repeatCount", "indefinite")));
 
             if (tick == 2 || tick == 5)
