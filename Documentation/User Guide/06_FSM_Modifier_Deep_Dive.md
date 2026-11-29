@@ -67,6 +67,7 @@ Retrieve the registered definition, then create a modifier:
 ```csharp
 using System;
 using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 var definition = FsmApi.Interaction.GetFSMDefinition("PlayerFSM", "Update");
 var modifier = new FSMModifier(definition);
