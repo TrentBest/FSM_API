@@ -57,7 +57,7 @@ Integrating the API with any c# application is foremost establishing the heartbe
 
 Example c#:
 ```csharp
-FsmApi.Interaction.Update("YourProcessingGroupName");//Updates all FSMs registered to this processing group.
+FsmApi.Interact.Update("YourProcessingGroupName");//Updates all FSMs registered to this processing group.
 ```
 
 To help with this understanding we will describe an example below along with additional samples which are available on our samples repo.
@@ -203,7 +203,7 @@ public class PureCSharpGameLoop
 
         // Define the FSM blueprint if it doesn't already exist.
         // The FSM definition is reusable across multiple instances.
-        if (!FsmApi.Interaction.Exists("CharacterHealthFSM", "GameLogic"))
+        if (!FsmApi.Interact.Exists("CharacterHealthFSM", "GameLogic"))
         {
             FsmApi.Create.CreateFiniteStateMachine("CharacterHealthFSM", processRate: 1, processingGroup: "GameLogic")
                 .State("Healthy",
@@ -244,7 +244,7 @@ public class PureCSharpGameLoop
     }
 
     // Call this method from your main application loop to update the FSMs
-    public void UpdateGameLogic() => FsmApi.Interaction.Update("GameLogic");
+    public void UpdateGameLogic() => FsmApi.Interact.Update("GameLogic");
 
     // Helper methods for accessing character and FSM state
     public GameCharacterContext GetPlayerCharacter() => playerCharacter;
@@ -256,7 +256,7 @@ public class PureCSharpGameLoop
 
 ## ✅ Step 3: Manual Update Loop
 
-Since you don’t have an engine's `Update()` or `FixedUpdate()` loop, you'll explicitly "tick" the FSMs yourself from your main application loop or a dedicated manager. You'll call `FsmApi.Interaction.Update()` for the processing group you defined.
+Since you don’t have an engine's `Update()` or `FixedUpdate()` loop, you'll explicitly "tick" the FSMs yourself from your main application loop or a dedicated manager. You'll call `FsmApi.Interact.Update()` for the processing group you defined.
 
 ### 🕹 Example: `Program.cs` (Main Application Entry Point)
 
@@ -327,7 +327,7 @@ To run this pure C\# FSM example:
   * FSM\_API works seamlessly outside of Unity and other game engines, providing a powerful FSM solution for any pure C\# application.
   * You define your application's data models or entities as classes that implement the **`IStateContext`** interface.
   * FSM definition and instantiation logic remain consistent with Unity usage, using `FsmApi.Create.CreateFiniteStateMachine()` and `FsmApi.Create.CreateInstance()`.
-  * You gain explicit control over when FSMs process their logic by calling `FsmApi.Interaction.Update("YourGroupName")` from your application's main loop or scheduler.
+  * You gain explicit control over when FSMs process their logic by calling `FsmApi.Interact.Update("YourGroupName")` from your application's main loop or scheduler.
   * This makes FSM\_API an ideal choice for server-side logic, complex simulations, AI systems, backend services, or custom game engines where you need robust and decoupled state management.
 
 -----
