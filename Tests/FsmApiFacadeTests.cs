@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using TheSingularityWorkshop.FSM_API;
-using FsmApi = FSM_API.FsmApi;
+using FsmApi = global::FSM_API.FsmApi;
 using LegacyApi = TheSingularityWorkshop.FSM_API.FSM_API;
 using CoreApi = TheSingularityWorkshop.FSM_API.FsmApi;
 
