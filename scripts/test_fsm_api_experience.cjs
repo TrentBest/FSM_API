@@ -42,8 +42,9 @@ const root = {
 
 const document = {
   querySelector(selector) {
-    assert.equal(selector, "[data-fsm-demo]");
-    return root;
+    if (selector === "[data-fsm-demo]") return root;
+    if (selector === "[data-fsm-instances]") return null;
+    assert.fail("unexpected document selector: " + selector);
   }
 };
 
