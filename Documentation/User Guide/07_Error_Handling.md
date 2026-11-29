@@ -50,6 +50,8 @@ When an internal error occurs within the API, such as an exception in user code 
 
 You can subscribe to this event to get real-time diagnostic notifications about non-FSM-specific internal errors, warnings, or significant API events. This allows you to integrate FSM errors with your application's logging or telemetry systems.
 
+The event is invoked synchronously. Exceptions thrown by a subscriber are not swallowed and propagate to the operation that raised the diagnostic; they can interrupt later reporting or cleanup. Keep diagnostic subscribers short and non-throwing, and forward failures to a logging sink that does not throw.
+
 3. Instance Degradation (FUBAR'd Instances)
 
 If an FSMHandle instance reports errors, the API increments a per-handle count in an internal dictionary. The implementation does not reset this count after a successful update; it remains until explicitly reset or the handle's count entry is removed during teardown. Therefore, the threshold is a cumulative count since the last reset—not necessarily a run of consecutive failures. When the threshold is reached, shutdown is enqueued for deferred processing.
@@ -89,9 +91,13 @@ Manual Reset
 
 The API provides methods to manually reset error counts for specific instances or definitions. This is useful for debugging and testing.
 
+Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies. Editing a returned dictionary does not modify the API's internal counters. `Reset()` clears the accumulated counters but leaves the configured thresholds unchanged.
+
     FsmApi.Error.ResetInstanceErrorCount(FSMHandle handle): Removes the accumulated error count for a specific FSM instance; use this explicitly if your policy requires a fresh count after recovery.
 
     FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName): Resets the error count for a specific FSM definition.
+
+**Known identity gap:** the current string-backed definition counter is keyed by definition name alone, not by the pair of name and processing group. Two same-named definitions in different processing groups therefore share one definition-error budget. This is explicitly recorded as a 2.0 contract decision to resolve or preserve with tests; do not assume the group creates an independent counter.
 
     FsmApi.Error.Reset(): Clears all accumulated error counts for both FSM instances and definitions, providing a fresh state for the system.
 
