@@ -7,6 +7,8 @@ FSM_API provides error reporting and configurable degradation thresholds to help
 
 An exception may indicate a failure in user-provided state logic or transition evaluation. FSM_API reports scheduled instance-update failures and can shut down repeatedly failing instances; callers must still handle exceptions from direct API calls and consider the effects of partially completed application logic.
 
+> **2.0 namespace note:** The concise facade is `global::FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = global::FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `FSMHandle` and `IStateContext`.
+
 -----
 
 ## 📚 Table of Contents
