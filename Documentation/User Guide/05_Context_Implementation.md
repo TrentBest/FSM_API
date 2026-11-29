@@ -148,6 +148,13 @@ public class MyCharacterData : IStateContext
         Console.WriteLine($"{Name}: Initialized with {CurrentHealth} health.");
     }
 
+// Attach one central driver to the scene. Do not call the group update from every EnemyAI;
+// one call advances every eligible instance in the group.
+public sealed class FsmUpdateDriver : MonoBehaviour
+{
+    private void Update() => FsmApi.Interact.Update("Update");
+}
+
     // --- Methods your FSM States will call ---
     public void TakeDamage(float amount)
     {
@@ -186,8 +193,9 @@ In this pure C\# example, `IsValid` reflects the character's `IsAlive` state. Wh
 In host-specific, your FSM contexts will typically be `MonoBehaviour` scripts attached to `GameObject`s. The `IsValid` check for host-specific usually involves checking the `gameObject.activeInHierarchy` property or if the MonoBehaviour itself is `null` (which indicates the GameObject or component has been destroyed).
 
 ```csharp
-using host-specificEngine;
+using UnityEngine;
 using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 using FsmApi = FSM_API.FsmApi;
 
 public class EnemyAI : MonoBehaviour, IStateContext
@@ -222,7 +230,7 @@ public class EnemyAI : MonoBehaviour, IStateContext
         // Example FSM Definition (often defined once in a central manager or at startup)
         if (!FsmApi.Interact.Exists("EnemyCombatFSM"))
         {
-            FsmApi.Create.CreateFiniteStateMachine("EnemyCombatFSM", processingGroup: "Update")
+            FsmApi.Create.CreateFiniteStateMachine("EnemyCombatFSM", processRate: 1, processingGroup: "Update")
                 .State("Patrol",
                     onEnter: ctx => ((EnemyAI)ctx).StartPatrol(),
                     onUpdate: ctx => ((EnemyAI)ctx).DoPatrol(),
@@ -249,7 +257,7 @@ public class EnemyAI : MonoBehaviour, IStateContext
     void Start()
     {
         // Create an FSM instance and link *this* MonoBehaviour as its context.
-        myFSM = FsmApi.Create.CreateInstance("EnemyCombatFSM", this);
+        myFSM = FsmApi.Create.CreateInstance("EnemyCombatFSM", this, "Update");
         Debug.Log($"[{Name}] FSM initialized to: {myFSM.CurrentState}");
     }
 
@@ -260,7 +268,7 @@ public class EnemyAI : MonoBehaviour, IStateContext
         // IsValid gates updates; explicitly unregister to remove the instance.
         if (myFSM != null)
         {
-            FSM_API.Unregister(myFSM);
+            FsmApi.Interact.DestroyInstance(myFSM);
             myFSM = null;
             Debug.Log($"[{Name}] FSM instance unregistered due to GameObject destruction.");
         }
