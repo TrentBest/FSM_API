@@ -829,6 +829,13 @@ namespace TheSingularityWorkshop.FSM_API
                 {
                     throw new ArgumentException("Processing group cannot be null or empty during registration.", nameof(processingGroup));
                 }
+                if (processRate < -1)
+                {
+                    Error.InvokeInternalApiError(
+                        $"Invalid processRate '{processRate}' for FSM '{fsmName}' during registration. Setting to 0 (event-driven).",
+                        null);
+                    processRate = 0;
+                }
 
                 var buckets = GetOrCreateBucketProcessingGroup(processingGroup);
                 // Correct. TryGetValue makes 'existingBucket' non-null if true.
@@ -841,7 +848,6 @@ namespace TheSingularityWorkshop.FSM_API
                     existingBucket.Definition = fsm;
                     existingBucket.ProcessRate = processRate;
                     existingBucket.Counter = processRate > 0 ? processRate : 0; // Reset counter for new rate
-                    Error.InvokeInternalApiError($"FSM '{fsmName}' in processing group '{processingGroup}' definition updated at runtime.", new Exception());
                 }
                 else
                 {
