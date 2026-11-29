@@ -8,6 +8,9 @@ This page is the working inventory for making the documentation explain behavior
 
 ## Current coverage
 
+The new [GUI.SVG living visual set](../../Visuals/README.md) adds source-generated ownership, lifecycle, representation, and animated teaching diagrams. These are conceptual explanations, not runtime telemetry.
+
+
 | Concept | Visual | What it teaches | Evidence / boundary |
 |---|---|---|---|
 | Recognize state-driven behavior in everyday life | [Everyday state model](../../User%20Guide/Theory/Visuals/Everyday_State_Model.svg) | A door moves through named phases under triggers. | Conceptual example; not a physical door controller or safety design. |
@@ -24,7 +27,7 @@ This page is the working inventory for making the documentation explain behavior
 | Handle lifecycle | [Handle lifecycle](../../User%20Guide/Visuals/FSMHandle_Lifecycle.svg) | Instance/handle lifecycle at a conceptual level. | Keep explicit destruction distinct from temporary invalidity. |
 | State removal fallback | [State removal fallback](../../User%20Guide/Visuals/State_Removal_Fallback.svg) | Uses a valid requested fallback, otherwise returns affected handles to the initial state. | Regression tests cover valid and missing fallback names; the default state must be designed as a recovery path. |
 | Modifier staging and application | [Modifier staging and application](../../User%20Guide/Visuals/Modifier_Staging_And_Application.svg) | Shows when fluent modifier edits take effect and the source-defined application order. | Ordered operations are not an atomic transaction; don't imply rollback guarantees. |
-| Integer-backed implementation progress | [Integer backing roadmap](Visuals/Integer_Backing_Roadmap.svg) · [Progress and acceptance criteria](Integer_Backing_Progress.md) | What exists on the isolated feature branch and which integration gates remain. | Roadmap is not a percentage or a claim that the feature is released. |
+| String/integer runtime boundary | [GUI.SVG runtime representations](../../Visuals/fsm-api-representations.svg) · [Integer backing status](Integer_Backing_Progress.md) | Two independent registries and explicit definition transfer. | Integer-backed execution is integrated on development; full behavioral and diagnostic parity remains open. |
 | API versus integrations | [API vs. integrations](../../User%20Guide/Visuals/API_vs_Integrations.png) | Core responsibilities versus host-specific adapters. | Keep engine-specific types out of core. |
 | State context and application data | [Context relationship](../../User%20Guide/Visuals/FSM_Context_Relationship.png) | The machine uses application-owned context rather than owning domain data. | Context validity affects whether an instance is eligible to update. |
 | Simple two-state example | [Light switch FSM](../../User%20Guide/Visuals/Light_Switch_FSM.svg) | States, conditions, and a small transition cycle. | Teaching example, not runtime telemetry. |

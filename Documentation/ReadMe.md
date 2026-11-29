@@ -4,9 +4,11 @@
 
 A state machine is easier to understand when you can watch its structure and timing. FSM_API turns named states, guarded transitions, and state actions into reusable behavior—without tying the core library to a game engine, UI framework, or application domain.
 
+> **Version boundary:** This documentation follows the 2.0 development API on `development`. The published NuGet 1.0.13 package remains on the legacy `FSM_API` entry point; the 2.0 `FsmApi` surface shown here is not yet published. For a 1.0.13-compatible quick-start, see the repository [README](https://github.com/TrentBest/FSM_API/blob/development/README.md).
+
 [![NuGet](https://img.shields.io/nuget/v/TheSingularityWorkshop.FSM_API?style=flat-square&logo=nuget)](https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/dotnet.yml?branch=master&style=flat-square)](https://github.com/TrentBest/FSM_API/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/dotnet.yml?branch=development&style=flat-square)](https://github.com/TrentBest/FSM_API/actions)
 
 ## 🟦 01 What
 
@@ -53,6 +55,7 @@ The SVG is deliberately self-contained and declarative. It uses SVG shapes and a
 - [Performance tips](User%20Guide/08_Performance_Tips.md)
 - [Integer-backed implementation progress map](Design/FSM_API/Integer_Backing_Progress.md)
 - [Visual coverage map and next visualization candidates](Design/FSM_API/Visual_Coverage.md)
+- [GUI.SVG living visuals and animated storyboards](Visuals/README.md)
 - [FSM theory: What Are FSMs?](User%20Guide/Theory/01_What_Are_FSMs.md)
 - [Types of FSMs](User%20Guide/Theory/02_Types_Of_FSMs.md)
 - [Advantages and disadvantages](User%20Guide/Theory/03_Advantages_And_Disadvantages.md)
