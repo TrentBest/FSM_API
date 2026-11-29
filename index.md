@@ -22,6 +22,28 @@ title: FSM_API — Behavior, made visible
     <article class="fsm-proof"><strong>1.0.13</strong><span>Published NuGet release · historical benchmark baseline</span><a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API">Inspect the published package</a></article>
   </section>
 
+
+  <section class="fsm-ciai-bridge" data-ciai-cta aria-labelledby="fsm-ciai-title">
+    <div class="fsm-section-kicker">A WORKING APPLICATION OF THE BIGGER IDEA</div>
+    <div class="fsm-ciai-layout">
+      <div>
+        <p class="fsm-ciai-kicker">The next door · The Workshop's first paid-product direction</p>
+        <h2 id="fsm-ciai-title">What if your development pipeline could think — without being allowed to improvise authority?</h2>
+        <p>CiAi explores evidence-aware AI-assisted development. CI remains the source of truth; observations are tied to exact commits and workflow attempts; policy gates consequential actions; people retain authorization. The model can help do the work without granting itself permission to publish or release.</p>
+        <p class="fsm-ciai-bridge-note">FSM_API is a general-purpose behavior foundation. This is an invitation to explore a neighboring Workshop application, not a claim that CiAi is a required FSM_API dependency.</p>
+        <div class="fsm-ciai-actions">
+          <a class="fsm-cta" href="https://trentbest.github.io/TheSingularityWorkshop.CiAi/">Explore the CiAi experience <span aria-hidden="true">↗</span></a>
+          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi">Inspect CiAi source</a>
+          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi/issues">Find a way to contribute</a>
+        </div>
+      </div>
+      <div class="fsm-ciai-signal" aria-hidden="true">
+        <span class="signal-node">OBSERVE</span><i></i><span class="signal-node">VERIFY</span><i></i><span class="signal-node">AUTHORIZE</span>
+        <small>Evidence → policy → human decision</small>
+      </div>
+    </div>
+  </section>
+
   <div class="fsm-section-kicker">01 / Touch the behavior</div>
   <section class="fsm-demo" data-fsm-demo aria-label="Interactive LightSwitch finite state machine demonstration">
     <div class="fsm-demo-head"><span class="fsm-live">Interactive model</span><span class="fsm-status">A tiny machine. A real idea.</span></div>
@@ -42,7 +64,46 @@ title: FSM_API — Behavior, made visible
   </section>
   <p class="fsm-note">This browser-side teaching model is not the .NET runtime executing in your browser. It demonstrates the documented lifecycle boundary: input can update context, but the host decides when processing advances. A successful transition exits the old state on that tick; entry into the new state is deferred until the next tick.</p>
 
-  <div class="fsm-section-kicker">02 / Put the numbers on the table</div>
+
+  <div class="fsm-section-kicker">02 / One definition · Many independent lives</div>
+  <section class="fsm-instances" data-fsm-instances aria-label="Shared FSM definition with independent instances">
+    <div class="fsm-instances-heading">
+      <div><h2>One blueprint. Three separate worlds.</h2>
+        <p>Define the behavior once. Give each instance its own context and request. The host advances the shared processing group; each instance keeps its own state.</p></div>
+      <div class="fsm-blueprint"><span class="fsm-blueprint-label">Shared definition</span><strong>Closed ⇄ Open</strong><small>One transition contract · three independent handles</small></div>
+    </div>
+    <div class="fsm-instance-grid">
+      <article class="fsm-instance" data-instance data-instance-id="gate" aria-label="North gate instance">
+        <div class="fsm-instance-top"><span>INSTANCE 01</span><strong>North Gate</strong></div>
+        <div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div>
+        <div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div>
+      </article>
+      <article class="fsm-instance" data-instance data-instance-id="lab" aria-label="Research lab instance">
+        <div class="fsm-instance-top"><span>INSTANCE 02</span><strong>Research Lab</strong></div>
+        <div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div>
+        <div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div>
+      </article>
+      <article class="fsm-instance" data-instance data-instance-id="hangar" aria-label="Hangar bay instance">
+        <div class="fsm-instance-top"><span>INSTANCE 03</span><strong>Hangar Bay</strong></div>
+        <div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div>
+        <div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div>
+        <div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div>
+      </article>
+    </div>
+    <div class="fsm-group-controls">
+      <div><span>Shared host processing group</span><strong>Group ticks: <b data-group-tick>0</b></strong></div>
+      <div class="fsm-controls"><button class="primary" type="button" data-instance-step>Advance host tick for all instances</button><button type="button" data-instance-reset>Reset all instances</button></div>
+    </div>
+    <div class="fsm-log" data-instance-log role="status" aria-live="polite">All three instances are Closed. Change any context request, then let the host advance the group.</div>
+  </section>
+  <p class="fsm-note">This is a browser-side conceptual teaching model, not the .NET runtime executing in the page and not a benchmark. It illustrates one shared definition with separate instance/context state. A request changes only that instance's context; a host tick processes the group. As in the LightSwitch model, entry into a newly selected state is deferred until the next tick.</p>
+
+  <div class="fsm-section-kicker">03 / Put the numbers on the table</div>
   <div class="fsm-bench">
     <table aria-label="Historical FSM_API benchmark results">
       <thead><tr><th>Workload</th><th>Mean / operation</th><th>Allocated</th></tr></thead>
@@ -62,12 +123,12 @@ title: FSM_API — Behavior, made visible
   </div>
 
   <nav class="fsm-paths" aria-label="Explore FSM_API">
-    <a class="fsm-path" href="Documentation/User%20Guide/00_Introduction.md"><strong>03 · Understand</strong><span>What finite state machines are, and when they are useful.</span></a>
-    <a class="fsm-path" href="Documentation/User%20Guide/03_Getting_Started_CSharp.md"><strong>04 · Build</strong><span>Create behavior in ordinary C# — no game engine required.</span></a>
-    <a class="fsm-path" href="Documentation/User%20Guide/01_Core_Concepts.md"><strong>05 · Explore the engine</strong><span>Definitions, instances, contexts, transitions, and lifecycle.</span></a>
-    <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>06 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
-    <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>07 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
-    <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>08 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
+    <a class="fsm-path" href="Documentation/User%20Guide/00_Introduction.md"><strong>04 · Understand</strong><span>What finite state machines are, and when they are useful.</span></a>
+    <a class="fsm-path" href="Documentation/User%20Guide/03_Getting_Started_CSharp.md"><strong>05 · Build</strong><span>Create behavior in ordinary C# — no game engine required.</span></a>
+    <a class="fsm-path" href="Documentation/User%20Guide/01_Core_Concepts.md"><strong>06 · Explore the engine</strong><span>Definitions, instances, contexts, transitions, and lifecycle.</span></a>
+    <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>07 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
+    <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>08 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
+    <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>09 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
   </nav>
 </div>
 
