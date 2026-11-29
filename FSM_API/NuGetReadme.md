@@ -21,7 +21,7 @@ FSM_API separates a behavior's reusable definition from each live instance and f
 
 <p align="center">
   <a href="https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg">
-    <img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg" alt="Animated FSM_API architecture: a reusable definition feeds a live instance that evaluates guarded transitions and works through application-owned context data" width="960" />
+    <img src="https://raw.githubusercontent.com/TrentBest/FSM_API/development/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg" alt="Animated FSM_API architecture: a reusable definition feeds a live instance that evaluates guarded transitions and works through application-owned context data" width="960" />
   </a>
 </p>
 
@@ -90,7 +90,7 @@ The host decides when to call Update. Transition conditions determine whether an
 
 ## 🟢 04 See it in a minute
 
-- Start with the [C# getting-started guide](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/03_Getting_Started_CSharp.md).
+- Start with the [C# getting-started guide](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/03_Getting_Started_CSharp.md).
 - Explore [core concepts](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/01_Core_Concepts.md).
 - Read the [theory guides](https://github.com/TrentBest/FSM_API/tree/development/Documentation/User%20Guide/Theory).
 - Inspect the [animated architecture SVG](https://github.com/TrentBest/FSM_API/blob/master/Documentation/User%20Guide/Visuals/FSM_API_Architecture.svg).
