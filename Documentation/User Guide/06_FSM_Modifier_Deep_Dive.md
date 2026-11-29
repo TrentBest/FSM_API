@@ -60,7 +60,7 @@ D)  A/B Testing: Dynamically switching between different FSM behaviors for exper
 
 `FSMModifier` is a **public** type. Create it from an existing string-backed `FSM` definition, stage the changes you want, and call `ModifyDefinition()` to apply them.
 
-The public `FsmApi.Interaction` module also provides convenience methods for common add/remove operations. Those wrappers apply their changes immediately through the modifier. For changing existing state actions or transition conditions, use `FSMModifier` directly.
+The public `FsmApi.Interact` module also provides convenience methods for common add/remove operations. Those wrappers apply their changes immediately through the modifier. For changing existing state actions or transition conditions, use `FSMModifier` directly.
 
 ## 🛠 Stage and apply definition changes
 
@@ -71,7 +71,7 @@ using System;
 using TheSingularityWorkshop.FSM_API;
 using FsmApi = FSM_API.FsmApi;
 
-var definition = FsmApi.Interaction.GetFSMDefinition("PlayerFSM", "Update");
+var definition = FsmApi.Interact.GetFSMDefinition("PlayerFSM", "Update");
 var modifier = new FSMModifier(definition);
 
 modifier
@@ -125,26 +125,26 @@ The application order is sequential: process-group/rate changes, state removals,
 
 When removing a state, active handles in that state are moved to the requested fallback when it exists and is not the removed state. If the fallback is blank, missing, or invalid, the FSM's initial state is used. Design that fallback deliberately.
 
-## Convenience methods on FsmApi.Interaction
+## Convenience methods on FsmApi.Interact
 
 For common add/remove operations, the facade offers direct methods:
 
 ```csharp
-FsmApi.Interaction.AddStateToFSM(
+FsmApi.Interact.AddStateToFSM(
     "PlayerFSM",
     "SpecialAttack",
     onEnter: ctx => Console.WriteLine("Prepare special attack!"),
     onUpdate: ctx => Console.WriteLine("Execute special attack."),
     onExit: ctx => Console.WriteLine("Finish special attack."));
 
-FsmApi.Interaction.AddTransition(
+FsmApi.Interact.AddTransition(
     "PlayerFSM",
     "Idle",
     "SpecialAttack",
     ctx => ctx is PlayerContext player && player.HasSpecialAttack);
 
-FsmApi.Interaction.RemoveTransition("PlayerFSM", "Running", "Jumping");
-FsmApi.Interaction.RemoveStateFromFSM("PlayerFSM", "Dead", "Idle");
+FsmApi.Interact.RemoveTransition("PlayerFSM", "Running", "Jumping");
+FsmApi.Interact.RemoveStateFromFSM("PlayerFSM", "Dead", "Idle");
 ```
 
 These wrappers cover adding/removing states and transitions. They do **not** expose `ModifyState` or `ModifyTransition` methods; use `FSMModifier.WithModifiedState` and `FSMModifier.WithModifiedTransition` to change existing definitions.
@@ -156,7 +156,7 @@ Definition changes affect the shared blueprint. A live `FSMHandle` also exposes 
 - `handle.TransitionTo("StateName")` forces that instance to a target state, bypassing transition conditions.
 - `handle.ResetFSMInstance()` returns the instance to its initial state.
 - `handle.EvaluateConditions()` explicitly evaluates transition conditions for that instance.
-- `FsmApi.Interaction.DestroyInstance(handle)` explicitly destroys the live instance. Destruction is an interaction operation, not a `DestroyHandle()` method on the handle.
+- `FsmApi.Interact.DestroyInstance(handle)` explicitly destroys the live instance. Destruction is an interaction operation, not a `DestroyHandle()` method on the handle.
 
 Use instance controls deliberately: they change the lifecycle of one running instance, while `FSMModifier` changes the shared definition used by all instances.
 ## 💡 Important considerations and best practices
