@@ -105,8 +105,8 @@ Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies.
 
 Runtime reset is different from a counter reset:
 
-- `FsmApi.Internal.ResetAPI()` destroys registered handles, clears definitions and processing groups, resets tick counts, and discards deferred work/pending threshold teardown. It preserves string-backed error counters as diagnostic history.
-- `FsmApi.Internal.ResetAPI(hardReset: true)` performs the same runtime cleanup and also clears string-backed error counters.
+- `TheSingularityWorkshop.FSM_API.FSM_API.Internal.ResetAPI()` destroys registered handles, clears definitions and processing groups, resets tick counts, and discards deferred work/pending threshold teardown. It preserves string-backed error counters as diagnostic history.
+- `TheSingularityWorkshop.FSM_API.FSM_API.Internal.ResetAPI(hardReset: true)` performs the same runtime cleanup and also clears string-backed error counters.
 - Neither reset invalidates or disposes caller-owned contexts, and neither changes configured thresholds.
 
 
