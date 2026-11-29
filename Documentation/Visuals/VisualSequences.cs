@@ -129,7 +129,7 @@ public static class VisualSequences
                 .Property("rx", "1").Property("fill", step.Fill)
                 .Property("stroke", step.Stroke).Property("stroke-width", "0.55"));
             scene.Child("svg-text", $"{step.Id}-label", n => n
-                .Text(step.Label.Replace("\\n", "  "))
+                .Text(step.Label)
                 .Property("x", (step.X + 1.3).ToString(CultureInfo.InvariantCulture))
                 .Property("y", (step.Y + 6.2).ToString(CultureInfo.InvariantCulture))
                 .Property("fill", "#ffffff").Property("font-size", "2.0")
