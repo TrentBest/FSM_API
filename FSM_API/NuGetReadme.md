@@ -47,7 +47,7 @@ The NuGet badge above reports the published 1.x package version only; it does no
 ```csharp
 using System;
 using TheSingularityWorkshop.FSM_API;
-using FsmApi = FSM_API.FsmApi;
+using FsmApi = global::FSM_API.FsmApi;
 
 public static class Program
 {
