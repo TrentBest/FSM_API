@@ -91,23 +91,33 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Create
         [Test]
         public void Create_CreateFiniteStateMachine_RebuildsExistingDefinitionWithRequestedSchedule()
         {
-            // Arrange
-            string existingFsmName = "ExistingFSM";
-            string existingProcessingGroup = "Gameplay";
-            FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 100, existingProcessingGroup)
-                .State("Initial", null, null, null)
-                .BuildDefinition();
+            const string existingFsmName = "ExistingFSM";
+            const string existingProcessingGroup = "Gameplay";
+            var messages = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, _) => messages.Add(message);
+            FsmApi.Error.OnInternalApiError += handler;
 
-            // Act: rebuild the same definition with a different cadence.
-            FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 200, existingProcessingGroup)
-                .State("Updated", null, null, null)
-                .BuildDefinition();
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 100, existingProcessingGroup)
+                    .State("Initial", null, null, null)
+                    .BuildDefinition();
 
-            // Assert: no duplicate definition/group is created and the requested schedule is retained.
-            Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1));
-            Assert.That(FsmApi.Internal.ProcessingGroupCount, Is.EqualTo(1));
-            Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(existingProcessingGroup, existingFsmName), Is.True);
-            Assert.That(FsmApi.Internal.GetBuckets()[existingProcessingGroup][existingFsmName].ProcessRate, Is.EqualTo(200));
+                // Rebuild the same definition with a different cadence.
+                FsmApi.Create.CreateFiniteStateMachine(existingFsmName, 200, existingProcessingGroup)
+                    .State("Updated", null, null, null)
+                    .BuildDefinition();
+
+                Assert.That(FsmApi.Internal.TotalFsmDefinitionCount, Is.EqualTo(1));
+                Assert.That(FsmApi.Internal.ProcessingGroupCount, Is.EqualTo(1));
+                Assert.That(FsmApi.Internal.DoesFsmDefinitionExist(existingProcessingGroup, existingFsmName), Is.True);
+                Assert.That(FsmApi.Internal.GetBuckets()[existingProcessingGroup][existingFsmName].ProcessRate, Is.EqualTo(200));
+                Assert.That(messages, Is.Empty, "A successful definition rebuild is not an internal API error.");
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
         }
 
         /// <summary>
