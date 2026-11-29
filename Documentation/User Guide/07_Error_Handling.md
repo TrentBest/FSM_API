@@ -95,11 +95,13 @@ Both `GetErrorCounts()` and `GetDefinitionErrorCounts()` return snapshot copies.
 
     FsmApi.Error.ResetInstanceErrorCount(FSMHandle handle): Removes the accumulated error count for a specific FSM instance; use this explicitly if your policy requires a fresh count after recovery.
 
-    FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName): Resets the error count for a specific FSM definition.
+    FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName): Clears the definition's count across every processing group with that name.
 
-**Known identity gap:** the current string-backed definition counter is keyed by definition name alone, not by the pair of name and processing group. Two same-named definitions in different processing groups therefore share one definition-error budget. This is explicitly recorded as a 2.0 contract decision to resolve or preserve with tests; do not assume the group creates an independent counter.
+    FsmApi.Error.ResetDefinitionErrorCount(string fsmDefinitionName, string processingGroup): Clears the count for one exact definition identity.
 
-    FsmApi.Error.Reset(): Clears all accumulated error counts for both FSM instances and definitions, providing a fresh state for the system.
+    FsmApi.Error.GetDefinitionErrorCountsByIdentity(): Returns a snapshot keyed by `FSMDefinitionIdentity` (name + processing group). The type is a runtime diagnostic key, not a persistent or wire identity.
+
+    FsmApi.Error.Reset(): Clears accumulated string-backed instance and definition counts; it does not reset thresholds or integer-backed counters.
 
 ✅ Benefits for a Non-Coder
 
