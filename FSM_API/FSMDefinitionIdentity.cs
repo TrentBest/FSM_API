@@ -6,8 +6,8 @@ namespace TheSingularityWorkshop.FSM_API
     /// Identifies one string-backed FSM definition by its definition name and processing group.
     /// </summary>
     /// <remarks>
-    /// This is a runtime-local diagnostic identity. It is not a persistent, serialized, or wire identity.
-    /// Use an application-owned stable identifier for storage or cross-process references.
+    /// This is a runtime-local diagnostic identity. Equality uses ordinal, case-sensitive comparison for both values.
+    /// It is not a persistent, serialized, or wire identity; use an application-owned stable identifier for storage or cross-process references.
     /// </remarks>
     public readonly struct FSMDefinitionIdentity : IEquatable<FSMDefinitionIdentity>
     {
