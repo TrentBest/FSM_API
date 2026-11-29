@@ -15,6 +15,7 @@ public static class VisualSequences
         Write(destinationDirectory, "fsm-api-add-state.svg", BuildAddState().Build(), 1280, 720);
         Write(destinationDirectory, "fsm-api-state-transition.svg", BuildTransition().Build(), 1280, 720);
         Write(destinationDirectory, "fsm-api-process-rate.svg", BuildProcessRate().Build(), 1280, 720);
+        Write(destinationDirectory, "fsm-api-error-threshold.svg", BuildErrorThreshold().Build(), 1280, 720);
     }
 
     private static void Write(string destinationDirectory, string name, GuiNode scene, int width, int height)
@@ -92,6 +93,91 @@ public static class VisualSequences
         return scene;
     }
 
+
+
+    private static GuiBuilder BuildErrorThreshold()
+    {
+        var scene = Frame("fsm-api-error-threshold",
+            "Threshold cleanup: report failures, but finish teardown",
+            "When a threshold is reached, cleanup is queued before the primary diagnostic is delivered. Deferred cleanup continues through reporting and callback failures, clears registration and pending counters, drains remaining actions, and surfaces collected failures after cleanup.");
+
+        scene.Child("svg-defs", "error-arrow-definitions", defs => defs
+            .Child("svg-marker", "error-arrowhead", marker => marker
+                .Property("refX", "5").Property("refY", "5").Property("markerWidth", "4")
+                .Property("markerHeight", "4").Property("orient", "auto")
+                .Child("svg-polygon", "error-arrowhead-shape", polygon => polygon
+                    .Property("points", "0,0 10,5 0,10").Property("fill", "#9fb5c7"))));
+
+        var steps = new[]
+        {
+            (Id: "threshold", X: 4, Y: 17, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Threshold\nreached"),
+            (Id: "queued", X: 27, Y: 17, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Cleanup\nqueued"),
+            (Id: "primary", X: 50, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Primary event\nmay throw"),
+            (Id: "host", X: 73, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Next group tick\nor explicit drain"),
+            (Id: "report", X: 73, Y: 36, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Report /\nescalate"),
+            (Id: "destroy", X: 50, Y: 36, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Destroy handle\nOnExit may throw"),
+            (Id: "unregister", X: 27, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Unregister\nhandle"),
+            (Id: "clear", X: 4, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Clear counters\nand pending flag")
+        };
+
+        foreach (var step in steps)
+        {
+            scene.Child("svg-rect", $"{step.Id}-box", n => n
+                .Property("x", step.X.ToString(CultureInfo.InvariantCulture))
+                .Property("y", step.Y.ToString(CultureInfo.InvariantCulture))
+                .Property("width", "19").Property("height", "11")
+                .Property("rx", "1").Property("fill", step.Fill)
+                .Property("stroke", step.Stroke).Property("stroke-width", "0.55"));
+            scene.Child("svg-text", $"{step.Id}-label", n => n
+                .Text(step.Label.Replace("\\n", "  "))
+                .Property("x", (step.X + 1.3).ToString(CultureInfo.InvariantCulture))
+                .Property("y", (step.Y + 6.2).ToString(CultureInfo.InvariantCulture))
+                .Property("fill", "#ffffff").Property("font-size", "2.0")
+                .Property("font-weight", "700"));
+        }
+
+        scene.Child("svg-line", "threshold-to-queue", n => n
+            .Property("x1", "23").Property("y1", "22.5").Property("x2", "27").Property("y2", "22.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "queue-to-primary", n => n
+            .Property("x1", "46").Property("y1", "22.5").Property("x2", "50").Property("y2", "22.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "primary-to-host", n => n
+            .Property("x1", "69").Property("y1", "22.5").Property("x2", "73").Property("y2", "22.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "host-to-report", n => n
+            .Property("x1", "82.5").Property("y1", "28").Property("x2", "82.5").Property("y2", "36")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "report-to-destroy", n => n
+            .Property("x1", "73").Property("y1", "41.5").Property("x2", "69").Property("y2", "41.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "destroy-to-unregister", n => n
+            .Property("x1", "50").Property("y1", "41.5").Property("x2", "46").Property("y2", "41.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+        scene.Child("svg-line", "unregister-to-clear", n => n
+            .Property("x1", "27").Property("y1", "41.5").Property("x2", "23").Property("y2", "41.5")
+            .Property("stroke", "#9fb5c7").Property("stroke-width", "0.55").Property("marker-end", "url(#error-arrowhead)"));
+
+        scene.Child("svg-circle", "cleanup-cursor", n => n
+            .Property("cx", "13.5").Property("cy", "22.5").Property("r", "1.45")
+            .Property("fill", "#ffcf86").Property("stroke", "#fff1ce").Property("stroke-width", "0.35")
+            .Child("svg-animate", "cleanup-cursor-x", a => a
+                .Property("attributeName", "cx").Property("values", "13.5;36.5;59.5;82.5;82.5;59.5;36.5;13.5")
+                .Property("keyTimes", "0;0.14;0.28;0.42;0.57;0.71;0.85;1")
+                .Property("dur", "8s").Property("repeatCount", "indefinite"))
+            .Child("svg-animate", "cleanup-cursor-y", a => a
+                .Property("attributeName", "cy").Property("values", "22.5;22.5;22.5;22.5;41.5;41.5;41.5;41.5")
+                .Property("keyTimes", "0;0.14;0.28;0.42;0.57;0.71;0.85;1")
+                .Property("dur", "8s").Property("repeatCount", "indefinite")));
+
+        scene.Child("svg-text", "diagnostic-branch", n => n.Text("Diagnostic subscriber throws → cleanup remains queued")
+            .Property("x", "8").Property("y", "51").Property("fill", "#ffcf86")
+            .Property("font-size", "2.0"));
+        scene.Child("svg-text", "exit-branch", n => n.Text("OnExit throws → registry removal and counter cleanup still complete")
+            .Property("x", "8").Property("y", "55").Property("fill", "#7ee0bd")
+            .Property("font-size", "2.0"));
+        return scene;
+    }
 
     private static GuiBuilder BuildProcessRate()
     {
