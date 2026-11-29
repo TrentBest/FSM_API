@@ -221,8 +221,10 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             LegacyApi.Internal.ProcessDeferredModifications();
 
             // --- ASSERTIONS AFTER DEFERRED ACTION PROCESSING ---
-            // We expect 6 total messages now.
-            Assert.That(_eventInvokeCount, Is.EqualTo(6), "Total event count should be 6 after deferred actions: 2 instance errors + 1 instance shutdown + 2 definition errors + 1 from DestroyHandle().");
+            // We expect five messages: two instance errors, one shutdown message, and two definition diagnostics.
+            // The definition cleanup recognizes that this test handle was never registered and skips a spurious missing-definition warning.
+            Assert.That(_eventInvokeCount, Is.EqualTo(5), "Total event count should be 5 after deferred cleanup.");
+            Assert.That(handle.IsDestroyed, Is.True, "An unregistered handle must still be marked destroyed by threshold cleanup.");
 
             // Verify the handle's error count is cleared
             Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False, "Instance error count for destroyed handle should be removed.");
@@ -242,9 +244,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             // Message 5 (index 4 in the list): The definition destruction scheduling message (from InvokeDefinitionError hitting its threshold)
             Assert.That(_capturedErrorMessages[4], Does.Contain($"FSM Definition '{mockFsm.Name}' in processing group 'Update' hit DefinitionErrorThreshold (1). Scheduling complete destruction."), "Definition destruction scheduling message should be logged.");
 
-            // Message 6 (index 5 in the list): The error from DestroyHandle()
-            // --- UPDATED THIS ASSERTION TO MATCH THE ACTUAL MESSAGE ---
-            Assert.That(_capturedErrorMessages[5], Is.EqualTo($"Attempted to destroy FSM '{mockFsm.Name}' from non-existent processing group '{mockFsm.ProcessingGroup}'."));
         }
 
         /// <summary>
