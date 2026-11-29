@@ -7,6 +7,8 @@
 
 This section explores common scenarios where FSM\_API excels, providing conceptual examples and highlighting how its features streamline implementation.
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 -----
 
 ## 📚 Table of Contents
@@ -54,9 +56,9 @@ This is perhaps the most common application. FSMs provide a structured way to de
       * `Any` → `Dead` (health \<= 0)
   * **FSM\_API Advantage:**
       * Clear separation of concerns: AI logic (`onUpdate`) is encapsulated within states, triggered by context data.
-      * Scalability: Easily create hundreds of AI agents from a single FSM definition, each with its own `IStateContext`.
+      * Scalability: Create many AI agents from one FSM definition, each with its own `IStateContext`; measure the intended population on the target runtime and hardware.
       * Runtime modification (`FSMModifier`): Dynamically change AI behavior (e.g., enemy "enrages" after taking damage, switching to a more aggressive FSM definition).
-      * Processing groups: Update distant, less critical AI at a lower `processRate` for performance optimization.
+      * Processing groups: Give distant, less critical AI a lower `processRate` by using a separate definition/population; one definition shares its cadence across all of its instances.
 
 **Conceptual C\# Example (Enemy AI):**
 
@@ -96,7 +98,7 @@ FSMs are perfect for managing the states of interactive objects in your game wor
 **Conceptual C\# Example (Door Control):**
 
 ```csharp
-FsmApi.Create.CreateFiniteStateMachine("DoorFSM")
+FsmApi.Create.CreateFiniteStateMachine("DoorFSM", processRate: 1)
     .State("Closed",
         onEnter: ctx => ((DoorContext)ctx).SetDoorVisuals(false),
         onUpdate: ctx => { /* Maybe check for auto-unlock */ })
