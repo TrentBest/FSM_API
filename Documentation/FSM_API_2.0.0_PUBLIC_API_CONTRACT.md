@@ -49,6 +49,7 @@ Creation must not silently start host scheduling. The host remains responsible f
 
 Owns the runtime interaction boundary. The concise `FSM_API.FsmApi.Interact` facade currently exposes:
 - String-backed processing-group updates, instance movement, runtime state/transition mutation, definition and instance lookup, group removal, and explicit definition/instance destruction.
+- `GetFSMDefinition(name, group)` returns the registered definition; if none exists, the current implementation registers and returns a blank definition. Call `Exists(name, group)` first when a caller requires an already-built definition (for example, before constructing an `FSMModifier`).
 - Integer-backed processing-group update, update-all, definition lookup/presence, unregister, instance lookup, and explicit instance destruction.
 
 The concise facade does **not** currently expose a general explicit-transition request, reset, pause/resume, or integer-backed equivalents for the string-only mutation and group-management methods. Do not infer these capabilities from the module name or from broader conceptual descriptions. The exact current member inventory and evidence gaps are maintained in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md).
