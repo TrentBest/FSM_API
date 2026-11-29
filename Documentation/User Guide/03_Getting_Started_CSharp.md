@@ -121,7 +121,11 @@ public class GameCharacterContext : IStateContext
 
     // IStateContext Properties
     public string Name { get; set; }
-    public bool IsValid => _isActive; // FSM_API uses this to know if the context is still relevant
+    public bool IsValid
+    {
+        get => _isActive;
+        set => _isActive = value;
+    } // FSM_API uses this to know if the context is still relevant
 
     public GameCharacterContext(string name)
     {
