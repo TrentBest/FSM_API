@@ -22,6 +22,14 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             public bool IsOn { get; set; }
         }
 
+        private sealed class DoorContext : IStateContext
+        {
+            public string Name { get; set; } = "FrontDoor";
+            public bool IsValid { get; set; } = true;
+            public bool RequestOpen { get; set; }
+            public bool IsOpen { get; set; }
+        }
+
         [Test]
         public void CreateFiniteStateMachine_OverloadsKeepStringAndIntegerBuildersDistinct()
         {
@@ -138,6 +146,36 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             finally
             {
                 FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
+
+        [Test]
+        public void RootReadme_DoorExample_CompilesAndRuns()
+        {
+            const string group = "FsmApiFacadeTests.RootReadme";
+            const string definitionName = "FsmApiFacadeTests.RootReadme.Door";
+            var door = new DoorContext { RequestOpen = true };
+
+            try
+            {
+                FSM_API.Create.CreateFiniteStateMachine(
+                        definitionName, processRate: 1, processingGroup: group)
+                    .State("Closed", onEnter: context => ((DoorContext)context).IsOpen = false)
+                    .State("Open", onEnter: context => ((DoorContext)context).IsOpen = true)
+                    .WithInitialState("Closed")
+                    .Transition("Closed", "Open", context => ((DoorContext)context).RequestOpen)
+                    .Transition("Open", "Closed", context => !((DoorContext)context).RequestOpen)
+                    .BuildDefinition();
+
+                _ = FSM_API.Create.CreateInstance(definitionName, door, group);
+                for (var tick = 0; tick < 3; tick++)
+                    FSM_API.Interaction.Update(group);
+
+                Assert.That(door.IsOpen, Is.True);
+            }
+            finally
+            {
+                FSM_API.Interaction.RemoveProcessingGroup(group);
             }
         }
     }
