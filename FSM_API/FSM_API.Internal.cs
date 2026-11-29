@@ -254,7 +254,7 @@ namespace TheSingularityWorkshop.FSM_API
                     if (bucket.Instances.Remove(handle))
                     {
                         handle.DestroyHandle();
-                        Error.GetErrorCounts().Remove(handle);
+                        Error.ResetInstanceErrorCount(handle);
                     }
                     else
                     {
