@@ -73,8 +73,8 @@ static GuiNode BuildLifecycle()
 static GuiNode BuildRepresentations()
 {
     var scene = GuiBuilder.Create("svg-scene", "fsm-api-representations")
-        .Text("Two representations, a shared behavioral target")
-        .Property("description", "String-backed and integer-backed runtimes have independent registries and identity spaces. Explicit Transfer converts definitions between them.");
+        .Text("Independent runtime representations")
+        .Property("description", "String-backed and integer-backed runtimes have independent registries and identity spaces. Explicit Transfer converts definitions, not live handles. This visual does not claim full behavioral parity.");
     scene.Child("svg-rect","string",n=>n.Property("x","5").Property("y","12").Property("width","34").Property("height","30").Property("rx","1").Property("fill","#25385a").Property("stroke","#a5a9f5"));
     scene.Child("svg-text","string-title",n=>n.Text("STRING-BACKED").Property("x","9").Property("y","20").Property("fill","#ffffff").Property("font-size","3").Property("font-weight","700"));
     scene.Child("svg-text","string-id",n=>n.Text("Names · named groups").Property("x","9").Property("y","28").Property("fill","#d8e4f2").Property("font-size","2.4"));
@@ -87,32 +87,6 @@ static GuiNode BuildRepresentations()
     scene.Child("svg-text","transfer-t",n=>n.Text("Transfer").Property("x","45").Property("y","58").Property("fill","#ffffff").Property("font-size","2.2"));
     scene.Child("svg-line","left",n=>n.Property("x1","22").Property("y1","42").Property("x2","48").Property("y2","52").Property("stroke","#ffcf86").Property("stroke-width","0.5"));
     scene.Child("svg-line","right",n=>n.Property("x1","78").Property("y1","42").Property("x2","52").Property("y2","52").Property("stroke","#ffcf86").Property("stroke-width","0.5"));
-    scene.Child("svg-text","shared",n=>n.Text("Compatible handle moves commit at the tick boundary").Property("x","8").Property("y","77").Property("fill","#eef6ff").Property("font-size","2.4"));
-    return scene.Build();
-}
-
-static GuiNode BuildTickBoundary()
-{
-    var scene = GuiBuilder.Create("svg-scene", "fsm-api-tick-boundary")
-        .Text("A tick is a consistency boundary")
-        .Property("description", "The runtime snapshots eligible work, defers callback-originated definition replacement, processes lifecycle changes, then commits the last queued replacement at the end of the tick.");
-    scene.Child("svg-rect","snapshot",n=>n.Property("x","5").Property("y","12").Property("width","19").Property("height","16").Property("rx","1").Property("fill","#25385a").Property("stroke","#a5a9f5"));
-    scene.Child("svg-text","snapshot-t",n=>n.Text("1. SNAPSHOT").Property("x","8").Property("y","19").Property("fill","#ffffff").Property("font-size","2.4").Property("font-weight","700"));
-    scene.Child("svg-text","snapshot-d",n=>n.Text("Eligible handles").Property("x","8").Property("y","24").Property("fill","#d8e4f2").Property("font-size","2.1"));
-    scene.Child("svg-rect","execute",n=>n.Property("x","29").Property("y","12").Property("width","19").Property("height","16").Property("rx","1").Property("fill","#174b49").Property("stroke","#7ee0bd"));
-    scene.Child("svg-text","execute-t",n=>n.Text("2. EXECUTE").Property("x","32").Property("y","19").Property("fill","#ffffff").Property("font-size","2.4").Property("font-weight","700"));
-    scene.Child("svg-text","execute-d",n=>n.Text("Stable definition").Property("x","32").Property("y","24").Property("fill","#d8f4eb").Property("font-size","2.1"));
-    scene.Child("svg-rect","queue",n=>n.Property("x","53").Property("y","12").Property("width","19").Property("height","16").Property("rx","1").Property("fill","#493b2d").Property("stroke","#ffcf86"));
-    scene.Child("svg-text","queue-t",n=>n.Text("3. QUEUE").Property("x","56").Property("y","19").Property("fill","#ffffff").Property("font-size","2.4").Property("font-weight","700"));
-    scene.Child("svg-text","queue-d",n=>n.Text("Last replace wins").Property("x","56").Property("y","24").Property("fill","#f8e7c8").Property("font-size","2.1"));
-    scene.Child("svg-rect","commit",n=>n.Property("x","77").Property("y","12").Property("width","18").Property("height","16").Property("rx","1").Property("fill","#25385a").Property("stroke","#a5a9f5"));
-    scene.Child("svg-text","commit-t",n=>n.Text("4. COMMIT").Property("x","80").Property("y","19").Property("fill","#ffffff").Property("font-size","2.4").Property("font-weight","700"));
-    scene.Child("svg-text","commit-d",n=>n.Text("At tick end").Property("x","80").Property("y","24").Property("fill","#d8e4f2").Property("font-size","2.1"));
-    scene.Child("svg-line","ab",n=>n.Property("x1","24").Property("y1","20").Property("x2","29").Property("y2","20").Property("stroke","#d4e2ee").Property("stroke-width","0.5"));
-    scene.Child("svg-line","bc",n=>n.Property("x1","48").Property("y1","20").Property("x2","53").Property("y2","20").Property("stroke","#d4e2ee").Property("stroke-width","0.5"));
-    scene.Child("svg-line","cd",n=>n.Property("x1","72").Property("y1","20").Property("x2","77").Property("y2","20").Property("stroke","#d4e2ee").Property("stroke-width","0.5"));
-    scene.Child("svg-text","note",n=>n.Text("Callbacks may request replacement, but no sibling handle sees it mid-tick.").Property("x","8").Property("y","48").Property("fill","#eef6ff").Property("font-size","2.8"));
-    scene.Child("svg-text","finalize",n=>n.Text("Finalization order: pending lifecycle work → queued registrations.").Property("x","8").Property("y","58").Property("fill","#d8e4f2").Property("font-size","2.5"));
-    scene.Child("svg-text","reentry",n=>n.Text("Nested Update / UpdateAll / handle updates are rejected.").Property("x","8").Property("y","68").Property("fill","#ffcf86").Property("font-size","2.5"));
+    scene.Child("svg-text","shared",n=>n.Text("Transfer converts definitions — not live instances").Property("x","8").Property("y","77").Property("fill","#eef6ff").Property("font-size","2.4"));
     return scene.Build();
 }
