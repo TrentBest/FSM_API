@@ -218,7 +218,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             // --- PROCESS DEFERRED ACTIONS ---
             // This will execute the instance shutdown, InvokeDefinitionError, and DestroyHandle.
             // InvokeDefinitionError will itself log messages and enqueue another deferred action for definition destruction.
-            FsmApi.Internal.ProcessDeferredModifications();
+            LegacyApi.Internal.ProcessDeferredModifications();
 
             // --- ASSERTIONS AFTER DEFERRED ACTION PROCESSING ---
             // We expect 6 total messages now.
@@ -327,14 +327,14 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
             // --- PROCESS DEFERRED ACTIONS ---
             // Process deferred actions queue to ensure destruction logic runs
-            FsmApi.Internal.ProcessDeferredModifications();
+            LegacyApi.Internal.ProcessDeferredModifications();
 
             // --- ASSERTIONS AFTER DEFERRED ACTION PROCESSING ---
             // Verify the definition error count is cleared (as it's meant to be "destroyed")
             Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey(fsmDefName), Is.False, "Definition error count should be removed after destruction.");
 
-            // Note: To fully assert definition removal (e.g., FsmApi.Internal.GetFSM returning null),
-            // you would need access to the FsmApi.Internal's registered definitions,
+            // Note: To fully assert definition removal (e.g., LegacyApi.Internal.GetFSM returning null),
+            // you would need access to the LegacyApi.Internal's registered definitions,
             // which may require further changes to make it testable if not already exposed.
         }
         /// <summary>
@@ -628,7 +628,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
                 FsmApi.Error.InvokeInstanceError(handle, "queue shutdown", null);
                 FsmApi.Error.Reset();
-                FsmApi.Internal.ProcessDeferredModifications();
+                LegacyApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(handle.IsDestroyed, Is.True);
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
@@ -657,7 +657,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
                 FsmApi.Error.InvokeDefinitionError(definitionName, group);
                 FsmApi.Error.ResetDefinitionErrorCount(definitionName, group);
-                FsmApi.Internal.ProcessDeferredModifications();
+                LegacyApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(FsmApi.Interaction.Exists(definitionName, group), Is.False);
             }
@@ -687,7 +687,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
                 FsmApi.Error.InvokeInstanceError(handle, "first failure", null);
                 FsmApi.Error.InvokeInstanceError(handle, "second failure", null);
-                FsmApi.Internal.ProcessDeferredModifications();
+                LegacyApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(handle.IsDestroyed, Is.True);
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
