@@ -148,7 +148,10 @@ namespace TheSingularityWorkshop.FSM_API
 
                                 try
                                 {
-                                    Internal.DestroyInstance(handle);
+                                    if (!Internal.TryDestroyInstance(handle))
+                                    {
+                                        handle.DestroyHandle();
+                                    }
                                 }
                                 catch (Exception ex)
                                 {
