@@ -63,10 +63,10 @@ Transition conditions (`Func<IStateContext, bool>`) are evaluated frequently, of
 
 ### 3. **Smart Use of `processRate`**
 
-`processRate` is a **definition-level scheduling policy** shared by every instance of that definition in its processing group. It controls how often the definition participates in calls to `FsmApi.Interaction.Update(processingGroup)`; it is not a per-handle setting and it is not a duration in milliseconds.
+`processRate` is a **definition-level scheduling policy** shared by every instance of that definition in its processing group. It controls how often the definition participates in calls to `FsmApi.Interact.Update(processingGroup)`; it is not a per-handle setting and it is not a duration in milliseconds.
 
   * **`processRate = 0` (default):** No automatic group ticks. The host must explicitly evaluate the instance through the interaction API when it wants event-driven/manual processing.
-  * **`processRate = -1`:** Process on every call to `FsmApi.Interaction.Update(processingGroup)`. The host still controls when those calls happen.
+  * **`processRate = -1`:** Process on every call to `FsmApi.Interact.Update(processingGroup)`. The host still controls when those calls happen.
   * **`processRate = 1`:** Process on every first update call; this has the same cadence as `-1`, but uses the positive-rate counter path.
   * **`processRate = N` (N > 1):** Process on every Nth call to update the group. For example, `processRate: 5` processes on the fifth, tenth, fifteenth, and subsequent fifth calls. If the host calls the group once per frame, that is every fifth frame.
   * **Values below `-1`:** The factory, builder, and registration boundary report the invalid value through `OnInternalApiError` and coerce it to `0`.
@@ -97,7 +97,7 @@ As seen in **[03. Getting Started with C\#](03_Getting_Started_CSharp.md)**, pro
       * **"Update"**: For most game logic, input, and visual updates.
       * **"FixedUpdate"**: For physics-related FSMs where precise, fixed-time-step updates are critical.
       * **"LateUpdate"**: For camera logic or actions that depend on all other updates being complete.
-  * **Pure C\#:** Create custom groups (e.g., "AI\_Slow", "NetworkUpdates", "UI\_Input") and call `FsmApi.Interaction.Update("GroupName")` from your own game loop, scheduler, or event handlers.
+  * **Pure C\#:** Create custom groups (e.g., "AI\_Slow", "NetworkUpdates", "UI\_Input") and call `FsmApi.Interact.Update("GroupName")` from your own game loop, scheduler, or event handlers.
       * This allows you to update certain groups less frequently than your main loop, even for FSMs with `processRate = 1`.
 
 <!-- end list -->
@@ -108,11 +108,11 @@ private float _nextBackgroundUpdate;
 
 private void Update()
 {
-    FsmApi.Interaction.Update("CoreAI");
+    FsmApi.Interact.Update("CoreAI");
 
     if (Time.time >= _nextBackgroundUpdate)
     {
-        FsmApi.Interaction.Update("BackgroundAI");
+        FsmApi.Interact.Update("BackgroundAI");
         _nextBackgroundUpdate = Time.time + 0.5f;
     }
 }
@@ -120,7 +120,7 @@ private void Update()
 
 ### 2\. **Avoid Redundant FSM Updates**
 
-Ensure you only call `FsmApi.Interaction.Update("GroupName")` once per tick for each group. Multiple calls will result in redundant processing and wasted CPU cycles. The host integration should own this cadence explicitly and ensure each group is updated only once per scheduled tick.
+Ensure you only call `FsmApi.Interact.Update("GroupName")` once per tick for each group. Multiple calls will result in redundant processing and wasted CPU cycles. The host integration should own this cadence explicitly and ensure each group is updated only once per scheduled tick.
 
 ### 3\. **Batch Updates for Large Numbers of FSMs**
 
