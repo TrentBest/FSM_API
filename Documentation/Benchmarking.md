@@ -23,7 +23,7 @@ The current benchmark suite asks two related questions.
 `FSM_StringPerformanceBaseline` builds a two-state FSM with two transitions and measures:
 
 ~~~csharp
-FsmApi.Interaction.Update(ProcessingGroup);
+FSM_API.Interaction.Update(ProcessingGroup);
 ~~~
 
 This is intentionally a real API operation rather than an isolated dictionary or string benchmark.
