@@ -418,16 +418,25 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Resets all internal error tracking counters for both FSM instances and FSM definitions.
+            /// Clears all accumulated string-backed instance and definition error counters.
             /// </summary>
             /// <remarks>
-            /// This method clears all accumulated instance-specific and definition-specific error counts.
-            /// It does not cancel already queued threshold destruction and does not reset <see cref="InstanceErrorThreshold"/> or <see cref="DefinitionErrorThreshold"/>.
+            /// This does not change threshold configuration or cancel already queued threshold destruction.
+            /// Use the runtime reset path to discard queued work and pending teardown state.
             /// </remarks>
             public static void Reset()
             {
                 _fsmDefinitionErrorCounts.Clear();
                 _errorCounts.Clear();
+            }
+
+            /// <summary>
+            /// Clears pending threshold-destruction markers when the runtime discards its deferred queue.
+            /// </summary>
+            internal static void ClearPendingThresholdDestruction()
+            {
+                _pendingInstanceDestruction.Clear();
+                _pendingDefinitionDestruction.Clear();
             }
         }
     }
