@@ -64,28 +64,19 @@ namespace TheSingularityWorkshop.FSM_API
             public static event InternalApiErrorEventHandler OnInternalApiError;
 
             /// <summary>
-            /// Invokes the <see cref="OnInternalApiError"/> event.
-            /// This method is used internally by the FSM API to report critical non-instance-specific issues.
+            /// Invokes the <see cref="OnInternalApiError"/> event synchronously.
+            /// This method reports non-instance-specific errors, warnings, and significant API events.
             /// </summary>
+            /// <remarks>
+            /// Exceptions thrown by subscribed event handlers are not swallowed; they propagate to the caller
+            /// and can interrupt the operation that raised the diagnostic.
+            /// </remarks>
             /// <param name="message">A descriptive message about the error or event.</param>
             /// <param name="exception">The associated exception, or null if no exception occurred.</param>
             public static void InvokeInternalApiError(string message, Exception exception)
             {
                 OnInternalApiError?.Invoke(message, exception);
             }
-
-            /// <summary>
-            /// Invokes an error specifically related to a misbehaving FSM instance.
-            /// </summary>
-            /// <remarks>
-            /// This method tracks instance-specific errors and will automatically shut down
-            /// the <paramref name="handle"/> if its error count reaches the <see cref="InstanceErrorThreshold"/>.
-            /// </remarks>
-            /// <param name="handle">The <see cref="FSMHandle"/> instance that encountered the error.</param>
-            /// <param name="message">A descriptive message about the instance error.</param>
-            /// <param name="exception">The associated exception, or null if no exception occurred.</param>
-            /// <param name="processGroup">The name of the processing group where the error occurred (default is "Update").</param>
-            /// <exception cref="ArgumentNullException">Thrown if <paramref name="handle"/> is null.</exception>
 
             /// <summary>Records an error for a string-backed instance and schedules cleanup when its threshold is reached.</summary>
             /// <param name="handle">The instance that encountered the error. A null handle is reported as an internal API error.</param>
@@ -157,8 +148,11 @@ namespace TheSingularityWorkshop.FSM_API
             /// </remarks>
             /// <param name="fsmDefinitionName">The name of the FSM definition that caused the error.</param>
             /// <param name="processingGroup">The processing group of the FSM definition.</param>
-            /// <exception cref="ArgumentException">Thrown if <paramref name="fsmDefinitionName"/>
-            /// or <paramref name="processingGroup"/> is null, empty, or whitespace.</exception>
+            /// <remarks>
+            /// If either argument is null, empty, or whitespace, the method reports an
+            /// <see cref="ArgumentException"/> through <see cref="OnInternalApiError"/> and returns.
+            /// It does not throw that exception directly.
+            /// </remarks>
             public static void InvokeDefinitionError(string fsmDefinitionName, string processingGroup)
             {
                 if (string.IsNullOrWhiteSpace(fsmDefinitionName))
@@ -245,41 +239,34 @@ namespace TheSingularityWorkshop.FSM_API
             }
 
             /// <summary>
-            /// Provides a read-only dictionary of current instance-specific error counts for active FSM handles.
-            /// Each entry maps an <see cref="FSMHandle"/> to the number of errors encountered by that instance.
+            /// Returns a snapshot of the current instance-specific error counts.
+            /// Each entry maps an <see cref="FSMHandle"/> to the number of errors recorded for that instance.
             /// </summary>
             /// <remarks>
-            /// This method is primarily intended for internal monitoring and testing purposes.
-            /// Error counts are incremented via <see cref="InvokeInstanceError(FSMHandle, string, Exception, string)"/>.
-            /// When an FSM instance's error count reaches the <see cref="InstanceErrorThreshold"/>,
-            /// the instance is scheduled for destruction, and its entry is removed from this dictionary.
+            /// The returned dictionary is a copy. Mutating it does not change the API's internal counters.
+            /// Counts are cumulative until explicitly reset or removed during instance teardown.
             /// </remarks>
-            /// <returns>A <see cref="Dictionary{TKey, TValue}"/> where keys are <see cref="FSMHandle"/> instances
-            /// and values are their respective error counts.</returns>
+            /// <returns>A snapshot dictionary keyed by <see cref="FSMHandle"/>.</returns>
             public static Dictionary<FSMHandle, int> GetErrorCounts()
             {
-                return _errorCounts;
+                return new Dictionary<FSMHandle, int>(_errorCounts);
             }
 
 
 
 
             /// <summary>
-            /// Provides a read-only dictionary of current definition-specific error counts.
-            /// Each entry maps an FSM definition name (string) to the number of errors encountered related to that definition.
+            /// Returns a snapshot of the current definition-specific error counts, keyed by definition name.
             /// </summary>
             /// <remarks>
-            /// This method is primarily intended for internal monitoring and testing purposes.
-            /// Definition error counts are incremented via <see cref="InvokeDefinitionError(string, string)"/>.
-            /// When a definition's error count reaches the <see cref="DefinitionErrorThreshold"/>,
-            /// the FSM definition and all its active instances are scheduled for complete destruction,
-            /// and its entry is removed from this dictionary.
+            /// The returned dictionary is a copy. Mutating it does not change the API's internal counters.
+            /// The current string-backed implementation keys these counts by definition name alone, so
+            /// same-named definitions in different processing groups share one counter.
             /// </remarks>
-            /// <returns>A <see cref="Dictionary{TKey, TValue}"/> where keys are FSM definition names (strings)
-            /// and values are their respective error counts.</returns>
+            /// <returns>A snapshot dictionary keyed by FSM definition name.</returns>
             public static Dictionary<string, int> GetDefinitionErrorCounts()
             {
-                return _fsmDefinitionErrorCounts;
+                return new Dictionary<string, int>(_fsmDefinitionErrorCounts);
             }
 
 
@@ -289,8 +276,7 @@ namespace TheSingularityWorkshop.FSM_API
             /// </summary>
             /// <remarks>
             /// This method clears all accumulated instance-specific and definition-specific error counts.
-            /// It is typically used for internal cleanup or to provide a fresh state, for example,
-            /// at the start of new test runs or when explicitly resetting the FSM API's error tracking.
+            /// It does not reset <see cref="InstanceErrorThreshold"/> or <see cref="DefinitionErrorThreshold"/>.
             /// </remarks>
             public static void Reset()
             {
