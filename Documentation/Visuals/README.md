@@ -1,6 +1,6 @@
 # FSM_API living visuals
 
-These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG adapter in [TheSingularityWorkshop.GUI](https://github.com/TrentBest/TheSingularityWorkshop.GUI). FSM_API owns the behavior contract; GUI Core owns the semantic scene; GUI.SVG renders the scene as SVG. The output is a documentation artifact, not a second runtime or an authoritative execution clock.
+These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG adapter in [TheSingularityWorkshop.GUI](https://github.com/TrentBest/TheSingularityWorkshop.GUI). FSM_API owns the behavior contract; GUI Core owns the semantic scene; GUI.SVG renders the scene as SVG. The output is a documentation artifact, not a second runtime or an authoritative execution clock. The representation diagram explains architecture and explicit conversion; it is not a sign-off that string and integer behavior is fully equivalent.
 
 ## Generated visual set
 
