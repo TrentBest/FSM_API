@@ -80,10 +80,11 @@ namespace TheSingularityWorkshop.FSM_API
                 }
 
                 var buckets = FsmApi.Internal.GetOrCreateBucketProcessingGroup(processingGroup);
-                if (buckets.TryGetValue(fsmName, out var existingBucket))
+                if (buckets.TryGetValue(fsmName, out _))
                 {
-                   
-                    return new FSMBuilder(existingBucket.Definition != null ? existingBucket.Definition.Name : FsmApi.Internal.GetDefaultFSM().Name);
+                    // Rebuilding an existing definition must retain the caller's requested
+                    // scheduling policy and processing group.
+                    return new FSMBuilder(fsmName, processRate, processingGroup);
                 }
 
                 return new FSMBuilder(fsmName, processRate, processingGroup);
