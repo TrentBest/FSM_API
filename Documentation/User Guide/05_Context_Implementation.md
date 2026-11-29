@@ -196,7 +196,6 @@ In host-specific, your FSM contexts will typically be `MonoBehaviour` scripts at
 using UnityEngine;
 using TheSingularityWorkshop.FSM_API;
 using FsmApi = FSM_API.FsmApi;
-using FsmApi = FSM_API.FsmApi;
 
 public class EnemyAI : MonoBehaviour, IStateContext
 {
