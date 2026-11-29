@@ -73,6 +73,8 @@ Transition conditions (`Func<IStateContext, bool>`) are evaluated frequently, of
 
 The cadence is counted per processing-group update call. If the host updates a group at 20 Hz, `processRate: 5` runs at 4 Hz; if the host updates it at 60 Hz, the same setting runs at 12 Hz.
 
+![Animated process-rate storyboard showing the host clock and three definition-level scheduling policies](../Visuals/fsm-api-process-rate.svg)
+
 There is no public per-instance `SetProcessRate` method. To change a definition's cadence, rebuild that definition with the desired rate and group using `FsmApi.Create.CreateFiniteStateMachine(name, processRate, processingGroup)` and `.BuildDefinition()`. Rebuilding replaces the definition blueprint and resets its scheduling counter; supply the complete definition again.
 
 <!-- end list -->
