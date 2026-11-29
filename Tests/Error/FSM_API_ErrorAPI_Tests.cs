@@ -767,7 +767,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Error.InvokeInstanceError(handleA, "A failed", null);
                 FsmApi.Error.InvokeInstanceError(handleB, "B failed", null);
                 FsmApi.Error.InvokeInstanceError(handleC, "C failed", null);
-                FsmApi.Internal.ProcessDeferredModifications();
+                LegacyApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(handleA.IsDestroyed, Is.True);
                 Assert.That(handleB.IsDestroyed, Is.True);
