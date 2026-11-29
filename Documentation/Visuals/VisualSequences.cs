@@ -1,3 +1,4 @@
+using System.Globalization;
 using TheSingularityWorkshop.Workshop.Gui;
 using TheSingularityWorkshop.Workshop.Gui.Svg;
 
@@ -116,15 +117,15 @@ public static class VisualSequences
             var x = 14 + tick * 14.4;
             var tickNumber = tick + 1;
             scene.Child("svg-line", $"host-tick-{tickNumber}", n => n
-                .Property("x1", x.ToString("0.0")).Property("y1", "12")
-                .Property("x2", x.ToString("0.0")).Property("y2", "17")
+                .Property("x1", x.ToString("0.0", CultureInfo.InvariantCulture)).Property("y1", "12")
+                .Property("x2", x.ToString("0.0", CultureInfo.InvariantCulture)).Property("y2", "17")
                 .Property("stroke", "#d6e7f4").Property("stroke-width", "0.4"));
             scene.Child("svg-text", $"host-tick-label-{tickNumber}", n => n
-                .Text($"T{tickNumber}").Property("x", (x - 1.2).ToString("0.0"))
+                .Text($"T{tickNumber}").Property("x", (x - 1.2).ToString("0.0", CultureInfo.InvariantCulture))
                 .Property("y", "21").Property("fill", "#9fb5c7").Property("font-size", "1.9"));
 
             scene.Child("svg-circle", $"every-call-{tickNumber}", n => n
-                .Property("cx", x.ToString("0.0")).Property("cy", "29").Property("r", "2.1")
+                .Property("cx", x.ToString("0.0", CultureInfo.InvariantCulture)).Property("cy", "29").Property("r", "2.1")
                 .Property("fill", "#174b49").Property("stroke", "#7ee0bd").Property("stroke-width", "0.5")
                 .Child("svg-animate", $"every-call-pulse-{tickNumber}", a => a
                     .Property("attributeName", "opacity").Property("values", "0.35;1;0.35")
@@ -134,7 +135,7 @@ public static class VisualSequences
             if (tick == 2 || tick == 5)
             {
                 scene.Child("svg-circle", $"every-third-{tickNumber}", n => n
-                    .Property("cx", x.ToString("0.0")).Property("cy", "47").Property("r", "2.1")
+                    .Property("cx", x.ToString("0.0", CultureInfo.InvariantCulture)).Property("cy", "47").Property("r", "2.1")
                     .Property("fill", "#493b2d").Property("stroke", "#ffcf86").Property("stroke-width", "0.6")
                     .Child("svg-animate", $"every-third-pulse-{tickNumber}", a => a
                         .Property("attributeName", "opacity").Property("values", "0.35;1;0.35")
