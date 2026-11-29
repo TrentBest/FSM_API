@@ -608,5 +608,96 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Interaction.RemoveProcessingGroup(groupB);
             }
         }
+
+        [Test]
+        public void Reset_DoesNotCancelAlreadyQueuedInstanceThresholdCleanup()
+        {
+            var originalThreshold = FsmApi.Error.InstanceErrorThreshold;
+            const string group = "ErrorAPI.PendingInstanceReset";
+            const string definitionName = "ErrorAPI.PendingInstanceReset.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            try
+            {
+                FsmApi.Error.InstanceErrorThreshold = 1;
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    definitionName, new MockStateContext("Idle", definitionName), group);
+
+                FsmApi.Error.InvokeInstanceError(handle, "queue shutdown", null);
+                FsmApi.Error.Reset();
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = originalThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
+
+        [Test]
+        public void ResetDefinitionErrorCount_DoesNotCancelAlreadyQueuedDefinitionThresholdCleanup()
+        {
+            var originalThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            const string group = "ErrorAPI.PendingDefinitionReset";
+            const string definitionName = "ErrorAPI.PendingDefinitionReset.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            try
+            {
+                FsmApi.Error.DefinitionErrorThreshold = 1;
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+
+                FsmApi.Error.InvokeDefinitionError(definitionName, group);
+                FsmApi.Error.ResetDefinitionErrorCount(definitionName, group);
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(FsmApi.Interaction.Exists(definitionName, group), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.DefinitionErrorThreshold = originalThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
+
+        [Test]
+        public void InstanceThreshold_QueuesOnlyOneTeardownForRepeatedErrorsBeforeDeferredProcessing()
+        {
+            var originalThreshold = FsmApi.Error.InstanceErrorThreshold;
+            const string group = "ErrorAPI.DuplicateInstanceThreshold";
+            const string definitionName = "ErrorAPI.DuplicateInstanceThreshold.Definition";
+            FsmApi.Create.CreateProcessingGroup(group);
+
+            try
+            {
+                FsmApi.Error.InstanceErrorThreshold = 1;
+                FsmApi.Create.CreateFiniteStateMachine(definitionName, processRate: -1, processingGroup: group)
+                    .State("Idle", null, null, null)
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    definitionName, new MockStateContext("Idle", definitionName), group);
+
+                FsmApi.Error.InvokeInstanceError(handle, "first failure", null);
+                FsmApi.Error.InvokeInstanceError(handle, "second failure", null);
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(_capturedErrorMessages.Any(message => message.Contains("was not found in its expected bucket")), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = originalThreshold;
+                FsmApi.Interaction.RemoveProcessingGroup(group);
+            }
+        }
     }
 }
