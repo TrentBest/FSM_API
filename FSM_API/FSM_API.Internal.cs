@@ -253,8 +253,14 @@ namespace TheSingularityWorkshop.FSM_API
                     var bucket = Internal.GetBuckets()[handle.ProcessingGroup][handle.Definition.Name];
                     if (bucket.Instances.Remove(handle))
                     {
-                        handle.DestroyHandle();
-                        Error.ResetInstanceErrorCount(handle);
+                        try
+                        {
+                            handle.DestroyHandle();
+                        }
+                        finally
+                        {
+                            Error.ResetInstanceErrorCount(handle);
+                        }
                     }
                     else
                     {
