@@ -29,7 +29,9 @@ namespace TheSingularityWorkshop.FSM_API
         public static class Error
         {
             private static readonly Dictionary<FSMHandle, int> _errorCounts = new Dictionary<FSMHandle, int>();
+            private static readonly HashSet<FSMHandle> _pendingInstanceDestruction = new HashSet<FSMHandle>();
             private static readonly Dictionary<FSMDefinitionIdentity, int> _fsmDefinitionErrorCounts = new Dictionary<FSMDefinitionIdentity, int>();
+            private static readonly HashSet<FSMDefinitionIdentity> _pendingDefinitionDestruction = new HashSet<FSMDefinitionIdentity>();
 
             /// <summary>
             /// The number of reported instance errors required to enqueue shutdown. Counts are cumulative until explicitly reset or removed during teardown; successful updates do not automatically reset the count.
@@ -78,20 +80,22 @@ namespace TheSingularityWorkshop.FSM_API
                 OnInternalApiError?.Invoke(message, exception);
             }
 
-            /// <summary>Records an error for a string-backed instance and schedules cleanup when its threshold is reached.</summary>
-            /// <param name="handle">The instance that encountered the error. A null handle is reported as an internal API error.</param>
+            /// <summary>
+            /// Records an instance error and schedules deferred teardown when its cumulative threshold is reached.
+            /// </summary>
+            /// <param name="handle">The instance that encountered the error.</param>
             /// <param name="message">A descriptive message for the failure.</param>
             /// <param name="exception">The associated exception, or null when no exception is available.</param>
             /// <param name="processGroup">The processing group associated with the failure.</param>
             /// <remarks>
             /// A null handle is reported through <see cref="OnInternalApiError"/> and the method returns.
-            /// Exceptions thrown by diagnostic subscribers propagate to the caller.
+            /// Threshold cleanup is queued before diagnostic subscribers are invoked, so a subscriber exception
+            /// does not cancel queued teardown. Exceptions from subscribers still propagate to the caller.
             /// </remarks>
             public static void InvokeInstanceError(FSMHandle handle, string message, Exception exception, string processGroup = "Update")
             {
                 if (handle == null)
                 {
-                    // If handle is null, it's an internal API error, not an instance error.
                     InvokeInternalApiError("InvokeInstanceError: FSMHandle provided was null.", new ArgumentNullException(nameof(handle)));
                     return;
                 }
@@ -108,46 +112,83 @@ namespace TheSingularityWorkshop.FSM_API
                     _errorCounts.Add(handle, newCount);
                 }
 
-                // This is the primary error message, which will include the dynamic Context ID and full details.
+                if (newCount >= InstanceErrorThreshold && _pendingInstanceDestruction.Add(handle))
+                {
+                    try
+                    {
+                        Internal.GetDeferred().Enqueue(() =>
+                        {
+                            if (!_pendingInstanceDestruction.Contains(handle))
+                            {
+                                return;
+                            }
+
+                            var failures = new List<Exception>();
+                            try
+                            {
+                                try
+                                {
+                                    InvokeInternalApiError(
+                                        $"FSM Instance '{handle.Name}' hit InstanceErrorThreshold ({InstanceErrorThreshold}). Shutting down instance.",
+                                        null);
+                                }
+                                catch (Exception ex)
+                                {
+                                    failures.Add(ex);
+                                }
+
+                                try
+                                {
+                                    InvokeDefinitionError(handle.Definition.Name, handle.ProcessingGroup);
+                                }
+                                catch (Exception ex)
+                                {
+                                    failures.Add(ex);
+                                }
+
+                                try
+                                {
+                                    Internal.DestroyInstance(handle);
+                                }
+                                catch (Exception ex)
+                                {
+                                    failures.Add(ex);
+                                }
+                            }
+                            finally
+                            {
+                                _errorCounts.Remove(handle);
+                                _pendingInstanceDestruction.Remove(handle);
+                            }
+
+                            if (failures.Count > 0)
+                            {
+                                throw new AggregateException(
+                                    $"One or more operations failed while tearing down FSM instance '{handle.Name}'.",
+                                    failures);
+                            }
+                        });
+                    }
+                    catch
+                    {
+                        _pendingInstanceDestruction.Remove(handle);
+                        throw;
+                    }
+                }
+
                 InvokeInternalApiError(
                     $"FSM Instance '{handle.Name}' (Context ID: {handle.Context.GetHashCode()}) in group '{processGroup}' encountered error in state '{handle.CurrentState}'. Count: {newCount}/{InstanceErrorThreshold}. Message: {message}",
-                    exception
-                );
-
-                if (newCount >= InstanceErrorThreshold)
-                {
-                    // Defer shutdown to avoid re-entrancy issues during error handling or updates
-                    Internal.GetDeferred().Enqueue(() =>
-                    {
-                        // --- MODIFIED THIS InvokeInternalApiError CALL ---
-                        // Simplified this message to NOT include the dynamic Context ID or granular state/group,
-                        // making it consistent for testing purposes. This is the message for hitting the threshold.
-                        InvokeInternalApiError(
-                            $"FSM Instance '{handle.Name}' hit InstanceErrorThreshold ({InstanceErrorThreshold}). Shutting down instance.", // Simplified message
-                            null
-                        );
-                        // --- END MODIFICATION ---
-
-                        // Record a definition error before shutting down the instance
-                        // This InvokeDefinitionError will generate its own message, including the definition's name and group.
-                        InvokeDefinitionError(handle.Definition.Name, processGroup);
-
-                        // Note: The try-finally block for handle.DestroyHandle() and _errorCounts.Remove(handle)
-                        // was discussed in previous turns to ensure cleanup even on destruction failure.
-                        // I'm keeping the structure as you provided here, but for robustness, consider adding it back.
-                        handle.DestroyHandle(); // This will unregister the handle
-                        _errorCounts.Remove(handle); // Clean up error count for this handle
-                    });
-                }
+                    exception);
             }
 
             /// <summary>
-            /// Records a definition-level failure and schedules cleanup when its threshold is reached.
+            /// Records a definition-level failure and schedules cleanup when its group-specific threshold is reached.
             /// </summary>
             /// <param name="fsmDefinitionName">The name of the FSM definition that caused the error.</param>
             /// <param name="processingGroup">The processing group containing that definition.</param>
             /// <remarks>
             /// Error counts are isolated by the pair of definition name and processing group.
+            /// Threshold cleanup is queued before diagnostic subscribers are invoked.
             /// Invalid arguments are reported through <see cref="OnInternalApiError"/> and return without throwing.
             /// Exceptions thrown by diagnostic subscribers propagate to the caller.
             /// </remarks>
@@ -177,34 +218,70 @@ namespace TheSingularityWorkshop.FSM_API
                     _fsmDefinitionErrorCounts.Add(identity, newDefinitionCount);
                 }
 
+                bool cleanupQueued = newDefinitionCount >= DefinitionErrorThreshold
+                    && _pendingDefinitionDestruction.Add(identity);
+
+                if (cleanupQueued)
+                {
+                    try
+                    {
+                        Internal.GetDeferred().Enqueue(() =>
+                        {
+                            if (!_pendingDefinitionDestruction.Contains(identity))
+                            {
+                                return;
+                            }
+
+                            var failures = new List<Exception>();
+                            try
+                            {
+                                Interaction.DestroyFiniteStateMachine(fsmDefinitionName, processingGroup);
+                            }
+                            catch (Exception ex)
+                            {
+                                failures.Add(ex);
+                            }
+                            finally
+                            {
+                                _fsmDefinitionErrorCounts.Remove(identity);
+                                _pendingDefinitionDestruction.Remove(identity);
+                            }
+
+                            if (failures.Count > 0)
+                            {
+                                try
+                                {
+                                    InvokeInternalApiError(
+                                        $"Error encountered while destroying FSM Definition '{fsmDefinitionName}' in group '{processingGroup}' after reaching its error threshold.",
+                                        new AggregateException(failures));
+                                }
+                                catch (Exception subscriberException)
+                                {
+                                    failures.Add(subscriberException);
+                                }
+
+                                throw new AggregateException(
+                                    $"One or more operations failed while tearing down FSM definition '{fsmDefinitionName}' in group '{processingGroup}'.",
+                                    failures);
+                            }
+                        });
+                    }
+                    catch
+                    {
+                        _pendingDefinitionDestruction.Remove(identity);
+                        throw;
+                    }
+                }
+
                 InvokeInternalApiError(
                     $"FSM Definition '{fsmDefinitionName}' in processing group '{processingGroup}' has had a failing instance removed. Definition failure count: {newDefinitionCount}/{DefinitionErrorThreshold}. (To adjust this threshold, modify FsmApi.Error.DefinitionErrorThreshold.)",
-                    null
-                );
+                    null);
 
-                if (newDefinitionCount >= DefinitionErrorThreshold)
+                if (cleanupQueued)
                 {
                     InvokeInternalApiError(
                         $"FSM Definition '{fsmDefinitionName}' in processing group '{processingGroup}' hit DefinitionErrorThreshold ({DefinitionErrorThreshold}). Scheduling complete destruction.",
                         null);
-
-                    Internal.GetDeferred().Enqueue(() =>
-                    {
-                        try
-                        {
-                            Interaction.DestroyFiniteStateMachine(fsmDefinitionName, processingGroup);
-                        }
-                        catch (Exception ex)
-                        {
-                            InvokeInternalApiError(
-                                $"Error encountered while attempting to destroy FSM Definition '{fsmDefinitionName}' in group '{processingGroup}' after hitting error threshold: {ex.Message}",
-                                ex);
-                        }
-                        finally
-                        {
-                            _fsmDefinitionErrorCounts.Remove(identity);
-                        }
-                    });
                 }
             }
 
@@ -325,6 +402,8 @@ namespace TheSingularityWorkshop.FSM_API
             public static void Reset()
             {
                 _fsmDefinitionErrorCounts.Clear();
+                _pendingInstanceDestruction.Clear();
+                _pendingDefinitionDestruction.Clear();
                 _errorCounts.Clear();
             }
         }
