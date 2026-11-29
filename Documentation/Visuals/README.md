@@ -11,6 +11,7 @@ These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG ada
 | `fsm-api-representations.svg` | Independent string/integer registries and explicit definition transfer | Public API contract, facade, and compiler |
 | `fsm-api-add-state.svg` | A proposed state becomes part of a definition while existing states remain | FSM modifier implementation and tests |
 | `fsm-api-state-transition.svg` | A selected transition exits the old state; destination entry is deferred to a later eligible update | Lifecycle implementation and tests |
+| `fsm-api-process-rate.svg` | Host update calls drive definition-level cadence: `-1`/`1` every call, `0` no automatic tick, and `N` every Nth call | `FSMBuilder`, `FsmApi.Internal.TickAll`, process-rate regression tests |
 
 ## Diagram gallery
 
@@ -36,11 +37,15 @@ These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG ada
 
 ![Animated storyboard: the selected edge is traversed, exit runs, and destination entry is deferred](fsm-api-state-transition.svg)
 
+### Process-rate scheduling
+
+![Animated storyboard: the host advances one timeline while three definitions follow every-call, manual-only, and every-third-call policies](fsm-api-process-rate.svg)
+
 These are conceptual teaching sequences. They do not execute the .NET runtime, report live telemetry, or measure elapsed runtime. Static SVG attributes remain meaningful when animation is unsupported or reduced-motion settings suppress it.
 
 ## Reproducible generation
 
-The generator is `FsmApiVisuals.csproj`, `Program.cs`, and `VisualSequences.cs` in this directory. It uses `GuiBuilder` from GUI Core and `SvgGuiRenderer` from GUI.SVG; it does not hand-author SVG XML.
+The generator is `FsmApiVisuals.csproj`, `Program.cs`, and `VisualSequences.cs` in this directory. `VisualSequences.WriteAll` produces the add-state, transition, and process-rate storyboards. It uses `GuiBuilder` from GUI Core and `SvgGuiRenderer` from GUI.SVG; it does not hand-author SVG XML.
 
 The workflow checks out [GUI source commit `b4268c8db4e69908fb0b876f081aa323497d00d3`](https://github.com/TrentBest/TheSingularityWorkshop.GUI/commit/b4268c8db4e69908fb0b876f081aa323497d00d3), then runs:
 
