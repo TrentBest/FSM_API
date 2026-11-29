@@ -81,6 +81,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 
 The following test areas were confirmed by opening their source files during this review. These are evidence anchors, not a claim that every row above is fully covered:
 
+- `Tests/FsmApiFacadeTests.cs` — compile-and-run coverage for the root README legacy Door example and the NuGet README 2.0 LightSwitch facade example, including deferred destination-entry timing. These example checks require current-head CI validation.
 - `Tests/Error/FSM_API_ErrorAPI_Tests.cs` — string error counters and threshold behavior; the current PR adds snapshot-isolation, invalid-argument reporting, diagnostic-subscriber exception propagation, threshold-preserving reset, and name-only cross-group counter characterization tests. These additions require current-head CI validation.
 - `Tests/IntegerBacked/IntegerRuntimeSurfaceTests.cs` — integer facade build/register/create/update surface.
 - `Tests/IntegerBacked/IntegerParityTests.cs` — lifecycle timing, Any-State priority/callback trace, invalid-context gate, force-transition/reset semantics, sparse IDs, and timer parity.
