@@ -15,6 +15,8 @@ Think of the `FSMBuilder` as a specialized workshop where you craft the detailed
 
 Once built, this **FSM Definition** can be used to create many live FSM instances.
 
+> **2.0 namespace note:** The concise facade is `FSM_API.FsmApi`. In complete C# examples, alias it with `using FsmApi = FSM_API.FsmApi;` and import `TheSingularityWorkshop.FSM_API` for runtime types such as `IStateContext`.
+
 ---
 
 ## 📚 Table of Contents
