@@ -441,5 +441,14 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Error.OnInternalApiError -= throwingSubscriber;
             }
         }
+
+        [Test]
+        public void DefinitionErrorCounts_ShareNameAcrossGroups_CurrentImplementationCharacterization()
+        {
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupA");
+            FsmApi.Error.InvokeDefinitionError("SameName", "GroupB");
+
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["SameName"], Is.EqualTo(2));
+        }
     }
 }
