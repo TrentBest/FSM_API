@@ -250,25 +250,26 @@ namespace TheSingularityWorkshop.FSM_API
             return this;
         }
 
-        ///// <summary>
-        ///// Sets a new **name** for this FSM blueprint.
-        ///// </summary>
-        ///// <remarks>
-        ///// This is useful if you used the constructor that loads an existing FSM (<see cref="FSMBuilder(FSM)"/>)
-        ///// and want to give it a proper new name, or simply rename an FSM you're building.
-        ///// </remarks>
-        ///// <param name="name">The new unique name for the FSM blueprint.</param>
-        ///// <returns>The builder itself, for chaining.</returns>
-        ///// <exception cref="ArgumentException">Happens if the <paramref name="name"/> is empty.</exception>
-        //public FSMBuilder WithName(string name)
-        //{
-        //    if (string.IsNullOrWhiteSpace(name))
-        //    {
-        //        throw new ArgumentException("FSM name cannot be null or empty.", nameof(name));
-        //    }
-        //    _fsmName = name;
-        //    return this;
-        //}
+        /// <summary>
+        /// Sets the name that will be used when this builder registers its FSM definition.
+        /// </summary>
+        /// <remarks>
+        /// If the name already exists in the selected processing group, building this definition replaces
+        /// that definition in place. The existing name is not retained as a second registration.
+        /// </remarks>
+        /// <param name="name">The new non-empty FSM definition name.</param>
+        /// <returns>The builder itself, for chaining.</returns>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is null, empty, or whitespace.</exception>
+        public FSMBuilder WithName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("FSM name cannot be null or empty.", nameof(name));
+            }
+
+            _fsmName = name;
+            return this;
+        }
 
         /// <summary>
         /// Sets the **starting state** for any new FSM instance created from this blueprint.
