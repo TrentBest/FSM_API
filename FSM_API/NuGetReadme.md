@@ -2,7 +2,7 @@
 
 # FSM_API — finite-state behavior you can see
 
-> **Version boundary:** this README documents the 2.0 development API. The currently published NuGet 1.0.13 package still exposes the legacy `FSM_API` entry point; `FsmApi` is the development entry point for the unreleased 2.0 API. This development update does not publish or change the package version.
+> **Package preview:** the project metadata is staged as `2.0.0-alpha.1`; this preview has not been published. The currently published stable package remains `1.0.13`. This README documents the 2.0 `FsmApi` facade alongside the established `FSM_API` entry point. Targets: `.NET 10`, `.NET Standard 2.1`, `.NET Standard 2.0`, and `.NET Framework 4.7`.
 
 A state machine is easier to understand when its states, transitions, and lifecycle can be seen. FSM_API is a pure C# library for describing reusable finite-state behavior and running independent instances in any host application.
 
