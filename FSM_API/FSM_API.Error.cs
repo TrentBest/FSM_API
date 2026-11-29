@@ -296,8 +296,15 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
-                var identitiesToRemove = new List<FSMDefinitionIdentity>();
+                var identitiesToRemove = new HashSet<FSMDefinitionIdentity>();
                 foreach (var identity in _fsmDefinitionErrorCounts.Keys)
+                {
+                    if (StringComparer.Ordinal.Equals(identity.Name, fsmDefinitionName))
+                    {
+                        identitiesToRemove.Add(identity);
+                    }
+                }
+                foreach (var identity in _pendingDefinitionDestruction)
                 {
                     if (StringComparer.Ordinal.Equals(identity.Name, fsmDefinitionName))
                     {
@@ -308,6 +315,7 @@ namespace TheSingularityWorkshop.FSM_API
                 foreach (var identity in identitiesToRemove)
                 {
                     _fsmDefinitionErrorCounts.Remove(identity);
+                    _pendingDefinitionDestruction.Remove(identity);
                 }
             }
 
@@ -323,7 +331,9 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
-                _fsmDefinitionErrorCounts.Remove(new FSMDefinitionIdentity(fsmDefinitionName, processingGroup));
+                var identity = new FSMDefinitionIdentity(fsmDefinitionName, processingGroup);
+                _fsmDefinitionErrorCounts.Remove(identity);
+                _pendingDefinitionDestruction.Remove(identity);
             }
 
             /// <summary>
@@ -332,10 +342,13 @@ namespace TheSingularityWorkshop.FSM_API
             /// <param name="handle"></param>
             public static void ResetInstanceErrorCount(FSMHandle handle)
             {
-                if (_errorCounts.ContainsKey(handle))
+                if (handle == null)
                 {
-                    _errorCounts.Remove(handle);
+                    return;
                 }
+
+                _errorCounts.Remove(handle);
+                _pendingInstanceDestruction.Remove(handle);
             }
 
             /// <summary>
