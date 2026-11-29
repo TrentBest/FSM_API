@@ -130,11 +130,21 @@ Recall that your `IStateContext` object is where your FSM reads and writes data.
   * **Accurate `IsValid`:** A correctly implemented `IsValid` property is vital for performance and stability. When `IsValid` returns `false`, FSM_API skips the handle's update but leaves it registered. If the context becomes valid again, the same handle can resume. Explicitly unregister or destroy instances that should be removed permanently.
       * **host-specific Example:**
         ```csharp
-        public bool IsValid => this != null && gameObject.activeInHierarchy;
+        private bool _isValid = true;
+    public bool IsValid
+    {
+        get => _isValid && this != null && gameObject.activeInHierarchy;
+        set => _isValid = value;
+    }
         ```
       * **Pure C\# Example:**
         ```csharp
-        public bool IsValid => !IsDisposed && _isRunning; // Custom logic
+        private bool _isValid = true;
+    public bool IsValid
+    {
+        get => _isValid && !IsDisposed && _isRunning;
+        set => _isValid = value;
+    } // Custom logic
         ```
 
 -----
