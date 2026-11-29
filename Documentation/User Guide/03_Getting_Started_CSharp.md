@@ -179,11 +179,10 @@ With your context ready, you can now define your FSM using `FsmApi.Create.Create
 ### 🎯 Example: `PureCSharpGameLoop.cs`
 
 <a href="Visuals/Character_Health_FSM.png" target="_blank">
-</a>
     <img src="Visuals/Character_Health_FSM.png" alt="A flowchart of the Character Health FSM showing states and transitions." height="200" style="display: block;">
 </a>
+
 *A flowchart of the Character Health FSM showing states and transitions.*
-</a>
 
 This class will set up our FSM definition and manage the FSM instance within a simulated game loop.
 
@@ -191,6 +190,7 @@ Example c#:
 ```csharp
 using System;
 using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 public class PureCSharpGameLoop
 {
@@ -203,7 +203,7 @@ public class PureCSharpGameLoop
 
         // Define the FSM blueprint if it doesn't already exist.
         // The FSM definition is reusable across multiple instances.
-        if (!FsmApi.Interaction.Exists("CharacterHealthFSM"))
+        if (!FsmApi.Interaction.Exists("CharacterHealthFSM", "GameLogic"))
         {
             FsmApi.Create.CreateFiniteStateMachine("CharacterHealthFSM", processRate: 1, processingGroup: "GameLogic")
                 .State("Healthy",
@@ -239,7 +239,7 @@ public class PureCSharpGameLoop
         }
 
         // Create a live FSM instance, associating it with our playerCharacter context.
-        characterHealthFSM = FsmApi.Create.CreateInstance("CharacterHealthFSM", playerCharacter);
+        characterHealthFSM = FsmApi.Create.CreateInstance("CharacterHealthFSM", playerCharacter, "GameLogic");
         Console.WriteLine($"FSM for {playerCharacter.Name} initialized to state: {characterHealthFSM.CurrentState}");
     }
 
@@ -261,11 +261,10 @@ Since you don’t have an engine's `Update()` or `FixedUpdate()` loop, you'll ex
 ### 🕹 Example: `Program.cs` (Main Application Entry Point)
 
 <a href="Visuals/Simulation_Timeline.png" target="_blank">
-</a>
     <img src="Visuals/Simulation_Timeline.png" alt="A timeline of the 20-tick simulation showing key events and state changes." height="200" style="display: block;">
 </a>
+
 *A timeline of the 20-tick simulation showing key events and state changes.*
-</a>
 
 Example c#:
 ```csharp
