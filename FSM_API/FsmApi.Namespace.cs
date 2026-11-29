@@ -244,7 +244,7 @@ namespace FSM_API
             }
         }
 
-        /// <summary>Diagnostic notifications and error-policy controls for the string-backed runtime.</summary>
+        /// <summary>Shared diagnostic notifications and error-policy controls for both runtime representations.</summary>
         public static class Error
         {
             /// <summary>Gets or sets the shared instance-error threshold used by both runtime representations.</summary>
