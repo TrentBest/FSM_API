@@ -211,27 +211,16 @@ namespace TheSingularityWorkshop.FSM_API
 
 
             /// <summary>
-            /// Removes a registered FSM definition and all its associated active instances
-            /// from a specific processing group. This effectively unregisters the FSM blueprint
-            /// and frees up resources for all its derived instances.
+            /// Destroys a definition and all of its registered instances in one processing group.
             /// </summary>
+            /// <param name="fsmName">The definition name.</param>
+            /// <param name="processingGroup">The processing group containing the definition; defaults to "Update".</param>
             /// <remarks>
-            /// This is a **destructive operation** for a specific FSM type. All current instances
-            /// of this FSM definition will cease to be managed by the API. Their <see cref="FSMHandle.DestroyHandle"/>
-            /// method will be called to ensure proper <c>OnExit</c> logic is executed.
-            /// Memory will then be eligible for garbage collection once all external references are released.
-            /// If the FSM definition or group does not exist, a warning will be logged via <see cref="Error.InvokeInternalApiError(string, Exception)"/>.
+            /// All handles are unregistered and counters cleared even if one or more state exit callbacks throw.
+            /// Callback failures are reported to the caller after teardown completes.
             /// </remarks>
-            /// <param name="fsmName">
-            /// The name of the FSM definition to destroy.
-            /// </param>
-            /// <param name="processingGroup">
-            /// The processing group where the FSM definition is registered. Defaults to <c>"Update"</c>.
-            /// </param>
-            /// <exception cref="ArgumentException">
-            /// Thrown if <paramref name="fsmName"/> or <paramref name="processingGroup"/> is null, empty,
-            /// or consists only of white-space characters.
-            /// </exception>
+            /// <exception cref="ArgumentException">Thrown when the definition name or processing group is blank.</exception>
+            /// <exception cref="AggregateException">Thrown after teardown if one or more exit callbacks fail.</exception>
             public static void DestroyFiniteStateMachine(string fsmName, string processingGroup = "Update")
             {
                 if (string.IsNullOrWhiteSpace(fsmName))
@@ -255,20 +244,35 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
-                // Call DestroyHandle on all instances before clearing
-                foreach (var instance in bucket.Instances)
+                var failures = new List<Exception>();
+                var instances = new List<FSMHandle>(bucket.Instances);
+                foreach (var instance in instances)
                 {
-                    instance.DestroyHandle(); // Call DestroyHandle to trigger OnExit logic
-                    Error.ResetInstanceErrorCount(instance);
+                    try
+                    {
+                        instance.DestroyHandle();
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add(ex);
+                    }
+                    finally
+                    {
+                        Error.ResetInstanceErrorCount(instance);
+                    }
                 }
+
                 bucket.Instances.Clear();
-
-                // Clean up the definition's error count
                 Error.ResetDefinitionErrorCount(fsmName, processingGroup);
-
                 categoryBuckets.Remove(fsmName);
-            }
 
+                if (failures.Count > 0)
+                {
+                    throw new AggregateException(
+                        $"FSM definition '{fsmName}' in processing group '{processingGroup}' was removed, but one or more OnExit callbacks failed.",
+                        failures);
+                }
+            }
 
             /// <summary>
             /// Checks if an FSM definition with the given name exists within the specified processing group.
@@ -386,22 +390,15 @@ namespace TheSingularityWorkshop.FSM_API
 
 
             /// <summary>
-            /// Removes an entire FSM processing group from the system, along with all FSM definitions
-            /// and all their active instances associated with that group.
+            /// Removes a processing group and tears down every definition and registered instance it contains.
             /// </summary>
+            /// <param name="processingGroup">The processing group to remove.</param>
             /// <remarks>
-            /// This is a **destructive operation**. Use this method carefully, typically when
-            /// an entire subsystem or module that relies on a specific FSM processing group
-            /// is being unloaded or shut down. All memory and resources tied to FSMs
-            /// in this group will be released and they will no longer be managed by the API.
-            /// If the group does not exist, a warning will be logged via <see cref="Error.InvokeInternalApiError(string, Exception)"/>.
+            /// The group is removed even if one or more instance exit callbacks fail. All callback failures
+            /// are collected and reported after teardown completes.
             /// </remarks>
-            /// <param name="processingGroup">
-            /// The name of the processing group to remove.
-            /// </param>
-            /// <exception cref="ArgumentException">
-            /// Thrown if <paramref name="processingGroup"/> is null, empty, or consists only of white-space characters.
-            /// </exception>
+            /// <exception cref="ArgumentException">Thrown when the processing group is blank.</exception>
+            /// <exception cref="AggregateException">Thrown after group removal if one or more exit callbacks fail.</exception>
             public static void RemoveProcessingGroup(string processingGroup)
             {
                 if (string.IsNullOrWhiteSpace(processingGroup))
@@ -409,31 +406,41 @@ namespace TheSingularityWorkshop.FSM_API
                     throw new ArgumentException("Processing group cannot be null or empty.", nameof(processingGroup));
                 }
 
-                if (Internal.GetBuckets().TryGetValue(processingGroup, out var categoryBuckets))
+                if (!Internal.GetBuckets().TryGetValue(processingGroup, out var categoryBuckets))
                 {
-                    foreach (var bucket in categoryBuckets.Values)
-                    {
-                        if (bucket.Definition != null)
-                        {
-                            Error.ResetDefinitionErrorCount(bucket.Definition.Name, processingGroup);
-                        }
-                        // Explicitly shut down each instance before clearing
-                        foreach (var instance in bucket.Instances)
-                        {
-                            instance.DestroyHandle(); // Call DestroyHandle to trigger OnExit logic
-                            Error.ResetInstanceErrorCount(instance);
-                        }
-                        bucket.Instances.Clear();
-                    }
-                    Internal.GetBuckets().Remove(processingGroup);
+                    Error.InvokeInternalApiError(
+                        $"Attempted to remove non-existent processing group '{processingGroup}'.",
+                        null);
+                    return;
                 }
-                else
+
+                var failures = new List<Exception>();
+                var definitionNames = new List<string>(categoryBuckets.Keys);
+                foreach (var definitionName in definitionNames)
                 {
-                    string message = $"Attempted to remove non-existent processing group '{processingGroup}'.";
-                    Error.InvokeInternalApiError(message, null);
+                    try
+                    {
+                        DestroyFiniteStateMachine(definitionName, processingGroup);
+                    }
+                    catch (AggregateException ex)
+                    {
+                        failures.AddRange(ex.InnerExceptions);
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add(ex);
+                    }
+                }
+
+                Internal.GetBuckets().Remove(processingGroup);
+
+                if (failures.Count > 0)
+                {
+                    throw new AggregateException(
+                        $"Processing group '{processingGroup}' was removed, but one or more OnExit callbacks failed.",
+                        failures);
                 }
             }
-
 
             /// <summary>
             /// Advances the FSM instance by one logical step. This involves executing the 'OnUpdate'
