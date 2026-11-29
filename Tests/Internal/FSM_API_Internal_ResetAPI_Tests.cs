@@ -118,6 +118,54 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
             Assert.That(handle.IsDestroyed, Is.True);
             Assert.That(context.IsValid, Is.True, "A hard reset must not invalidate caller-owned context.");
         }
+
+        [Test]
+        public void SoftResetAPI_PreservesErrorHistory_ButClearsQueuedThresholdWork()
+        {
+            FsmApi.Create.CreateFiniteStateMachine("SoftResetErrorHistory", processRate: -1).BuildDefinition();
+            var handle = FsmApi.Create.CreateInstance("SoftResetErrorHistory", new FSMTestContext());
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            var diagnosticCount = 0;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, __) => diagnosticCount++;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                FsmApi.Error.InvokeInstanceError(handle, "trigger pending shutdown", null);
+                Assert.That(diagnosticCount, Is.EqualTo(1));
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True);
+
+                FsmApi.Internal.ResetAPI();
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True,
+                    "Soft reset preserves error history for diagnosis.");
+                Assert.That(diagnosticCount, Is.EqualTo(1),
+                    "The queued threshold action must not run after the runtime reset discards deferred work.");
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = 5;
+                FsmApi.Error.Reset();
+            }
+        }
+
+        [Test]
+        public void HardResetAPI_ClearsErrorHistory()
+        {
+            FsmApi.Create.CreateFiniteStateMachine("HardResetErrorHistory", processRate: -1).BuildDefinition();
+            var handle = FsmApi.Create.CreateInstance("HardResetErrorHistory", new FSMTestContext());
+            FsmApi.Error.InvokeInstanceError(handle, "record history", null);
+
+            FsmApi.Internal.ResetAPI(true);
+
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+        }
     }
 
     /// <summary>
