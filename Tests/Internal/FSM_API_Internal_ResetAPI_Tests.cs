@@ -124,9 +124,10 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
         {
             FsmApi.Create.CreateFiniteStateMachine("SoftResetErrorHistory", processRate: -1).BuildDefinition();
             var handle = FsmApi.Create.CreateInstance("SoftResetErrorHistory", new FSMTestContext());
+            var originalThreshold = FsmApi.Error.InstanceErrorThreshold;
             FsmApi.Error.InstanceErrorThreshold = 1;
             var diagnosticCount = 0;
-            FsmApi.Error.InternalApiErrorEventHandler handler = (_, __) => diagnosticCount++;
+            FSM_API.Error.InternalApiErrorEventHandler handler = (_, __) => diagnosticCount++;
             FsmApi.Error.OnInternalApiError += handler;
 
             try
@@ -148,7 +149,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Internal
             finally
             {
                 FsmApi.Error.OnInternalApiError -= handler;
-                FsmApi.Error.InstanceErrorThreshold = 5;
+                FsmApi.Error.InstanceErrorThreshold = originalThreshold;
                 FsmApi.Error.Reset();
             }
         }
