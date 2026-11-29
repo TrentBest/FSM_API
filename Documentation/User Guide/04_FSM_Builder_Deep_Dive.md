@@ -81,12 +81,13 @@ var fsmBuilder = FsmApi.Create.CreateFiniteStateMachine(
 
 ### Parameters:
 
-  * `fsmName` (string): **Required.** A **unique identifier** for this FSM definition. This is how you'll retrieve and create instances of this specific FSM later. If an FSM with this name already exists, the builder will allow you to modify its existing definition.
-  * `processRate` (int, optional): Sets the **default frequency** at which instances of this FSM definition will `onUpdate` their current state and check for transitions.
-      * `processRate = 0`: Updates **only when explicitly triggered** (`FSM_API.Step()`). Ideal for event-driven FSMs (e.g., UI elements that only react to clicks).
-      * `processRate = 1`: Updates **every tick** of its processing group.
-      * `processRate = N` (where N \> 1): Updates **every N ticks** of its processing group. (e.g., `processRate = 2` means it updates every other tick).
-      * Default: `1`
+  * `fsmName` (string): **Required.** The definition name within its processing group. This is how you'll retrieve and create instances of this specific FSM later. If the same name already exists in that group, building the new definition replaces that definition in place.
+  * `processRate` (int, optional): Sets the **definition-level scheduling cadence** shared by all instances of this definition.
+      * `processRate = 0` (default): No automatic group ticks. For manual/event-driven processing, call `FSMHandle.Update()` for a full step or `FSMHandle.EvaluateConditions()` to evaluate transitions.
+      * `processRate = -1`: Participates on every call to update its processing group.
+      * `processRate = 1`: Participates on every call to update its processing group (same cadence as `-1`).
+      * `processRate = N` (where N > 1): Participates on every Nth call to update its processing group (e.g., `processRate = 2` means every other group update call).
+      * Values below `-1` are reported through `OnInternalApiError` and coerced to `0`.
   * `processingGroup` (string, optional): Assigns a **default processing group** name for instances created from this definition. Processing groups (e.g., "Update", "FixedUpdate", "AI\_Logic") allow you to organize and update multiple FSMs together from a single `FsmApi.Interaction.Update("GroupName")` call.
       * Default: `Update`. The host application decides when to tick this group, for example from its own update loop or an explicit C# loop.
 
