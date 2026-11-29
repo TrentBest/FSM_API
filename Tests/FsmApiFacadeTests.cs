@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TheSingularityWorkshop.FSM_API;
+using FsmApi = FSM_API.FsmApi;
 
 namespace TheSingularityWorkshop.FSM_API.Tests
 {
