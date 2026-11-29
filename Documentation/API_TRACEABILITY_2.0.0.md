@@ -74,8 +74,8 @@ The integer runtime is independent: it owns its own registry and integer identit
 | `InstanceErrorThreshold`, `DefinitionErrorThreshold` | Shared string API policy consumed by both runtimes | Shared configuration, not per-representation settings. Test threshold boundary and teardown behavior with equivalent inputs. |
 | `OnInternalApiError`, `InvokeInternalApiError`, `Report` | Shared diagnostic event/channel | Test subscriber invocation, exception payloads, and callback-failure reporting from both runtimes. |
 | `InvokeInstanceError(FSMHandle,...)`, `InvokeDefinitionError(...)` | String-backed error injection/accounting | XML docs exist for legacy instance error method; test count increments, threshold action, and reset interactions. |
-| `ResetDefinitionErrorCount`, `ResetInstanceErrorCount`, `GetErrorCounts`, `GetDefinitionErrorCounts`, `Reset` | String-backed counters | The two getters return the live mutable backing dictionaries (not snapshots); `Reset` clears only string-backed counters. This differs from the integer getters, which return copies. Verify and document the ownership/reset distinction; do not imply parity. |
-| `GetIntegerInstanceErrorCounts`, `GetIntegerDefinitionErrorCounts`, `ResetIntegerInstanceErrorCount`, `ResetIntegerDefinitionErrorCount` | Integer runtime counters | The two getters return copies; per-handle/per-definition resets are exposed. The concise facade has no global integer-counter reset and no independent integer threshold configuration or public integer-specific error-injection method. Verify counter lifecycle and shared threshold behavior. |
+| `ResetDefinitionErrorCount`, `ResetInstanceErrorCount`, `GetErrorCounts`, `GetDefinitionErrorCounts`, `Reset` | String-backed counters | The two getters now return snapshot copies, matching the integer getter ownership model; mutating a returned dictionary does not alter internal counters. `Reset` clears only string-backed counters and leaves threshold configuration unchanged. The string definition counter is still keyed by definition name alone, so same-named definitions in different processing groups share one counter. |
+| `GetIntegerInstanceErrorCounts`, `GetIntegerDefinitionErrorCounts`, `ResetIntegerInstanceErrorCount`, `ResetIntegerDefinitionErrorCount` | Integer runtime counters | The two getters return copies; per-handle/per-definition resets are exposed. The concise facade has no global integer-counter reset and no independent integer threshold configuration or public integer-specific error-injection method. Verify counter lifecycle, name-only definition identity, synchronous diagnostic delivery, subscriber-exception propagation, and shared threshold behavior. |
 
 ## 3. Existing test evidence located
 
@@ -108,7 +108,7 @@ The test project currently targets `net10.0` only. The library build matrix targ
 1. **Facade contract accuracy:** the prose contract must distinguish the concise facade from the full established-namespace API and list the actual overloads. Do not promise integer equivalents for string-only operations.
 2. **Integer parity:** map each supported string capability to an integer equivalent or record an intentional difference. Existing parity tests cover selected behavior, not the full matrix.
 3. **Transfer correctness:** baseline round-trip/compiler tests exist. Extend them for malformed mapping edge cases, null/empty arguments, action/guard identity expectations, and explicit documentation that conversion transfers definitions—not live runtime instances.
-4. **Error parity:** thresholds are shared, but cleanup timing differs (string runtime uses the deferred-modification queue; integer runtime processes pending lifecycle changes at the end of its update call). String counter getters expose live mutable dictionaries, integer getters return copies, and `Reset()` clears only string counters. Prove intended semantics for shared thresholds, exception paths, pending removal, definition unregister, counter resets, and validity/destruction interactions with equivalent string/integer traces.
+4. **Error parity:** thresholds are shared, but cleanup timing differs (string runtime uses the deferred-modification queue; integer runtime processes pending lifecycle changes at the end of its update call). String and integer counter getters now return snapshots; `Reset()` clears only string counters and does not reset thresholds. String definition counters remain name-keyed (not group-keyed), and cleanup timing differs between runtimes. Prove intended semantics for shared thresholds, exception paths, pending removal, definition unregister, counter resets, and validity/destruction interactions with equivalent string/integer traces.
 5. **API docs:** verify every public facade overload has useful XML documentation, parameter/default/exception details, and a 2.0 example where appropriate.
 6. **Examples:** compile representative examples against the development project; do not use published 1.0.13 NuGet as evidence for the unreleased 2.0 facade.
 7. **Visuals:** ensure each behavior visual names its source contract and tests, distinguishes conceptual from measured behavior, and has a readable static state.
@@ -127,3 +127,9 @@ The test project currently targets `net10.0` only. The library build matrix targ
 - [2.0 readiness](FSM_API_2.0.0_READINESS.md)
 
 This inventory should be expanded whenever a public member, runtime capability, test, example, or visual changes. Completion requires evidence, not merely a filled table.
+
+
+## Error API characterization added — 2026-11-29
+
+The current PR adds tests for snapshot isolation of both string-backed counter getters, non-throwing invalid-handle/invalid-definition reporting, synchronous diagnostic-subscriber exception propagation, and the fact that `Reset()` preserves threshold configuration. These tests still require a full run on the current PR head.
+
