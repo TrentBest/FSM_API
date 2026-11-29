@@ -88,14 +88,14 @@ namespace TheSingularityWorkshop.FSM_API.Tests
 
                 FsmApi.Create.RegisterDefinition(definition);
                 FsmApi.Create.CreateInstance(fsmID, new Context());
-                FsmApi.Interaction.Update(groupID);
+                FsmApi.Interact.Update(groupID);
 
                 Assert.That(updates, Is.EqualTo(1));
-                Assert.That(FsmApi.Interaction.Contains(fsmID), Is.True);
+                Assert.That(FsmApi.Interact.Contains(fsmID), Is.True);
             }
             finally
             {
-                FsmApi.Interaction.Unregister(fsmID);
+                FsmApi.Interact.Unregister(fsmID);
             }
         }
 
@@ -131,24 +131,24 @@ namespace TheSingularityWorkshop.FSM_API.Tests
                 var context = new LightSwitchContext { RequestedOn = true };
                 var handle = FsmApi.Create.CreateInstance(definitionName, context, group);
 
-                FsmApi.Interaction.Update(group);
+                FsmApi.Interact.Update(group);
                 Assert.That(handle.CurrentState, Is.EqualTo("On"));
                 Assert.That(context.IsOn, Is.False, "Destination OnEnter is deferred until the next eligible update.");
 
-                FsmApi.Interaction.Update(group);
+                FsmApi.Interact.Update(group);
                 Assert.That(context.IsOn, Is.True);
 
                 context.RequestedOn = false;
-                FsmApi.Interaction.Update(group);
+                FsmApi.Interact.Update(group);
                 Assert.That(handle.CurrentState, Is.EqualTo("Off"));
                 Assert.That(context.IsOn, Is.True, "Destination OffEnter is deferred until the next eligible update.");
 
-                FsmApi.Interaction.Update(group);
+                FsmApi.Interact.Update(group);
                 Assert.That(context.IsOn, Is.False);
             }
             finally
             {
-                FsmApi.Interaction.RemoveProcessingGroup(group);
+                FsmApi.Interact.RemoveProcessingGroup(group);
             }
         }
 
@@ -197,9 +197,9 @@ namespace TheSingularityWorkshop.FSM_API.Tests
                     .BuildDefinition();
                 var handle = FsmApi.Create.CreateInstance(definitionName, context, group);
 
-                Assert.That(FsmApi.Interaction.GetFSMDefinition(definitionName, group), Is.Not.Null);
-                Assert.That(FsmApi.Interaction.GetInstances(definitionName, group), Does.Contain(handle));
-                Assert.That(FsmApi.Interaction.GetInstance(definitionName, context, group), Is.SameAs(handle));
+                Assert.That(FsmApi.Interact.GetFSMDefinition(definitionName, group), Is.Not.Null);
+                Assert.That(FsmApi.Interact.GetInstances(definitionName, group), Does.Contain(handle));
+                Assert.That(FsmApi.Interact.GetInstance(definitionName, context, group), Is.SameAs(handle));
             }
             finally
             {
