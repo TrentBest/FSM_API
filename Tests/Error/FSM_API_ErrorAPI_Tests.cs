@@ -386,7 +386,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         [Test]
         public void GetErrorCounts_ReturnsSnapshot_AndCannotMutateInternalCounters()
         {
-            FsmApi.Error.InstanceErrorThreshold = 10;
             var definition = new FSM { Name = "SnapshotInstanceCounts" };
             var handle = new FSMHandle(definition, new MockStateContext("Active", definition.Name));
 
@@ -400,7 +399,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         [Test]
         public void GetDefinitionErrorCounts_ReturnsSnapshot_AndCannotMutateInternalCounters()
         {
-            FsmApi.Error.DefinitionErrorThreshold = 10;
             FsmApi.Error.InvokeDefinitionError("SnapshotDefinitionCounts", "SnapshotGroup");
             var snapshot = FsmApi.Error.GetDefinitionErrorCounts();
             snapshot.Clear();
