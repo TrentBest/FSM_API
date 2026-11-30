@@ -1,0 +1,138 @@
+(() => {
+  "use strict";
+  const root = document.querySelector("[data-fsm-demo]");
+  if (!root) return;
+  const cards = [...root.querySelectorAll("[data-state]")];
+  const current = root.querySelector("[data-current]");
+  const requested = root.querySelector("[data-requested]");
+  const tick = root.querySelector("[data-tick]");
+  const log = root.querySelector("[data-log]");
+  const flip = root.querySelector("[data-flip]");
+  const step = root.querySelector("[data-step]");
+  const reset = root.querySelector("[data-reset]");
+  const initial = { state: "Off", requested: "Off", tick: 0, entryPending: true };
+  let model = { ...initial };
+  function render(message) {
+    cards.forEach(card => {
+      const active = card.dataset.state === model.state;
+      card.classList.toggle("is-active", active);
+      card.setAttribute("aria-current", active ? "step" : "false");
+    });
+    current.textContent = model.state;
+    requested.textContent = model.requested;
+    tick.textContent = String(model.tick);
+    log.textContent = message;
+    flip.textContent = model.requested === "Off" ? "Request ON" : "Request OFF";
+    flip.setAttribute("aria-label", model.requested === "Off" ? "Request transition to On" : "Request transition to Off");
+  }
+  flip.addEventListener("click", () => {
+    model.requested = model.requested === "Off" ? "On" : "Off";
+    render("Input recorded in context. The machine has not advanced; the host still controls the next tick.");
+  });
+  step.addEventListener("click", () => {
+    model.tick += 1;
+    const phases = [];
+    if (model.entryPending) { phases.push("onEnter(" + model.state + ")"); model.entryPending = false; }
+    phases.push("onUpdate(" + model.state + ")");
+    if (model.requested !== model.state) {
+      const previous = model.state;
+      phases.push("onExit(" + previous + ")");
+      model.state = model.requested;
+      model.entryPending = true;
+      phases.push("condition satisfied: " + previous + " → " + model.state);
+      phases.push("onEnter(" + model.state + ") waits for the next tick");
+    } else phases.push("no transition; remain in " + model.state);
+    render("Tick " + model.tick + " · " + phases.join(" → "));
+  });
+  reset.addEventListener("click", () => {
+    model = { ...initial };
+    render("Reset to the initial state. The initial entry action runs on the next host tick.");
+  });
+  render("Ready. Request a state change, then advance the host-controlled tick.");
+
+  
+  // A separate conceptual model: one definition, independent instances, one host-driven group.
+  const groupRoot = document.querySelector("[data-fsm-instances]");
+  if (groupRoot) {
+    const instanceCards = [...groupRoot.querySelectorAll("[data-instance]")];
+    const groupTick = groupRoot.querySelector("[data-group-tick]");
+    const groupLog = groupRoot.querySelector("[data-instance-log]");
+    const groupStep = groupRoot.querySelector("[data-instance-step]");
+    const groupReset = groupRoot.querySelector("[data-instance-reset]");
+    const instances = instanceCards.map(card => ({
+      card,
+      id: card.dataset.instanceId,
+      name: card.querySelector(".fsm-instance-top strong").textContent,
+      stateNode: card.querySelector("[data-instance-state]"),
+      requestNode: card.querySelector("[data-instance-request]"),
+      ticksNode: card.querySelector("[data-instance-ticks]"),
+      state: "Closed",
+      requested: "Closed",
+      ticks: 0,
+      entryPending: true
+    }));
+    let sharedTicks = 0;
+
+    function renderGroup(message) {
+      for (const instance of instances) {
+        instance.stateNode.textContent = instance.state;
+        instance.requestNode.textContent = instance.requested;
+        instance.ticksNode.textContent = String(instance.ticks);
+        instance.card.classList.toggle("is-open", instance.state === "Open");
+        instance.card.dataset.currentState = instance.state;
+      }
+      groupTick.textContent = String(sharedTicks);
+      groupLog.textContent = message;
+    }
+
+    for (const instance of instances) {
+      instance.card.querySelector("[data-request-open]").addEventListener("click", () => {
+        instance.requested = "Open";
+        renderGroup(instance.name + " context now requests Open. No instance has advanced; the host still owns the tick.");
+      });
+      instance.card.querySelector("[data-request-close]").addEventListener("click", () => {
+        instance.requested = "Closed";
+        renderGroup(instance.name + " context now requests Closed. No instance has advanced; the host still owns the tick.");
+      });
+    }
+
+    groupStep.addEventListener("click", () => {
+      sharedTicks += 1;
+      const traces = instances.map(instance => {
+        instance.ticks += 1;
+        const phases = [];
+        if (instance.entryPending) {
+          phases.push("onEnter(" + instance.state + ")");
+          instance.entryPending = false;
+        }
+        phases.push("onUpdate(" + instance.state + ")");
+        if (instance.requested !== instance.state) {
+          const previous = instance.state;
+          phases.push("onExit(" + previous + ")");
+          instance.state = instance.requested;
+          instance.entryPending = true;
+          phases.push("condition satisfied: " + previous + " → " + instance.state);
+          phases.push("onEnter(" + instance.state + ") waits for next tick");
+        } else {
+          phases.push("no transition");
+        }
+        return instance.name + ": " + phases.join(" → ");
+      });
+      renderGroup("Shared host tick " + sharedTicks + " · " + traces.join("  |  "));
+    });
+
+    groupReset.addEventListener("click", () => {
+      sharedTicks = 0;
+      for (const instance of instances) {
+        instance.state = "Closed";
+        instance.requested = "Closed";
+        instance.ticks = 0;
+        instance.entryPending = true;
+      }
+      renderGroup("All instances reset independently. Their initial entry actions run on the next shared host tick.");
+    });
+
+    renderGroup("Three independent instances are ready. Change any context request, then advance the shared processing group.");
+  }
+
+})();
