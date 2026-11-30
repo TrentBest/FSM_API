@@ -163,6 +163,6 @@ FSM_API is deliberately a small, framework-independent behavior layer. It is not
 
 ## The next experiment
 
-Start with the [C# getting-started guide](Documentation/User%20Guide/03_Getting_Started_CSharp.md), watch the [GUI.SVG living diagrams](Documentation/Visuals/README.md), inspect the [generated API reference](https://trentbest.github.io/FSM_API/TheSingularityWorkshop.FSM_API.html), then follow the code and tests behind any behavior that matters to your application.
+Start with the [C# getting-started guide](Documentation/User%20Guide/03_Getting_Started_CSharp.md), inspect the [generated API reference](https://trentbest.github.io/FSM_API/TheSingularityWorkshop.FSM_API.html), then follow the code and tests behind any behavior that matters to your application.
 
 <sub>The interactive model is a teaching aid. Source code, tests, benchmark provenance, and generated API reference remain authoritative.</sub>
