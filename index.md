@@ -23,26 +23,7 @@ title: FSM_API — Behavior, made visible
   </section>
 
 
-  <section class="fsm-ciai-bridge" data-ciai-cta aria-labelledby="fsm-ciai-title">
-    <div class="fsm-section-kicker">A WORKING APPLICATION OF THE BIGGER IDEA</div>
-    <div class="fsm-ciai-layout">
-      <div>
-        <p class="fsm-ciai-kicker">The next door · The Workshop's first paid-product direction</p>
-        <h2 id="fsm-ciai-title">What if your development pipeline could think — without being allowed to improvise authority?</h2>
-        <p>CiAi explores evidence-aware AI-assisted development. CI remains the source of truth; observations are tied to exact commits and workflow attempts; policy gates consequential actions; people retain authorization. The model can help do the work without granting itself permission to publish or release.</p>
-        <p class="fsm-ciai-bridge-note">FSM_API is a general-purpose behavior foundation. This is an invitation to explore a neighboring Workshop application, not a claim that CiAi is a required FSM_API dependency.</p>
-        <div class="fsm-ciai-actions">
-          <a class="fsm-cta" href="https://trentbest.github.io/TheSingularityWorkshop.CiAi/">Explore the CiAi experience <span aria-hidden="true">↗</span></a>
-          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi">Inspect CiAi source</a>
-          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi/issues">Find a way to contribute</a>
-        </div>
-      </div>
-      <div class="fsm-ciai-signal" aria-hidden="true">
-        <span class="signal-node">OBSERVE</span><i></i><span class="signal-node">VERIFY</span><i></i><span class="signal-node">AUTHORIZE</span>
-        <small>Evidence → policy → human decision</small>
-      </div>
-    </div>
-  </section>
+
 
   <div class="fsm-section-kicker">01 / Touch the behavior</div>
   <section class="fsm-demo" data-fsm-demo aria-label="Interactive LightSwitch finite state machine demonstration">
@@ -161,6 +142,31 @@ FSM_API is deliberately a small, framework-independent behavior layer. It is not
     <article class="fsm-ecosystem-card"><strong>WebPage · Experience</strong><span>The Workshop's public-facing web surface and experimental proving ground—where technology should become something visitors can experience.</span><div class="fsm-ecosystem-actions"><a href="https://github.com/TrentBest/WebPage">Explore source ↗</a><a href="https://github.com/TrentBest/WebPage/issues">Contribute ↗</a></div></article>
   </div>
 </section>
+
+## An application beyond the library
+
+FSM_API is useful on its own. It can also serve as a behavior foundation inside larger systems. CiAi is one neighboring Workshop experiment: evidence-aware AI-assisted development with explicit policy and human authorization boundaries. It is not an FSM_API dependency.
+
+  <section class="fsm-ciai-bridge" data-ciai-cta aria-labelledby="fsm-ciai-title">
+    <div class="fsm-section-kicker">A WORKING APPLICATION OF THE BIGGER IDEA</div>
+    <div class="fsm-ciai-layout">
+      <div>
+        <p class="fsm-ciai-kicker">The next door · The Workshop's first paid-product direction</p>
+        <h2 id="fsm-ciai-title">What if your development pipeline could think — without being allowed to improvise authority?</h2>
+        <p>CiAi explores evidence-aware AI-assisted development. CI remains the source of truth; observations are tied to exact commits and workflow attempts; policy gates consequential actions; people retain authorization. The model can help do the work without granting itself permission to publish or release.</p>
+        <p class="fsm-ciai-bridge-note">FSM_API is a general-purpose behavior foundation. This is an invitation to explore a neighboring Workshop application, not a claim that CiAi is a required FSM_API dependency.</p>
+        <div class="fsm-ciai-actions">
+          <a class="fsm-cta" href="https://trentbest.github.io/TheSingularityWorkshop.CiAi/">Explore the CiAi experience <span aria-hidden="true">↗</span></a>
+          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi">Inspect CiAi source</a>
+          <a class="fsm-secondary-link" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi/issues">Find a way to contribute</a>
+        </div>
+      </div>
+      <div class="fsm-ciai-signal" aria-hidden="true">
+        <span class="signal-node">OBSERVE</span><i></i><span class="signal-node">VERIFY</span><i></i><span class="signal-node">AUTHORIZE</span>
+        <small>Evidence → policy → human decision</small>
+      </div>
+    </div>
+  </section>
 
 ## The next experiment
 
