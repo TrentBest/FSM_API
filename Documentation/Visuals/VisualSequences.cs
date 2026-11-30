@@ -171,10 +171,10 @@ public static class VisualSequences
                 .Property("dur", "8s").Property("repeatCount", "indefinite")));
 
         scene.Child("svg-text", "diagnostic-branch", n => n.Text("Diagnostic subscriber throws → cleanup remains queued")
-            .Property("x", "8").Property("y", "51").Property("fill", "#ffcf86")
+            .Property("x", "8").Property("y", "50").Property("fill", "#ffcf86")
             .Property("font-size", "2.0"));
         scene.Child("svg-text", "exit-branch", n => n.Text("OnExit throws → registry removal and counter cleanup still complete")
-            .Property("x", "8").Property("y", "55").Property("fill", "#7ee0bd")
+            .Property("x", "8").Property("y", "54").Property("fill", "#7ee0bd")
             .Property("font-size", "2.0"));
         return scene;
     }
