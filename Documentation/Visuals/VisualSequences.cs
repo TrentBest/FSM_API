@@ -127,3 +127,4 @@ public static class VisualSequences
             .Property("x", "15").Property("y", "50").Property("fill", "#7ee0bd").Property("font-size", "2.5").Property("font-weight", "700"));
         return scene;
     }
+}
