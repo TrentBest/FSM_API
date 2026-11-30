@@ -110,14 +110,14 @@ public static class VisualSequences
 
         var steps = new[]
         {
-            (Id: "threshold", X: 4, Y: 17, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Threshold\nreached"),
-            (Id: "queued", X: 27, Y: 17, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Cleanup\nqueued"),
-            (Id: "primary", X: 50, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Primary event\nmay throw"),
-            (Id: "host", X: 73, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Next group tick\nor explicit drain"),
-            (Id: "report", X: 73, Y: 36, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Report /\nescalate"),
-            (Id: "destroy", X: 50, Y: 36, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Destroy handle\nOnExit may throw"),
-            (Id: "unregister", X: 27, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Unregister\nhandle"),
-            (Id: "clear", X: 4, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Clear counters\nand pending flag")
+            (Id: "threshold", X: 4, Y: 17, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Threshold hit"),
+            (Id: "queued", X: 27, Y: 17, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Queue cleanup"),
+            (Id: "primary", X: 50, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Primary event"),
+            (Id: "host", X: 73, Y: 17, Fill: "#25385a", Stroke: "#a5a9f5", Label: "Host tick / drain"),
+            (Id: "report", X: 73, Y: 36, Fill: "#493b2d", Stroke: "#ffcf86", Label: "Report / escalate"),
+            (Id: "destroy", X: 50, Y: 36, Fill: "#4b2732", Stroke: "#ff8f9b", Label: "Destroy handle"),
+            (Id: "unregister", X: 27, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Unregister"),
+            (Id: "clear", X: 4, Y: 36, Fill: "#174b49", Stroke: "#7ee0bd", Label: "Clear counters")
         };
 
         foreach (var step in steps)
