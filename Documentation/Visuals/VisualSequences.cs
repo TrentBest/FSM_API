@@ -132,7 +132,7 @@ public static class VisualSequences
                 .Text(step.Label)
                 .Property("x", (step.X + 1.3).ToString(CultureInfo.InvariantCulture))
                 .Property("y", (step.Y + 6.2).ToString(CultureInfo.InvariantCulture))
-                .Property("fill", "#ffffff").Property("font-size", "2.0")
+                .Property("fill", "#ffffff").Property("font-size", "1.8")
                 .Property("font-weight", "700"));
         }
 
