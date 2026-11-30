@@ -12,6 +12,7 @@ These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG ada
 | `fsm-api-add-state.svg` | A proposed state becomes part of a definition while existing states remain | FSM modifier implementation and tests |
 | `fsm-api-state-transition.svg` | A selected transition exits the old state; destination entry is deferred to a later eligible update | Lifecycle implementation and tests |
 | `fsm-api-process-rate.svg` | Host update calls drive definition-level cadence: `-1`/`1` every call, `0` no automatic tick, and `N` every Nth call | `FSMBuilder`, `FsmApi.Internal.TickAll`, process-rate regression tests |
+| `fsm-api-error-threshold.svg` | Threshold escalation queues cleanup before synchronous reporting; teardown continues through subscriber and exit-callback failures | Error API, deferred queue, teardown implementation, and error/interaction regression tests |
 
 ## Diagram gallery
 
@@ -41,11 +42,15 @@ These diagrams are generated from semantic GUI trees by **GUI.SVG**, the SVG ada
 
 ![Animated storyboard: the host advances one timeline while three definitions follow every-call, manual-only, and every-third-call policies](fsm-api-process-rate.svg)
 
+### Error threshold and fail-safe cleanup
+
+![Animated storyboard: threshold cleanup is queued, diagnostics are delivered, teardown continues through callback failures, and collected failures are surfaced after the queue drains](fsm-api-error-threshold.svg)
+
 These are conceptual teaching sequences. They do not execute the .NET runtime, report live telemetry, or measure elapsed runtime. Static SVG attributes remain meaningful when animation is unsupported or reduced-motion settings suppress it.
 
 ## Reproducible generation
 
-The generator is `FsmApiVisuals.csproj`, `Program.cs`, and `VisualSequences.cs` in this directory. `VisualSequences.WriteAll` produces the add-state, transition, and process-rate storyboards. It uses `GuiBuilder` from GUI Core and `SvgGuiRenderer` from GUI.SVG; it does not hand-author SVG XML.
+The generator is `FsmApiVisuals.csproj`, `Program.cs`, and `VisualSequences.cs` in this directory. `VisualSequences.WriteAll` produces the add-state, transition, process-rate, and error-threshold storyboards. It uses `GuiBuilder` from GUI Core and `SvgGuiRenderer` from GUI.SVG; it does not hand-author SVG XML.
 
 The workflow checks out [GUI source commit `b4268c8db4e69908fb0b876f081aa323497d00d3`](https://github.com/TrentBest/TheSingularityWorkshop.GUI/commit/b4268c8db4e69908fb0b876f081aa323497d00d3), then runs:
 
