@@ -107,11 +107,11 @@ title: FSM_API — Behavior, made visible
     <a class="fsm-path" href="Documentation/User%20Guide/00_Introduction.md"><strong>04 · Understand</strong><span>What finite state machines are, and when they are useful.</span></a>
     <a class="fsm-path" href="Documentation/User%20Guide/03_Getting_Started_CSharp.md"><strong>05 · Build</strong><span>Create behavior in ordinary C# — no game engine required.</span></a>
     <a class="fsm-path" href="Documentation/User%20Guide/01_Core_Concepts.md"><strong>06 · Explore the engine</strong><span>Definitions, instances, contexts, transitions, and lifecycle.</span></a>
+    <a class="fsm-path" href="Documentation/Visuals/README.md"><strong>07 · Watch the model</strong><span>GUI.SVG diagrams make ownership, lifecycle, representations, and transition timing visible.</span></a>
     <a class="fsm-path" href="Documentation/Performance/BenchmarkingContract.md"><strong>08 · Measure rigorously</strong><span>Stable benchmark identities, provenance, history, and regression policy.</span></a>
     <a class="fsm-path" href="Documentation/API_TRACEABILITY_2.0.0.md"><strong>09 · Inspect the contract</strong><span>What the concise API exposes, what each runtime implements, and where parity remains open.</span></a>
     <a class="fsm-path" href="Documentation/FSM_API_2.0.0_READINESS.md"><strong>10 · Track readiness</strong><span>Release gates and the evidence still required before 2.0 can ship.</span></a>
     <a class="fsm-path" href="https://github.com/TrentBest/FSM_API/issues"><strong>11 · Participate</strong><span>Ask questions, report problems, propose improvements, and help shape the library.</span></a>
-    <a class="fsm-path" href="Documentation/Visuals/README.md"><strong>07 · Watch the model</strong><span>GUI.SVG diagrams make ownership, lifecycle, representations, and transition timing visible.</span></a>
   </nav>
 </div>
 
