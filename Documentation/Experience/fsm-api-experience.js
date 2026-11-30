@@ -34,14 +34,17 @@
     const phases = [];
     if (model.entryPending) { phases.push("onEnter(" + model.state + ")"); model.entryPending = false; }
     phases.push("onUpdate(" + model.state + ")");
+    phases.push("evaluate Any-State transitions (none configured)");
+    phases.push("evaluate current-state transition condition");
     if (model.requested !== model.state) {
       const previous = model.state;
+      phases.push("condition matched: " + previous + " → " + model.requested);
       phases.push("onExit(" + previous + ")");
       model.state = model.requested;
       model.entryPending = true;
-      phases.push("condition satisfied: " + previous + " → " + model.state);
+      phases.push("commit CurrentState = " + model.state);
       phases.push("onEnter(" + model.state + ") waits for the next tick");
-    } else phases.push("no transition; remain in " + model.state);
+    } else phases.push("no condition matched; remain in " + model.state);
     render("Tick " + model.tick + " · " + phases.join(" → "));
   });
   reset.addEventListener("click", () => {
@@ -106,15 +109,18 @@
           instance.entryPending = false;
         }
         phases.push("onUpdate(" + instance.state + ")");
+        phases.push("evaluate Any-State transitions (none configured)");
+        phases.push("evaluate current-state transition condition");
         if (instance.requested !== instance.state) {
           const previous = instance.state;
+          phases.push("condition matched: " + previous + " → " + instance.requested);
           phases.push("onExit(" + previous + ")");
           instance.state = instance.requested;
           instance.entryPending = true;
-          phases.push("condition satisfied: " + previous + " → " + instance.state);
+          phases.push("commit CurrentState = " + instance.state);
           phases.push("onEnter(" + instance.state + ") waits for next tick");
         } else {
-          phases.push("no transition");
+          phases.push("no condition matched");
         }
         return instance.name + ": " + phases.join(" → ");
       });
