@@ -54,6 +54,16 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Check out pinned GUI source for SVG generation
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GUI
+          ref: b4268c8db4e69908fb0b876f081aa323497d00d3
+          path: TheSingularityWorkshop.GUI
+
+      - name: Generate GUI.SVG documentation assets
+        run: dotnet run --project Documentation/Visuals/FsmApiVisuals.csproj --configuration Release
+
       - name: Validate source documentation links
         run: python3 scripts/validate_doc_links.py
 
