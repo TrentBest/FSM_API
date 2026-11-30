@@ -73,7 +73,7 @@ static GuiNode BuildLifecycle()
 static GuiNode BuildRepresentations()
 {
     var scene = GuiBuilder.Create("svg-scene", "fsm-api-representations")
-        .Text("Two representations, a shared behavioral target")
+        .Text("Two independent runtime representations")
         .Property("description", "String-backed and integer-backed runtimes have independent registries and identity spaces. Explicit Transfer converts definitions between them.");
     scene.Child("svg-rect","string",n=>n.Property("x","5").Property("y","12").Property("width","34").Property("height","30").Property("rx","1").Property("fill","#25385a").Property("stroke","#a5a9f5"));
     scene.Child("svg-text","string-title",n=>n.Text("STRING-BACKED").Property("x","9").Property("y","20").Property("fill","#ffffff").Property("font-size","3").Property("font-weight","700"));
@@ -87,6 +87,6 @@ static GuiNode BuildRepresentations()
     scene.Child("svg-text","transfer-t",n=>n.Text("Transfer").Property("x","45").Property("y","58").Property("fill","#ffffff").Property("font-size","2.2"));
     scene.Child("svg-line","left",n=>n.Property("x1","22").Property("y1","42").Property("x2","48").Property("y2","52").Property("stroke","#ffcf86").Property("stroke-width","0.5"));
     scene.Child("svg-line","right",n=>n.Property("x1","78").Property("y1","42").Property("x2","52").Property("y2","52").Property("stroke","#ffcf86").Property("stroke-width","0.5"));
-    scene.Child("svg-text","shared",n=>n.Text("Compatible handle moves commit at the tick boundary").Property("x","8").Property("y","77").Property("fill","#eef6ff").Property("font-size","2.4"));
+    scene.Child("svg-text","shared",n=>n.Text("Transfer converts definitions; live instances stay put").Property("x","8").Property("y","77").Property("fill","#eef6ff").Property("font-size","2.4"));
     return scene.Build();
 }
