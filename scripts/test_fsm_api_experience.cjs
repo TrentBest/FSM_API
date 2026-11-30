@@ -170,7 +170,7 @@ assert.equal(groupElements["[data-group-tick]"].textContent, "1");
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Open", "Closed", "Open"], "one host tick processes all independent instances");
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["1", "1", "1"]);
 assert.match(groupElements["[data-instance-log]"].textContent, /North Gate: onEnter\(Closed\)/);
-assert.match(groupElements["[data-instance-log]"].textContent, /Research Lab: onEnter\(Closed\).*no transition/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Research Lab: onEnter\(Closed\).*no condition matched/);
 assert.match(groupElements["[data-instance-log]"].textContent, /Hangar Bay:.*condition matched: Closed → Open.*onExit\(Closed\).*commit CurrentState = Open.*onEnter\(Open\) waits for next tick/);
 instanceClick(0, "[data-request-close]");
 groupClick("[data-instance-step]");
