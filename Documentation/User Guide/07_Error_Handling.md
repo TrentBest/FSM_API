@@ -74,7 +74,9 @@ As a developer, you have control over how sensitive the system is and can manual
 
 Visualizing the threshold path
 
-The earlier static threshold-flow graphic has been retired because its cleanup sequence no longer matches the implementation. The current [GUI.SVG living visual gallery](../Visuals/README.md) explains the ownership and lifecycle rules that threshold cleanup relies on. A dedicated animated error-threshold storyboard is a remaining visual task.
+The earlier static threshold-flow graphic has been retired because its cleanup sequence no longer matches the implementation. The current [GUI.SVG living visual gallery](../Visuals/README.md) includes an animated fail-safe threshold storyboard. It shows cleanup queued before synchronous diagnostics, deferred teardown, and failure collection after cleanup.
+
+![Animated threshold cleanup storyboard: reporting and callback failures do not prevent the remaining teardown steps](../Visuals/fsm-api-error-threshold.svg)
 
 The current implementation queues threshold teardown before diagnostic callbacks, prevents duplicate pending teardown for the same handle or definition identity, and completes registry/counter cleanup even when exit callbacks fail. Collected callback and diagnostic failures are surfaced after the cleanup attempt; this is not a promise that user callbacks or subscribers cannot throw.
 
