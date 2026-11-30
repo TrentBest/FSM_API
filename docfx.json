@@ -46,6 +46,16 @@
     },
     "plugins": [
       "docfx.plugins.mermaid"
+    ],
+    "resource": [
+      {
+        "src": "Documentation/Experience",
+        "dest": "Documentation/Experience",
+        "files": [
+          "**/*.css",
+          "**/*.js"
+        ]
+      }
     ]
   }
 }
