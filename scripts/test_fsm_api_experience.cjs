@@ -71,8 +71,23 @@ assert.match(elements["[data-log]"].textContent, /has not advanced/);
 click("[data-step]");
 assert.equal(elements["[data-current]"].textContent, "On");
 assert.equal(elements["[data-tick]"].textContent, "1");
-assert.match(elements["[data-log]"].textContent, /onExit\(Off\)/);
-assert.match(elements["[data-log]"].textContent, /onEnter\(On\) waits for the next tick/);
+const firstTickTrace = elements["[data-log]"].textContent;
+const orderedPhases = [
+  "onEnter(Off)",
+  "onUpdate(Off)",
+  "evaluate Any-State transitions",
+  "evaluate current-state transition condition",
+  "condition matched: Off → On",
+  "onExit(Off)",
+  "commit CurrentState = On",
+  "onEnter(On) waits for the next tick"
+];
+let previousPhase = -1;
+for (const phase of orderedPhases) {
+  const nextPhase = firstTickTrace.indexOf(phase);
+  assert.ok(nextPhase > previousPhase, "lifecycle phase out of order or missing: " + phase + " in " + firstTickTrace);
+  previousPhase = nextPhase;
+}
 assert.ok(cards[1].classes.has("is-active"));
 
 click("[data-step]");
@@ -156,7 +171,7 @@ assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].text
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["1", "1", "1"]);
 assert.match(groupElements["[data-instance-log]"].textContent, /North Gate: onEnter\(Closed\)/);
 assert.match(groupElements["[data-instance-log]"].textContent, /Research Lab: onEnter\(Closed\).*no transition/);
-assert.match(groupElements["[data-instance-log]"].textContent, /Hangar Bay:.*Closed → Open/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Hangar Bay:.*condition matched: Closed → Open.*onExit\(Closed\).*commit CurrentState = Open.*onEnter\(Open\) waits for next tick/);
 instanceClick(0, "[data-request-close]");
 groupClick("[data-instance-step]");
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Open"], "changing one context must not change the other instances' requests");
