@@ -1,0 +1,167 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const listeners = new Map();
+const elements = {};
+for (const selector of ["[data-current]", "[data-requested]", "[data-tick]", "[data-log]", "[data-flip]", "[data-step]", "[data-reset]"]) {
+  elements[selector] = {
+    textContent: "",
+    attributes: {},
+    listeners: {},
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
+}
+
+const cards = ["Off", "On"].map(state => ({
+  dataset: { state },
+  attributes: {},
+  classes: new Set(),
+  classList: {
+    toggle(name, enabled) {
+      if (enabled) this.owner.classes.add(name);
+      else this.owner.classes.delete(name);
+    },
+    owner: null
+  },
+  setAttribute(name, value) { this.attributes[name] = value; }
+}));
+for (const card of cards) card.classList.owner = card;
+
+const root = {
+  querySelectorAll(selector) {
+    assert.equal(selector, "[data-state]");
+    return cards;
+  },
+  querySelector(selector) {
+    assert.ok(elements[selector], "unexpected selector: " + selector);
+    return elements[selector];
+  }
+};
+
+const document = {
+  querySelector(selector) {
+    if (selector === "[data-fsm-demo]") return root;
+    if (selector === "[data-fsm-instances]") return null;
+    assert.fail("unexpected document selector: " + selector);
+  }
+};
+
+const source = fs.readFileSync("Documentation/Experience/fsm-api-experience.js", "utf8");
+vm.runInNewContext(source, { document }, { filename: "fsm-api-experience.js" });
+
+const click = selector => {
+  const callback = elements[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing click handler: " + selector);
+  callback();
+};
+
+assert.equal(elements["[data-current]"].textContent, "Off");
+assert.equal(elements["[data-requested]"].textContent, "Off");
+assert.equal(elements["[data-tick]"].textContent, "0");
+assert.ok(cards[0].classes.has("is-active"));
+assert.ok(!cards[1].classes.has("is-active"));
+
+click("[data-flip]");
+assert.equal(elements["[data-current]"].textContent, "Off", "request must not transition before the host tick");
+assert.equal(elements["[data-requested]"].textContent, "On");
+assert.match(elements["[data-log]"].textContent, /has not advanced/);
+
+click("[data-step]");
+assert.equal(elements["[data-current]"].textContent, "On");
+assert.equal(elements["[data-tick]"].textContent, "1");
+assert.match(elements["[data-log]"].textContent, /onExit\(Off\)/);
+assert.match(elements["[data-log]"].textContent, /onEnter\(On\) waits for the next tick/);
+assert.ok(cards[1].classes.has("is-active"));
+
+click("[data-step]");
+assert.equal(elements["[data-tick]"].textContent, "2");
+assert.match(elements["[data-log]"].textContent, /onEnter\(On\)/);
+assert.match(elements["[data-log]"].textContent, /onUpdate\(On\)/);
+
+click("[data-flip]");
+assert.equal(elements["[data-current]"].textContent, "On");
+assert.equal(elements["[data-requested]"].textContent, "Off");
+click("[data-step]");
+assert.equal(elements["[data-current]"].textContent, "Off");
+assert.equal(elements["[data-tick]"].textContent, "3");
+
+click("[data-reset]");
+assert.equal(elements["[data-current]"].textContent, "Off");
+assert.equal(elements["[data-requested]"].textContent, "Off");
+assert.equal(elements["[data-tick]"].textContent, "0");
+assert.match(elements["[data-log]"].textContent, /Reset to the initial state/);
+
+console.log("PASS: LightSwitch experience requests, host ticks, deferred entry, reverse transition, and reset.");
+
+const groupElements = {
+  "[data-group-tick]": { textContent: "0" },
+  "[data-instance-log]": { textContent: "" },
+  "[data-instance-step]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } },
+  "[data-instance-reset]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } }
+};
+const makeInstance = (id, name) => {
+  const nodes = {
+    ".fsm-instance-top strong": { textContent: name },
+    "[data-instance-state]": { textContent: "" },
+    "[data-instance-request]": { textContent: "" },
+    "[data-instance-ticks]": { textContent: "" },
+    "[data-request-open]": { listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; } },
+    "[data-request-close]": { listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; } }
+  };
+  return {
+    dataset: { instanceId: id, currentState: "" },
+    classes: new Set(),
+    classList: { toggle(name, enabled) { if (enabled) this.owner.classes.add(name); else this.owner.classes.delete(name); }, owner: null },
+    querySelector(selector) { assert.ok(nodes[selector], "unexpected instance selector: " + selector); return nodes[selector]; },
+    nodes
+  };
+};
+const groupCards = [
+  makeInstance("gate", "North Gate"),
+  makeInstance("lab", "Research Lab"),
+  makeInstance("hangar", "Hangar Bay")
+];
+for (const card of groupCards) card.classList.owner = card;
+const groupRoot = {
+  querySelectorAll(selector) { assert.equal(selector, "[data-instance]"); return groupCards; },
+  querySelector(selector) { assert.ok(groupElements[selector], "unexpected group selector: " + selector); return groupElements[selector]; }
+};
+const originalQuerySelector = document.querySelector;
+document.querySelector = selector => {
+  if (selector === "[data-fsm-instances]") return groupRoot;
+  return originalQuerySelector(selector);
+};
+vm.runInNewContext(source, { document }, { filename: "fsm-api-experience.js" });
+const groupClick = selector => {
+  const callback = groupElements[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing group click handler: " + selector);
+  callback();
+};
+const instanceClick = (index, selector) => {
+  const callback = groupCards[index].nodes[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing instance click handler: " + selector);
+  callback();
+};
+assert.equal(groupElements["[data-group-tick]"].textContent, "0");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"]);
+instanceClick(0, "[data-request-open]");
+instanceClick(2, "[data-request-open]");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"], "requests must not advance any instance");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-request]"].textContent), ["Open", "Closed", "Open"], "each context request must remain independent");
+groupClick("[data-instance-step]");
+assert.equal(groupElements["[data-group-tick]"].textContent, "1");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Open", "Closed", "Open"], "one host tick processes all independent instances");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["1", "1", "1"]);
+assert.match(groupElements["[data-instance-log]"].textContent, /North Gate: onEnter\(Closed\)/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Research Lab: onEnter\(Closed\).*no transition/);
+assert.match(groupElements["[data-instance-log]"].textContent, /Hangar Bay:.*Closed → Open/);
+instanceClick(0, "[data-request-close]");
+groupClick("[data-instance-step]");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Open"], "changing one context must not change the other instances' requests");
+groupClick("[data-instance-reset]");
+assert.equal(groupElements["[data-group-tick]"].textContent, "0");
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"]);
+assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["0", "0", "0"]);
+console.log("PASS: shared definition, independent instance contexts, shared host ticks, deferred entry, and reset.");
