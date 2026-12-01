@@ -40,9 +40,41 @@ const root = {
   }
 };
 
+const forceElements = {
+  "[data-force-current]": { textContent: "" },
+  "[data-force-log]": { textContent: "" },
+  "[data-force-emergency]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } },
+  "[data-force-idle]": { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } }
+};
+const forceCards = ["Idle", "Emergency"].map(state => ({
+  dataset: { forceState: state },
+  attributes: {},
+  classes: new Set(),
+  classList: {
+    toggle(name, enabled) {
+      if (enabled) this.owner.classes.add(name);
+      else this.owner.classes.delete(name);
+    },
+    owner: null
+  },
+  setAttribute(name, value) { this.attributes[name] = value; }
+}));
+for (const card of forceCards) card.classList.owner = card;
+const forceRoot = {
+  querySelectorAll(selector) {
+    assert.equal(selector, "[data-force-state]");
+    return forceCards;
+  },
+  querySelector(selector) {
+    assert.ok(forceElements[selector], "unexpected forced-transition selector: " + selector);
+    return forceElements[selector];
+  }
+};
+
 const document = {
   querySelector(selector) {
     if (selector === "[data-fsm-demo]") return root;
+    if (selector === "[data-fsm-force-demo]") return forceRoot;
     if (selector === "[data-fsm-instances]") return null;
     assert.fail("unexpected document selector: " + selector);
   }
@@ -180,3 +212,30 @@ assert.equal(groupElements["[data-group-tick]"].textContent, "0");
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-state]"].textContent), ["Closed", "Closed", "Closed"]);
 assert.deepEqual(groupCards.map(card => card.nodes["[data-instance-ticks]"].textContent), ["0", "0", "0"]);
 console.log("PASS: shared definition, independent instance contexts, shared host ticks, deferred entry, and reset.");
+
+
+const forceClick = selector => {
+  const callback = forceElements[selector].listeners.click;
+  assert.equal(typeof callback, "function", "missing forced-transition handler: " + selector);
+  callback();
+};
+assert.equal(forceElements["[data-force-current]"].textContent, "Idle");
+assert.ok(forceCards[0].classes.has("is-active"));
+assert.ok(!forceCards[1].classes.has("is-active"));
+forceClick("[data-force-emergency]");
+assert.equal(forceElements["[data-force-current]"].textContent, "Emergency");
+assert.ok(forceCards[1].classes.has("is-active"));
+const forcedTrace = forceElements["[data-force-log]"].textContent;
+const forcedPhases = ["onExit(Idle)", "commit CurrentState = Emergency", "onEnter(Emergency) immediately"];
+let priorForcedPhase = -1;
+for (const phase of forcedPhases) {
+  const nextForcedPhase = forcedTrace.indexOf(phase);
+  assert.ok(nextForcedPhase > priorForcedPhase, "forced-transition phase out of order or missing: " + phase);
+  priorForcedPhase = nextForcedPhase;
+}
+assert.match(forcedTrace, /TransitionTo\("Emergency"\)/);
+forceClick("[data-force-idle]");
+assert.equal(forceElements["[data-force-current]"].textContent, "Idle");
+assert.ok(forceCards[0].classes.has("is-active"));
+assert.match(forceElements["[data-force-log]"].textContent, /onExit\(Emergency\).*commit CurrentState = Idle.*onEnter\(Idle\) immediately/);
+console.log("PASS: forced TransitionTo bypasses condition evaluation and enters the target immediately.");
