@@ -53,6 +53,43 @@
   });
   render("Ready. Request a state change, then advance the host-controlled tick.");
 
+
+  // A separate teaching model for FSMHandle.TransitionTo(string).
+  const forceRoot = document.querySelector("[data-fsm-force-demo]");
+  if (forceRoot) {
+    const forceCards = [...forceRoot.querySelectorAll("[data-force-state]")];
+    const forceCurrent = forceRoot.querySelector("[data-force-current]");
+    const forceLog = forceRoot.querySelector("[data-force-log]");
+    const forceToEmergency = forceRoot.querySelector("[data-force-emergency]");
+    const forceToIdle = forceRoot.querySelector("[data-force-idle]");
+    let forceState = "Idle";
+
+    function renderForced(message) {
+      forceCards.forEach(card => {
+        const active = card.dataset.forceState === forceState;
+        card.classList.toggle("is-active", active);
+        card.setAttribute("aria-current", active ? "step" : "false");
+      });
+      forceCurrent.textContent = forceState;
+      forceLog.textContent = message;
+    }
+
+    function forceTransition(target) {
+      if (target === forceState) {
+        renderForced("Already in " + forceState + ". No transition was requested.");
+        return;
+      }
+      const previous = forceState;
+      const phases = ["onExit(" + previous + ")", "commit CurrentState = " + target, "onEnter(" + target + ") immediately"];
+      forceState = target;
+      renderForced("FSMHandle.TransitionTo(\"" + target + "\") · " + phases.join(" → "));
+    }
+
+    forceToEmergency.addEventListener("click", () => forceTransition("Emergency"));
+    forceToIdle.addEventListener("click", () => forceTransition("Idle"));
+    renderForced("Ready. A direct TransitionTo call bypasses transition conditions and enters its target immediately.");
+  }
+
   
   // A separate conceptual model: one definition, independent instances, one host-driven group.
   const groupRoot = document.querySelector("[data-fsm-instances]");
