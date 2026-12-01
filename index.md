@@ -96,7 +96,7 @@ title: FSM_API — Behavior, made visible
     </div>
     <div class="fsm-log" data-instance-log role="status" aria-live="polite">All three instances are Closed. Change any context request, then let the host advance the group.</div>
   </section>
-  <p class="fsm-note">This is a browser-side conceptual teaching model, not the .NET runtime executing in the page and not a benchmark. It illustrates one shared definition with separate instance/context state. A request changes only that instance's context; a host tick processes the group. As in the LightSwitch model, entry into a newly selected state is deferred until the next tick.</p>
+  <p class="fsm-note">This is a browser-side conceptual teaching model, not the .NET runtime executing in the page and not a benchmark. It illustrates one shared definition with separate instance/context state. A request changes only that instance's context; a host tick processes the group. As in the LightSwitch model, entry into a newly selected state is deferred until the next tick. For the actual .NET contract, inspect <a href="https://github.com/TrentBest/FSM_API/blob/feature/fsm-api-pages-lab/FSM_API/FSM_API.Create.cs#L134">CreateInstance</a> and the <a href="https://github.com/TrentBest/FSM_API/blob/feature/fsm-api-pages-lab/Tests/FSM_API_Engine_Tests.cs#L153">shared-definition isolation regression test</a>, which verifies that two handles reference one definition while retaining distinct contexts and independently changing current states.</p>
 
   <div class="fsm-section-kicker">03 / Put the numbers on the table</div>
   <div class="fsm-bench">
