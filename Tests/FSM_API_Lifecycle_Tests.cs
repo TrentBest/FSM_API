@@ -79,6 +79,36 @@ namespace TheSingularityWorkshop.FSM_API.Tests
         /// 
         /// </summary>
         [Test]
+        public void ForcedTransition_ExitsCurrentState_AndEntersTargetImmediately_WithoutCondition()
+        {
+            FsmApi.Create.CreateFiniteStateMachine("ForcedTransitionLifecycle", 0, "ForcedTransitionTests")
+                .State("StateA",
+                    _ => _executionLog.Add("Enter_A"),
+                    _ => _executionLog.Add("Update_A"),
+                    _ => _executionLog.Add("Exit_A"))
+                .State("StateB",
+                    _ => _executionLog.Add("Enter_B"),
+                    _ => _executionLog.Add("Update_B"),
+                    _ => _executionLog.Add("Exit_B"))
+                .WithInitialState("StateA")
+                .Transition("StateA", "StateB", _ => false)
+                .BuildDefinition();
+
+            var handle = FsmApi.Create.CreateInstance(
+                "ForcedTransitionLifecycle", new MockContext(), "ForcedTransitionTests");
+
+            // Enter the initial state first; then isolate the forced-transition trace.
+            handle.Update("ForcedTransitionTests");
+            _executionLog.Clear();
+
+            handle.TransitionTo("StateB");
+
+            Assert.That(handle.CurrentState, Is.EqualTo("StateB"));
+            Assert.That(handle.HasEnteredCurrentState, Is.True);
+            Assert.That(_executionLog, Is.EqualTo(new[] { "Exit_A", "Enter_B" }));
+        }
+
+        [Test]
         public void Verify_Glitch_Regression_InitialState_Logic_Not_Called_On_Second_State()
         {
             // This test explicitly targets the specific bug you mentioned:
