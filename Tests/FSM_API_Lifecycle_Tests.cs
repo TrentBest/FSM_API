@@ -35,6 +35,17 @@ namespace TheSingularityWorkshop.FSM_API.Tests
         }
 
         /// <summary>
+        /// Reset registered instances after each test. Their exit callbacks may
+        /// write to this fixture's execution log, so cleanup must happen before
+        /// the next test replaces that log in Setup.
+        /// </summary>
+        [TearDown]
+        public void TearDown()
+        {
+            FsmApi.Internal.ResetAPI(true);
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         [Test]
@@ -145,7 +156,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests
         }
 
        
-
+ 
         // Simple Mock Context for valid arguments
         private class MockContext : IStateContext
         {
