@@ -165,9 +165,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Engine
             var firstHandle = FsmApi.Create.CreateInstance("SharedDoor", firstContext);
             var secondHandle = FsmApi.Create.CreateInstance("SharedDoor", secondContext);
 
-            Assert.That(FsmApi.Interaction.GetFSMDefinition("SharedDoor"),
-                Is.SameAs(FsmApi.Interaction.GetFSMDefinition("SharedDoor")),
-                "Both handles must be registered from the same shared definition.");
+            Assert.That(firstHandle.Definition, Is.SameAs(secondHandle.Definition),
+                "Both handles must reference the same shared definition.");
             Assert.That(firstHandle.Context, Is.SameAs(firstContext));
             Assert.That(secondHandle.Context, Is.SameAs(secondContext));
             Assert.That(firstHandle, Is.Not.SameAs(secondHandle));
