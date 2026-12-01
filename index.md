@@ -46,6 +46,20 @@ title: FSM_API — Behavior, made visible
   <p class="fsm-note">This browser-side teaching model is not the .NET runtime executing in your browser. It demonstrates the documented lifecycle boundary: input can update context, but the host decides when processing advances. A successful transition exits the old state on that tick; entry into the new state is deferred until the next tick.</p>
 
 
+  <div class="fsm-section-kicker">01b / Override the path</div>
+  <section class="fsm-demo" data-fsm-force-demo aria-label="Interactive forced transition demonstration">
+    <div class="fsm-demo-head"><span class="fsm-live">Direct instance control</span><span class="fsm-status">A deliberate escape hatch.</span></div>
+    <div class="fsm-machine" aria-label="Forced transition between Idle and Emergency">
+      <div class="fsm-state is-active" data-force-state="Idle" aria-current="step"><strong>IDLE</strong><small>Normal operation</small></div>
+      <div class="fsm-transition"><span class="fsm-arrow" aria-hidden="true">⇄</span><span>direct command</span><small>conditions bypassed</small></div>
+      <div class="fsm-state" data-force-state="Emergency" aria-current="false"><strong>EMERGENCY</strong><small>Immediate override</small></div>
+    </div>
+    <div class="fsm-controls" aria-label="Forced transition controls"><button class="primary" type="button" data-force-emergency>Force Emergency</button><button type="button" data-force-idle>Force Idle</button></div>
+    <div class="fsm-readout"><div><span>Current state</span><strong data-force-current>Idle</strong></div><div><span>Transition rule</span><strong>Bypassed</strong></div><div><span>Target entry</span><strong>Immediate</strong></div></div>
+    <div class="fsm-log" data-force-log role="status" aria-live="polite">Ready. A direct TransitionTo call bypasses transition conditions and enters its target immediately.</div>
+  </section>
+  <p class="fsm-note">This browser-side teaching model illustrates <code>FSMHandle.TransitionTo(string)</code>; it is not the .NET runtime executing in your browser. Unlike a condition-driven tick, a forced transition calls the current state's exit action, commits the target state, and invokes the target's entry action immediately. Use it deliberately: it bypasses the definition's normal transition conditions. <a href="https://github.com/TrentBest/FSM_API/blob/development/FSM_API/FSMHandle.cs">Inspect FSMHandle source</a> · <a href="https://github.com/TrentBest/FSM_API/blob/development/FSM_API/FSM.cs">Inspect forced-transition implementation</a>.</p>
+
   <div class="fsm-section-kicker">02 / One definition · Many independent lives</div>
   <section class="fsm-instances" data-fsm-instances aria-label="Shared FSM definition with independent instances">
     <div class="fsm-instances-heading">
