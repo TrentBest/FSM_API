@@ -13,24 +13,16 @@
 [![Build Status](https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/dotnet.yml?branch=development&style=flat-square&logo=github)](https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml?query=branch%3Adevelopment)
 [![Code Coverage](https://codecov.io/gh/TrentBest/FSM_API/graph/badge.svg)](https://codecov.io/gh/TrentBest/FSM_API)
 
-## FSM_API 2.0.0 development progress
+## FSM_API 2.0.0 development and release readiness
 
-**Estimated readiness: 42%** · Last weighted estimate (pre-migration) · Updated 2026-11-13
+The 2.0 API is under development on `development`; it is **not the published NuGet API**. The published package remains **1.0.13**. A previous weighted readiness estimate predates the FsmApi migration and is no longer a reliable current measurement, so this README does not present a percentage.
 
-The 2.0.0 scope is organized around the public **Create**, **Interact**, **Transfer**, and **Error** modules. The overall score also accounts for cross-cutting parity, identity, verification, performance, Workshop-grade documentation, and release governance. It is not code coverage, file count, or a release date.
+Use the linked, evidence-based gates as the source of truth:
 
-| Workstream | Weight | Estimated completion | Weighted contribution |
-| :-- | --: | --: | --: |
-| Create module and public construction contract | 12% | 50% | 6.00 points |
-| Interact module and runtime lifecycle | 18% | 40% | 7.20 points |
-| Error module and diagnostic policy | 10% | 55% | 5.50 points |
-| String/integer behavioral parity | 15% | 45% | 6.75 points |
-| Identity, compiler bridge, and storage contract | 10% | 60% | 6.00 points |
-| Tests, CI, target frameworks, and package validation | 12% | 55% | 6.60 points |
-| Reproducible performance evidence | 8% | 10% | 0.80 points |
-| Workshop documentation and learning system | 10% | 20% | 2.00 points |
-| Branch reconciliation and release governance | 5% | 20% | 1.00 point |
-| **Weighted total** | **100%** |  | **41.85 → 42%** |
+- [2.0.0 readiness gates](Documentation/FSM_API_2.0.0_READINESS.md) — implementation, verification, compatibility, performance, documentation, and release requirements.
+- [Public API contract](Documentation/FSM_API_2.0.0_PUBLIC_API_CONTRACT.md) — intended consumer surface and version boundary.
+- [API traceability map](Documentation/API_TRACEABILITY_2.0.0.md) — public members linked to implementation and tests.
+- [Benchmarking contract](Documentation/Performance/BenchmarkingContract.md) — reproducible workload identity and performance evidence.
 
 ### Public API target
 
@@ -43,23 +35,11 @@ FsmApi.Create.CreateFiniteStateMachine();
 FsmApi.Interact.Update("Update");
 ```
 
-The public entry point is `FsmApi`. The established library namespace contains the authoritative implementation and exposes `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer` modules. The concise `FSM_API` namespace also exposes `FsmApi` for consumers who prefer `using FSM_API;`; its interaction module is named `Interact`. Both surfaces forward to the same string-backed and integer-backed runtimes. The two runtime registries remain independent; conversion occurs only through `FsmApi.Transfer`. The Error facade forwards the shared string-backed diagnostic system and integer-backed diagnostic snapshots/reset operations. Full diagnostic-policy parity and exception-path semantics remain under audit. See the [2.0 public API and Workshop documentation contract](Documentation/FSM_API_2.0.0_PUBLIC_API_CONTRACT.md).
+The public entry point is `FsmApi`. The established library namespace contains the authoritative implementation and exposes `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer` modules. The concise `FSM_API` namespace also exposes `FsmApi` for consumers who prefer `using FSM_API;`; its interaction module is named `Interact`.
 
-**Version boundary:** the `FsmApi` surface described here is the 2.0 development API. The currently published NuGet 1.x package remains on the legacy `FSM_API` entry point until an explicitly authorized 2.0 release. Examples in the 1.x sections below are retained as historical/current-package guidance.
+The string-backed and integer-backed runtime registries are independent. Conversion is explicit through `FsmApi.Transfer`; definition transfer does not move live instances. The Error facade forwards the shared string-backed diagnostic system and integer-backed diagnostic snapshots/reset operations. Full diagnostic-policy parity and exception-path semantics remain under audit. See the [2.0 public API and Workshop documentation contract](Documentation/FSM_API_2.0.0_PUBLIC_API_CONTRACT.md).
 
-### What moves the estimate
-
-- **Create:** the original string-backed implementation is now the authoritative `FsmApi` entry point; integer-backed creation remains a distinct runtime surface. Full parity and identity guarantees remain open.
-- **Interact:** update, transition, scheduling, lifecycle, mutation, and destruction semantics still require complete cross-representation parity evidence.
-- **Error:** diagnostics, thresholds, exception paths, and explicit shutdown behavior must be coherent and testable.
-- **String/integer parity:** every supported string capability must have an equivalent integer-backed capability, demonstrated by equivalent observable traces—not merely by the presence of two implementations.
-- **Identity:** deterministic IDs, reverse diagnostic mappings, and storage/versioning boundaries must be explicit.
-- **Verification:** the latest current-development validation [run #992](https://github.com/TrentBest/FSM_API/actions/runs/43697312085) completed successfully with **489 passed, 0 failed, 0 skipped** on .NET 10. The package artifact and documentation artifact were generated, documentation links validated, and Codecov upload succeeded. The conditional Sith and NuGet publication jobs were skipped. This validates the current head only; it does not close the broader parity or release gates.
-- **Performance:** a reproducible equivalent benchmark suite and historical evidence are still required; no speedup is claimed.
-- **Workshop documentation:** existing material is treated as a substantial first draft. The 2.0 pass must elevate it into an implementation-linked learning and reference system with accurate API docs, executable examples, conceptual models, diagrams, operational truth, and maintenance rules.
-- **Release governance:** preserve unique branch work and reconcile history before reducing the repository to `master` and `development`.
-
-The 42% score and module percentages below are the last weighted estimate from before the FsmApi migration; they have not yet been recalculated and must not be read as a current measurement of this commit. The SVG is a compact view of that baseline estimate. Recalculate the score, bars, and table together when the remaining parity, performance, and Workshop documentation evidence is assessed. 100% means all release gates are evidenced and ready for owner review; it does **not** authorize publication.
+**Version boundary:** the `FsmApi` surface described here is the 2.0 development API. The currently published NuGet 1.x package remains on its legacy entry point until an explicitly authorized 2.0 release. The examples in the 1.x sections below are published-package guidance.
 
 ---
 
@@ -89,18 +69,15 @@ Your application owns the object and its data
 
 ## 🟦 02 — What does FSM_API do?
 
-| Capability                       | Description                                                                                                                                                                                                                                                                                                                                                                                                       |
-| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔄 **Deterministic State Logic** | Effortlessly define **predictable state changes** based on **dynamic conditions** or **explicit triggers**, ensuring your application's behavior is consistent and, where applicable, **mathematically provable**. Ideal for complex workflows and reliable automation. |
-| 🎭 **Context-Driven Behavior** | Your FSM logic directly operates on **any custom C\\# object (POCO)** that implements `IStateContext`. This enables **clean separation of concerns** (logic vs. data) and allows domain experts (e.g., BIM specifiers) to define behavior patterns that developers then implement. |
-| 🧪 **Flexible Update Control** | Choose how FSMs are processed: **event-driven**, **tick-based** (every N frames), or **manual**. This adaptability means it's perfect for **real-time systems, background processes, or even complex user interactions** within your application's loop. |
-| 🧯 **Robust Error Escalation** | Benefit from **per-instance and per-definition error tracking**, providing immediate insights to prevent runaway logic or invalid states **without crashing your application**. Critical for long-running services and mission-critical software. |
-| 🔁 **Runtime Redefinition** | Adapt your application on the fly! FSM definitions can be **redefined while actively running**, enabling **dynamic updates, live patching, and extreme behavioral variation** without recompilation or downtime. Perfect for highly configurable systems. |
-| 🎯 **Lightweight & Performant** | Engineered for **minimal memory allocations** and **optimized performance**, ensuring your FSMs are efficient even in demanding enterprise or simulation scenarios. No overhead, just pure C# power. |
-| ✅ **Easy to Unit Test** | The inherent **decoupling of FSM logic from context data** ensures your state machines are **highly testable in isolation**, leading to more robust and reliable code with simplified unit testing. |
-| 💯 **Mathematically Provable** | With clearly defined states and transitions, the FSM architecture lends itself to **formal verification and rigorous analysis**, providing a strong foundation for high-assurance systems where correctness is paramount. |
-| 🤝 **Collaborative Design** | FSMs provide a **visual and structured way to define complex behaviors**, fostering better communication between developers, designers, and domain experts, and enabling less code-savvy individuals to contribute to core logic definitions. |
-| 🧩 Host Neutral | Designed as a pure C# runtime with no engine-specific dependency. |
+| Capability | Description |
+| :-- | :-- |
+| **Explicit transition logic** | Define named states, transition conditions, and actions so behavior changes are represented as inspectable rules rather than scattered conditionals. |
+| **Application-owned context** | Bind an FSM instance to an application-owned `IStateContext`; the library models behavior without taking ownership of domain data. |
+| **Host-controlled processing** | Let the application choose when processing groups are updated. Scheduling and lifecycle integration remain part of the host application's design. |
+| **Shared definitions, independent instances** | Reuse a definition across instances while each handle retains its own context and current-state lifecycle. |
+| **Observable lifecycle and diagnostics** | Inspect lifecycle behavior through callbacks and tests. Diagnostic policy and cross-runtime parity remain explicit verification work for 2.0. |
+| **Measurable performance** | Evaluate performance with workload-specific benchmarks and recorded environments. No universal overhead or speed claim is implied. |
+| **Framework neutral** | Use the C# library without requiring a game engine, UI framework, web host, or other Workshop project. |
 
 ---
 
@@ -265,7 +242,7 @@ For academic interest or advanced debugging, the `FsmApi.Internal` namespace exp
 ### Core Components
 * **FsmBucket**: The atomic container holding an FSM Definition (`FSM`) and its active Instances (`List<FSMHandle>`).
 * **TickAll(group)**: The heart of the system. It iterates `FsmBucket`s, respects `ProcessRate`, and executes the logic cycle.
-* **Deferred Modifications**: To ensure thread safety on the main loop, structural changes (like destroying an FSM) are queued and executed only *after* the tick cycle completes.
+* **Deferred Modifications**: Structural changes (like destroying an FSM) are queued and executed only *after* the tick cycle completes, avoiding mutation of the active bucket during its processing pass. This is not a general thread-safety guarantee.
 
 ### Tick Cycle Logic
 A single tick performs at most one "Enter", one "Update", and one "Exit" operation to ensure deterministic execution time.
