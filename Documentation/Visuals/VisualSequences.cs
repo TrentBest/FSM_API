@@ -61,7 +61,7 @@ public static class VisualSequences
         scene.Child("svg-defs", "definitions", defs => defs
             .Child("svg-marker", "arrowhead", marker => marker
                 .Property("refX", "5").Property("refY", "5").Property("markerWidth", "4")
-                .Property("markerHeight", "4").Property("orient", "auto")
+                .Property("markerHeight", "4").Property("viewBox", "0 0 10 10").Property("orient", "auto")
                 .Child("svg-polygon", "arrowhead-shape", polygon => polygon
                     .Property("points", "0,0 10,5 0,10").Property("fill", "#ffcf86"))));
         scene.Child("svg-circle", "s1", n => n
@@ -113,7 +113,7 @@ public static class VisualSequences
             .Property("x1", "35").Property("y1", "28").Property("x2", "65").Property("y2", "28")
             .Property("stroke", "#ffcf86").Property("stroke-width", "0.8"));
         scene.Child("svg-circle", "active-marker", n => n
-            .Property("cx", "27").Property("cy", "28").Property("r", "2")
+            .Property("cx", "73").Property("cy", "28").Property("r", "2")
             .Property("fill", "#ffcf86").Property("stroke", "#fff1ce").Property("stroke-width", "0.35")
             .Child("svg-animate", "traverse-edge", a => a
                 .Property("attributeName", "cx").Property("values", "27;73")
