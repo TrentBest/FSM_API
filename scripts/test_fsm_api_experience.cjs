@@ -238,4 +238,7 @@ forceClick("[data-force-idle]");
 assert.equal(forceElements["[data-force-current]"].textContent, "Idle");
 assert.ok(forceCards[0].classes.has("is-active"));
 assert.match(forceElements["[data-force-log]"].textContent, /onExit\(Emergency\).*commit CurrentState = Idle.*onEnter\(Idle\) immediately/);
-console.log("PASS: forced TransitionTo bypasses condition evaluation and enters the target immediately.");
+forceClick("[data-force-idle]");
+assert.equal(forceElements["[data-force-current]"].textContent, "Idle");
+assert.match(forceElements["[data-force-log]"].textContent, /onExit\(Idle\).*commit CurrentState = Idle.*onEnter\(Idle\) immediately/, "same-state forced transition must run the full lifecycle");
+console.log("PASS: forced TransitionTo bypasses condition evaluation and runs exit/commit/entry for different-state and same-state targets.");
