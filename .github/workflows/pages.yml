@@ -25,6 +25,7 @@ on:
       - "FSM_API/**/*.csproj"
       - "api/**"
       - "scripts/validate_doc_links.py"
+      - "scripts/test_fsm_api_experience.cjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
