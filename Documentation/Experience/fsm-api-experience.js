@@ -75,10 +75,6 @@
     }
 
     function forceTransition(target) {
-      if (target === forceState) {
-        renderForced("Already in " + forceState + ". No transition was requested.");
-        return;
-      }
       const previous = forceState;
       const phases = ["onExit(" + previous + ")", "commit CurrentState = " + target, "onEnter(" + target + ") immediately"];
       forceState = target;
