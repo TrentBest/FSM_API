@@ -14,7 +14,7 @@ title: FSM_API — Behavior, made visible
       <a href="https://github.com/TrentBest/FSM_API/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/pages.yml?branch=development&label=Pages%20pipeline" alt="Pages pipeline status"></a>
       <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API"><img src="https://img.shields.io/nuget/v/TheSingularityWorkshop.FSM_API?label=published%20NuGet" alt="Published NuGet version"></a>
     </div>
-    <p class="fsm-note">You are in the Workshop's <strong>Behavior Laboratory</strong>. Follow behavior into its owning implementation and tests, or <a href="https://trentbest.github.io/StoryBuilder/">return to the StoryBuilder Archive</a> to continue the shared Workshop journey. For measured workload evidence, visit the <a href="https://trentbest.github.io/FSM_API_Benchmark/">Performance Laboratory</a>.</p>
+    <p class="fsm-note">You are in the Workshop's <strong>Behavior Laboratory</strong>. Follow behavior into its owning implementation and tests, or <a href="https://trentbest.github.io/StoryBuilder/">return to the StoryBuilder Archive</a> to continue the shared Workshop journey. For measured workload evidence, inspect the <a href="https://github.com/TrentBest/FSM_API_Benchmark">Performance Laboratory source repository</a>.</p>
   </header>
 
   <section class="fsm-proof-strip" aria-label="Current evidence snapshot">
