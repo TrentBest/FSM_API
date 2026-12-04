@@ -13,6 +13,7 @@ on:
       - "api/**"
       - "scripts/validate_doc_links.py"
       - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/validate_pages_workflow.py"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [development]
@@ -54,6 +55,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Validate Pages deployment contract
+        run: python3 scripts/validate_pages_workflow.py
 
       - name: Validate interactive experience JavaScript
         run: node --check Documentation/Experience/fsm-api-experience.js
