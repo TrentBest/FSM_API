@@ -393,10 +393,21 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             var context = new TestContext { IsValid = false };
             var handle = FsmApi.Create.CreateInstance(_testFsmName, context, _testProcessingGroup);
 
-            // Successful handle construction initializes the caller-owned execution gate.
-            Assert.That(context.IsValid, Is.True);
-
+            // Creation must preserve the caller's execution gate.
+            Assert.That(context.IsValid, Is.False);
+            Assert.That(handle.IsValid, Is.False);
             FsmApi.Interaction.Update(_testProcessingGroup);
+
+            Assert.That(enterCount, Is.Zero);
+            Assert.That(updateCount, Is.Zero);
+            Assert.That(guardCount, Is.Zero);
+            Assert.That(handle.IsDestroyed, Is.False);
+            Assert.That(handle.Context, Is.SameAs(context));
+            Assert.That(FsmApi.Internal.GetAllFsmHandles(), Does.Contain(handle));
+
+            context.IsValid = true;
+            FsmApi.Interaction.Update(_testProcessingGroup);
+
             Assert.That(enterCount, Is.EqualTo(1));
             Assert.That(updateCount, Is.EqualTo(1));
             Assert.That(guardCount, Is.EqualTo(1));
@@ -410,6 +421,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             Assert.That(handle.IsDestroyed, Is.False);
             Assert.That(handle.CurrentState, Is.EqualTo("StateA"));
             Assert.That(handle.Context, Is.SameAs(context));
+            Assert.That(FsmApi.Internal.GetAllFsmHandles(), Does.Contain(handle));
 
             context.IsValid = true;
             FsmApi.Interaction.Update(_testProcessingGroup);
@@ -418,6 +430,36 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Interaction
             Assert.That(updateCount, Is.EqualTo(2));
             Assert.That(guardCount, Is.EqualTo(2));
             Assert.That(handle.IsDestroyed, Is.False);
+        }
+
+        [Test]
+        public void DestroyingOneHandleDoesNotInvalidateSharedCallerContextOrOtherHandle()
+        {
+            var updateCount = 0;
+
+            FsmApi.Create.CreateFiniteStateMachine(_testFsmName, -1, _testProcessingGroup)
+                .State("StateA", null, _ => updateCount++, null)
+                .WithInitialState("StateA")
+                .BuildDefinition();
+
+            var sharedContext = new TestContext();
+            var firstHandle = FsmApi.Create.CreateInstance(_testFsmName, sharedContext, _testProcessingGroup);
+            var secondHandle = FsmApi.Create.CreateInstance(_testFsmName, sharedContext, _testProcessingGroup);
+
+            FsmApi.Interaction.Update(_testProcessingGroup);
+            Assert.That(updateCount, Is.EqualTo(2));
+
+            FsmApi.Interaction.DestroyInstance(firstHandle);
+
+            Assert.That(firstHandle.IsDestroyed, Is.True);
+            Assert.That(secondHandle.IsDestroyed, Is.False);
+            Assert.That(sharedContext.IsValid, Is.True);
+            Assert.That(secondHandle.Context, Is.SameAs(sharedContext));
+            Assert.That(FsmApi.Internal.GetAllFsmHandles(), Does.Contain(secondHandle));
+            Assert.That(FsmApi.Internal.GetAllFsmHandles(), Does.Not.Contain(firstHandle));
+
+            FsmApi.Interaction.Update(_testProcessingGroup);
+            Assert.That(updateCount, Is.EqualTo(3));
         }
 
         [Test]
