@@ -13,6 +13,8 @@
   const initial = { state: "Off", requested: "Off", tick: 0, entryPending: true };
   let model = { ...initial };
   function render(message) {
+    // Alternate the host-pulse phase so the transition conduit visibly responds to each tick.
+    root.setAttribute("data-host-pulse", String(model.tick % 2));
     cards.forEach(card => {
       const active = card.dataset.state === model.state;
       card.classList.toggle("is-active", active);
