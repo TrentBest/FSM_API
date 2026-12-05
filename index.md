@@ -17,6 +17,16 @@ body{background:radial-gradient(ellipse at 78% 4%,#25365b 0,transparent 38%),rad
 .fsm-action:hover{transform:translateY(-2px);box-shadow:0 8px 28px #72dce833}
 .fsm-meta{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;margin-top:1.7rem;color:#a9bfd0;font:600 .75rem/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
 .fsm-meta b{color:#dffbff}
+.fsm-live{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .8rem;margin:1.15rem 0 0;padding:.8rem 1rem;border:1px solid #34516b;border-radius:10px;background:#091321cc}
+.fsm-live-label{font:700 .68rem ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#a9bfd0}
+.fsm-live a{display:inline-flex;align-items:center}
+.fsm-live img{height:20px;max-width:100%}
+.fsm-connections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.fsm-connection{display:block;padding:1rem;border:1px solid #334c68;border-radius:10px;background:#0d1828;color:#e4f6ff!important;text-decoration:none!important}
+.fsm-connection strong{display:block;color:#eff8ff}
+.fsm-connection small{display:block;margin-top:.35rem;color:#9fb4c9;line-height:1.45}
+@media(max-width:850px){.fsm-connections{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fsm-connections{grid-template-columns:1fr}}
 .fsm-visual{margin:2.2rem 0 0;padding:1rem;border:1px solid #34516b;border-radius:16px;background:linear-gradient(140deg,#08111fdd,#101b30dd)}
 .fsm-visual svg{display:block;width:100%;height:auto;max-height:390px}
 .fsm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.4rem 0 2.5rem}
@@ -57,6 +67,12 @@ body{background:radial-gradient(ellipse at 78% 4%,#25365b 0,transparent 38%),rad
     <a class="fsm-action" href="https://github.com/TrentBest/FSM_API">Inspect the source ↗</a>
   </div>
   <div class="fsm-meta"><span><b>01</b> Define</span><span><b>02</b> Instantiate</span><span><b>03</b> Advance</span><span><b>04</b> Observe</span><span>Published line · 1.0.13</span><span>Next API line · 2.0 in development</span></div>
+  <div class="fsm-live" aria-label="Live repository evidence">
+    <span class="fsm-live-label">Live evidence · development</span>
+    <a href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml"><img src="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml/badge.svg?branch=development" alt="FSM_API development build status"></a>
+    <a href="https://github.com/TrentBest/FSM_API/actions/workflows/pages.yml"><img src="https://github.com/TrentBest/FSM_API/actions/workflows/pages.yml/badge.svg?branch=development" alt="FSM_API Pages build status"></a>
+    <a href="https://github.com/TrentBest/FSM_API/actions">Inspect workflow evidence ↗</a>
+  </div>
   <div class="fsm-visual">
     <div class="fsm-eyebrow">A system made observable</div>
     <svg viewBox="0 0 1100 340" role="img" aria-labelledby="fsm-diagram-title fsm-diagram-desc">
@@ -126,6 +142,19 @@ body{background:radial-gradient(ellipse at 78% 4%,#25365b 0,transparent 38%),rad
   <details class="fsm-details"><summary>I'm integrating FSM_API into an application</summary><p>Read the <a href="User%20Guide/04_FSM_Builder_Deep_Dive.html">builder deep dive</a>, <a href="User%20Guide/07_Error_Handling.html">error handling</a>, and <a href="ReadMe.html">package quick start</a>.</p></details>
   <details class="fsm-details"><summary>I need to understand performance and evidence</summary><p>Go to <a href="Benchmarking.html">benchmarking</a> and the <a href="Performance/BenchmarkingContract.html">benchmarking evidence contract</a>. No speedup is claimed without comparable measurements.</p></details>
   <details class="fsm-details"><summary>I need the complete generated API reference</summary><p>Open the <a href="TheSingularityWorkshop.FSM_API.html">namespace and type reference</a>. This is the exhaustive technical index; the experience above is the map into it.</p></details>
+</div>
+
+<div class="fsm-section">
+  <div class="fsm-eyebrow">Part of a larger instrument panel</div>
+  <h2>One Workshop. Distinct instruments.</h2>
+  <p>FSM_API is the behavioral foundation—not the whole application, authoring environment, simulation, or delivery system. The Workshop keeps those responsibilities in their owning repositories and connects them through explicit contracts.</p>
+  <div class="fsm-connections">
+    <a class="fsm-connection" href="https://github.com/TrentBest/AnyApp"><strong>AnyApp</strong><small>Application composition and host experience</small></a>
+    <a class="fsm-connection" href="https://github.com/TrentBest/StoryBuilder"><strong>StoryBuilder</strong><small>Authoring, narrative structure, and continuity</small></a>
+    <a class="fsm-connection" href="https://github.com/TrentBest/raWWar"><strong>raWWar</strong><small>A demanding simulation and experience proving ground</small></a>
+    <a class="fsm-connection" href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi"><strong>CiAi / ADP</strong><small>Evidence-led development and governed delivery</small></a>
+  </div>
+  <p>These are ecosystem waypoints, not a claim that every link represents a direct package dependency or a completed runtime integration. Follow each instrument's own evidence for its current state.</p>
 </div>
 
 <div class="fsm-foot">FSM_API · A foundational behavior system in The Singularity Workshop<br>Built to be inspected. Built to be tested. Built to become infrastructure.</div>
