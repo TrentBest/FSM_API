@@ -162,3 +162,14 @@ The 2.0.0 parity, diagnostics, identity, benchmark, and documentation gates rema
 The zero-warning result follows the test-project configuration cleanup committed in `3df3f031`; it removes XML documentation generation from the test fixture project while retaining library XML documentation. The test-project file matches the corresponding candidate branch file byte-for-byte. This is a validated build hygiene improvement, not a runtime behavior change.
 
 The live branch inventory remains subject to a fresh audit. No branch deletion, merge to `master`, NuGet publication, or Pages deployment was performed. The 2.0.0 parity, diagnostics, identity, benchmark, and documentation release gates remain open.
+
+
+## Integer-runtime integration review — 2026-12-05
+
+PR [#42](https://github.com/TrentBest/FSM_API/pull/42), head `cb81e27062e30d5f0d2022cfb0aa4b0af3ceebb9`, remains **open and draft**, targeting `development`. A fresh compare reports **138 commits ahead / 33 behind** `development`; this is a larger behind-count than the prior 28-commit snapshot. The PR has no submitted reviews and no inline review threads at this check.
+
+Exact-head validation remains successful: [.NET run #1109](https://github.com/TrentBest/FSM_API/actions/runs/45571547836) built all configured library target frameworks and passed **558 .NET 10 tests, 0 failed, 0 skipped, 0 warnings, 0 errors**; documentation generation passed; package artifact generation passed; NuGet publication was skipped. [Pages PR run #27](https://github.com/TrentBest/FSM_API/actions/runs/45571548166) built and uploaded its Pages artifact; deployment was skipped for the PR event. The optional GUI.SVG generator checkout was skipped because `Documentation/Visuals/FsmApiVisuals.csproj` is not present in this candidate snapshot.
+
+The candidate changes both the string-backed and integer-backed schedulers/handles, as well as facade, diagnostics, documentation, and a substantial set of regression tests. Its integer runtime adds tick-boundary registration/move queues, callback re-entrancy gates, lifecycle finalization, definition rebinding, and direct-array capacity checks. The PR description also claims integer per-handle movement and facade parity. These are material contract changes, not a narrow re-registration patch.
+
+**Disposition: keep draft; do not merge wholesale.** The candidate is now 33 commits behind development, and the successful exact-head run predates the current development baseline. Reconcile the 33 intervening development commits and rerun validation against the reconciled candidate before any integration decision. Continue explicit parity review of string/integer lifecycle, error thresholds, callback exceptions, re-entrancy, movement, and invalid replacement recovery. No runtime code was ported from this candidate in this review; no merge, release, publication, deployment, or branch deletion was performed.
