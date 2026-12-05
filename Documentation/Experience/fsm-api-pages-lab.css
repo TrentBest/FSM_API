@@ -218,3 +218,39 @@
   55% { transform: scale(1.24); opacity:1; }
   100% { transform: scale(1); opacity:1; }
 }
+
+
+/* Let the State Foundry own the page frame instead of presenting inside DocFX chrome. */
+body:has(.fsm-foundry) {
+  min-height: 100vh;
+  background: #07111f;
+}
+body:has(.fsm-foundry) #wrapper > header,
+body:has(.fsm-foundry) #wrapper > footer {
+  display: none;
+}
+body:has(.fsm-foundry) .container.body-content {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+body:has(.fsm-foundry) .article.row.grid {
+  margin: 0;
+}
+body:has(.fsm-foundry) .article.row.grid > .col-md-10 {
+  width: 100%;
+  padding: 0;
+}
+body:has(.fsm-foundry) .article.row.grid > .hidden-sm.col-md-2 {
+  display: none;
+}
+body:has(.fsm-foundry) article.content.wrap {
+  padding: 0;
+}
+body:has(.fsm-foundry) .fsm-foundry {
+  min-height: 100vh;
+  max-width: none;
+  border-right: 0;
+  border-left: 0;
+  border-radius: 0;
+}
