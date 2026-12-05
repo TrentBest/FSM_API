@@ -281,7 +281,6 @@ console.log("PASS: forced TransitionTo bypasses condition evaluation and runs ex
 const landingPage = fs.readFileSync("index.md", "utf8");
 const stylesheetPath = "Documentation/Experience/fsm-api-pages-lab.css";
 assert.ok(landingPage.includes('<link rel="stylesheet" href="' + stylesheetPath + '">'), "landing page must declare its experience stylesheet");
-assert.ok(stylesheetMatch, "landing page must declare its experience stylesheet");
 assert.ok(fs.existsSync(stylesheetPath), "landing page stylesheet must exist: " + stylesheetPath);
 const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
 assert.ok(landingPage.includes("<h1>The State Foundry</h1>"), "landing page should present the State Foundry identity");
