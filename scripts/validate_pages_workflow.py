@@ -29,6 +29,10 @@ checks = {
         r".*?^          path: _site$",
         workflow,
     ),
+    "every standalone HTML page receives the shared Jazz Hands identity": re.search(
+        r"(?m)^      - name: Stamp Jazz Hands onto every published HTML page$",
+        workflow,
+    ),
     "deployment is gated to explicit manual dispatch on development": re.search(
         r"(?m)^    if: github\.event_name == 'workflow_dispatch' "
         r"&& github\.ref == 'refs/heads/development' "
