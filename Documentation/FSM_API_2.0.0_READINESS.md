@@ -145,3 +145,20 @@ A fresh live GitHub branch search on 2026-12-04 returned **27 branches**: `devel
 This validation proves the current `development` commit builds, passes its 494-test .NET 10 suite, packages successfully as an artifact, and generates the documentation site. It does not establish complete string/integer parity, reproduce performance claims, validate every target framework at runtime, or authorize a 2.0.0 release.
 
 The 2.0.0 parity, diagnostics, identity, benchmark, and documentation gates remain open until independently evidenced. The 1.0.13 package version and all configured target frameworks remain unchanged. No merge to `master`, package publication, Pages deployment, or branch deletion was performed.
+
+
+## Validation update — 2026-12-05
+
+**Exact development commit:** `3df3f031404c1ed7418c222fb0aaa897b1d55b04`
+
+[.NET workflow run #1247](https://github.com/TrentBest/FSM_API/actions/runs/47494370961) completed successfully for this commit.
+
+- .NET 10 Release solution build: passed, **0 warnings and 0 errors**.
+- .NET 10 test suite: **494 passed, 0 failed, 0 skipped**.
+- NuGet package artifact generation and upload: passed; publication was skipped.
+- Documentation build and artifact upload: passed.
+- Sith policy job: skipped; this run does not establish exact-two-branch compliance.
+
+The zero-warning result follows the test-project configuration cleanup committed in `3df3f031`; it removes XML documentation generation from the test fixture project while retaining library XML documentation. The test-project file matches the corresponding candidate branch file byte-for-byte. This is a validated build hygiene improvement, not a runtime behavior change.
+
+The live branch inventory remains subject to a fresh audit. No branch deletion, merge to `master`, NuGet publication, or Pages deployment was performed. The 2.0.0 parity, diagnostics, identity, benchmark, and documentation release gates remain open.
