@@ -201,3 +201,20 @@
 .fsm-trust-card a:hover { color:#fff; }
 @media(max-width:760px) { .fsm-trust-rail { grid-template-columns:1fr 1fr; } }
 @media(max-width:540px) { .fsm-trust-rail { grid-template-columns:1fr; } }
+
+/* The lifecycle instrument changes pulse phase only when its host tick advances. */
+.fsm-demo-instrument[data-host-pulse="1"] .fsm-transition .fsm-arrow {
+  color: var(--fsm-green);
+  text-shadow: 0 0 18px rgba(135,224,178,.72);
+  animation: fsm-host-pulse .58s ease-out;
+}
+.fsm-demo-instrument[data-host-pulse="0"] .fsm-transition .fsm-arrow {
+  color: var(--fsm-cyan);
+  text-shadow: 0 0 14px rgba(89,216,237,.58);
+  animation: fsm-host-pulse .58s ease-out;
+}
+@keyframes fsm-host-pulse {
+  0% { transform: scale(.78); opacity:.48; }
+  55% { transform: scale(1.24); opacity:1; }
+  100% { transform: scale(1); opacity:1; }
+}
