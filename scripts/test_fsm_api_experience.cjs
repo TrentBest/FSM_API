@@ -279,9 +279,9 @@ console.log("PASS: forced TransitionTo bypasses condition evaluation and runs ex
 
 // Keep the rendered landing scene wired to its actual visual stylesheet.
 const landingPage = fs.readFileSync("index.md", "utf8");
-const stylesheetMatch = landingPage.match(/<link\\s+rel="stylesheet"\\s+href="([^"]+)"/);
+const stylesheetPath = "Documentation/Experience/fsm-api-pages-lab.css";
+assert.ok(landingPage.includes('<link rel="stylesheet" href="' + stylesheetPath + '">'), "landing page must declare its experience stylesheet");
 assert.ok(stylesheetMatch, "landing page must declare its experience stylesheet");
-const stylesheetPath = stylesheetMatch[1];
 assert.ok(fs.existsSync(stylesheetPath), "landing page stylesheet must exist: " + stylesheetPath);
 const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
 assert.ok(landingPage.includes("<h1>The State Foundry</h1>"), "landing page should present the State Foundry identity");
@@ -293,5 +293,5 @@ for (const trustLabel of ["ARTIFACT IDENTITY", "VALIDATION", "PUBLICATION BOUNDA
 for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".fsm-chamber", ".fsm-station", ".fsm-boundary-note"]) {
   assert.ok(stylesheet.includes(selector), "landing page stylesheet is missing required scene selector: " + selector);
 }
-assert.match(landingPage, /<script\\s+defer\\s+src="Documentation\\/Experience\\/fsm-api-experience\\.js"/, "landing page must load the tested experience controller");
+assert.ok(landingPage.includes('<script defer src="Documentation/Experience/fsm-api-experience.js"></script>'), "landing page must load the tested experience controller");
 console.log("PASS: landing page references an existing stylesheet with all required State Foundry scene styles and the tested controller.");
