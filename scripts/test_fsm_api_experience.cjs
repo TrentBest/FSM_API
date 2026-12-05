@@ -275,3 +275,17 @@ forceClick("[data-force-idle]");
 assert.equal(forceElements["[data-force-current]"].textContent, "Idle");
 assert.match(forceElements["[data-force-log]"].textContent, /onExit\(Idle\).*commit CurrentState = Idle.*onEnter\(Idle\) immediately/, "same-state forced transition must run the full lifecycle");
 console.log("PASS: forced TransitionTo bypasses condition evaluation and runs exit/commit/entry for different-state and same-state targets.");
+
+
+// Keep the rendered landing scene wired to its actual visual stylesheet.
+const landingPage = fs.readFileSync("index.md", "utf8");
+const stylesheetMatch = landingPage.match(/<link\\s+rel="stylesheet"\\s+href="([^"]+)"/);
+assert.ok(stylesheetMatch, "landing page must declare its experience stylesheet");
+const stylesheetPath = stylesheetMatch[1];
+assert.ok(fs.existsSync(stylesheetPath), "landing page stylesheet must exist: " + stylesheetPath);
+const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
+for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".fsm-chamber", ".fsm-station", ".fsm-boundary-note"]) {
+  assert.ok(stylesheet.includes(selector), "landing page stylesheet is missing required scene selector: " + selector);
+}
+assert.match(landingPage, /<script\\s+defer\\s+src="Documentation\\/Experience\\/fsm-api-experience\\.js"/, "landing page must load the tested experience controller");
+console.log("PASS: landing page references an existing stylesheet with all required State Foundry scene styles and the tested controller.");
