@@ -380,3 +380,12 @@ The permanent policy remains exactly `development` and `master`. This audit chan
 The one-file change on `chore/quiet-test-xml-doc-warnings` has now been ported to `development` in commit [`3df3f031`](https://github.com/TrentBest/FSM_API/commit/3df3f031404c1ed7418c222fb0aaa897b1d55b04). The `Tests/FSM_API.Tests.csproj` blob on development is identical to the candidate branch's file. Exact-commit [.NET run #1247](https://github.com/TrentBest/FSM_API/actions/runs/47494370961) confirms the outcome: 494 passed, 0 failed, 0 skipped, **0 build warnings**, 0 errors; documentation build also passed. The NuGet artifact was generated but not published.
 
 This resolves the candidate branch's only file-content delta as an integration task. It does **not** by itself authorize deleting the branch: its remaining commits/PR references and current live ref must still be checked, and branch deletion remains owner-controlled. The Sith job was skipped in this run, so branch-policy compliance is not implied.
+
+
+## PR #42 follow-up — exact-head and divergence refresh — 2026-12-05
+
+The active integer-runtime candidate remains [PR #42](https://github.com/TrentBest/FSM_API/pull/42), open and draft at head `cb81e27062e30d5f0d2022cfb0aa4b0af3ceebb9`. Fresh compare against `development` reports **138 ahead / 33 behind** (the prior snapshot said 138 / 28). The PR has no submitted reviews and no inline review threads at this check.
+
+Exact-head [.NET run #1109](https://github.com/TrentBest/FSM_API/actions/runs/45571547836) passed all configured library target-framework builds and **558 .NET 10 tests**, with 0 failures, 0 skipped, 0 warnings, and 0 errors. Documentation generation passed; NuGet artifact generation passed; publication was skipped. Exact-head [Pages PR run #27](https://github.com/TrentBest/FSM_API/actions/runs/45571548166) built and uploaded the Pages artifact, while deployment was skipped as expected for a PR. The optional GUI.SVG checkout was skipped because the generator project is not present on this candidate snapshot.
+
+The candidate modifies both string and integer runtime scheduling/lifecycle code, facades, diagnostics, and extensive tests. **Keep PR #42 draft and do not merge wholesale.** The candidate is now 33 commits behind development, so its old green run is not validation of a reconciled candidate. Reconcile the intervening development commits and rerun full validation before deciding what to integrate. No candidate runtime code was ported in this review. No merge, publication, deployment, or branch deletion was performed.
