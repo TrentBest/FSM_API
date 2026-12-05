@@ -116,3 +116,32 @@ The detailed source/test map is maintained in [API_TRACEABILITY_2.0.0.md](API_TR
 The interaction-level transition APIs now route the reserved Any-State source to the dedicated Any-State transition collection. Removal uses the matching Any-State collection rather than searching only normal transitions. The public interaction add operation now delegates directly to the replacement-aware FSM definition method, so adding an existing source/destination pair replaces its condition as documented. Regression tests cover Any-State registration and execution, normal endpoint replacement, and Any-State removal.
 
 The first regression run exposed a remaining facade/modifier no-op; that failure was corrected before the successful 492-test run above. This change is limited to string-backed transition definition mutation; integer runtime behavior and package metadata were not changed.
+
+
+## Validation update — 2026-12-04
+
+**Exact development commit:** `843a2e6336ad5e553965db1b9d09370149087ed4`
+
+### Latest .NET validation
+
+[.NET workflow run #1245](https://github.com/TrentBest/FSM_API/actions/runs/47494027414) completed successfully for this commit.
+
+- Solution restore: passed.
+- Release solution build: passed, **0 errors** and **263 warnings**.
+- .NET 10 test suite: **494 passed, 0 failed, 0 skipped**.
+- NuGet package artifact: generated and uploaded as a workflow artifact.
+- Documentation job: completed successfully.
+- NuGet publication: skipped; no package was published.
+- Embedded Sith publication gate: skipped in this ordinary development validation.
+
+The separate [FSM_API Documentation Pages run #183](https://github.com/TrentBest/FSM_API/actions/runs/47494027231) also completed successfully: source-link validation, DocFX generation, generated-site verification, Jazz Hands stamping, and artifact upload all passed. The deployment job was skipped because no explicit deployment dispatch was requested.
+
+### Current branch-policy evidence
+
+A fresh live GitHub branch search on 2026-12-04 returned **27 branches**: `development`, `master`, and 25 additional branches. The exact-two-branch policy remains **NON-COMPLIANT**. The development-triggered Sith evaluation job completed, but badge publication is reserved for default-branch evaluations; no master change was made. See [BRANCH_RECONCILIATION.md](BRANCH_RECONCILIATION.md) for the current inventory, pairwise comparisons, and branch-by-branch review recommendations.
+
+### Scope and release boundary
+
+This validation proves the current `development` commit builds, passes its 494-test .NET 10 suite, packages successfully as an artifact, and generates the documentation site. It does not establish complete string/integer parity, reproduce performance claims, validate every target framework at runtime, or authorize a 2.0.0 release.
+
+The 2.0.0 parity, diagnostics, identity, benchmark, and documentation gates remain open until independently evidenced. The 1.0.13 package version and all configured target frameworks remain unchanged. No merge to `master`, package publication, Pages deployment, or branch deletion was performed.
