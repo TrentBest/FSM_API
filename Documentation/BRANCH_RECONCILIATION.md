@@ -327,3 +327,49 @@ Branch cleanup readiness is not the same as 2.0 publication authorization. The l
 ### Owner action
 
 Perform one batch deletion of the 16 exact refs above, then refresh the live branch API and verify that only `TrentBest/FSM_API:master` and `TrentBest/FSM_API:development` remain. Do not publish NuGet as part of branch cleanup.
+
+
+## Live repository audit — 2026-12-04
+
+**Live inventory:** GitHub branch search returned 27 branches: the two enduring branches plus 25 additional branches. This supersedes the 2026-10-25 baseline above. The Sith evidence file last evaluated at 2026-12-04T05:14:23Z recorded 26 branches and `NON-COMPLIANT`; the live search now returns 27, so the inventory has changed since that evaluation and the policy workflow should refresh its evidence.
+
+**Comparison method:** each additional branch was compared with `development` using GitHub's compare endpoint. Ahead/behind values are commit-ancestry counts, not counts of independently valuable changes. Changed-file counts describe the comparison response and do not establish that a branch should be merged or deleted. Every disposition below is a review recommendation only; no branch was deleted or merged.
+
+| Branch | Ahead / behind development | Changed files | Review disposition |
+|---|---:|---:|---|
+| `AddingUnitTests` | 2 / 858 | 5 | Inspect test and project-file changes before retirement. |
+| `HireMeFSMDemo` | 1 / 963 | 1 | Workflow-only; likely retirement candidate after checking its unique workflow change. |
+| `RefactoringToHashBacking` | 2 / 754 | 7 | Historical storage design; preserve as reference until its unique runtime changes are assessed. |
+| `WindowsFormsEditor` | 2 / 951 | 16 | Separate editor application; decide whether to archive its source separately before retiring the branch. |
+| `benchmark-contract-docs` | 1 / 368 | 1 | Inspect the single benchmark-contract change and port it if still authoritative. |
+| `chore/quiet-test-xml-doc-warnings` | 2 / 22 | 1 | Small test-project configuration change; compare with current warnings policy. |
+| `docs/benchmarking` | 3 / 747 | 3 | Review benchmark methodology and README claims; do not import stale measurements. |
+| `docs/fsm-api-theory-and-living-svg` | 225 / 28 | 48 | Preserve for theory, living-navigation, and visual-documentation reconciliation. |
+| `docs/readme-standard` | 4 / 708 | 3 | Review README/readiness changes against current source and evidence. |
+| `feature/fsm-api-2.0-next` | 24 / 754 | 64 | Duplicate 2.0 lineage; pairwise comparison shows only a workflow-file difference from the work/registry variants. |
+| `feature/fsm-api-2.0-registry` | 24 / 754 | 64 | Duplicate 2.0 lineage; pairwise comparison shows only a workflow-file difference from the next/work variants. |
+| `feature/fsm-api-2.0-work` | 24 / 754 | 64 | Duplicate 2.0 lineage; pairwise comparison shows only a workflow-file difference from the next/registry variants. |
+| `feature/fsm-api-2.0` | 93 / 754 | 90 | Historical primary 2.0 implementation source; inspect unique behavior and tests, not a wholesale merge candidate. |
+| `feature/fsm-api-evidence-experience` | 264 / 9 | 57 | Preserve for evidence, Pages experience, and documentation reconciliation; near development ancestry but not integrated. |
+| `feature/fsm-api-pages-experience` | 8 / 28 | 4 | Review the standalone experience CSS/JS and DocFX entry-point changes. |
+| `feature/fsm-api-pages-lab` | 70 / 5 | 16 | Preserve for visual-lab and Pages implementation review. |
+| `feature/integer-backed-runtime` | 1 / 752 | 2 | Older registry scaffold/version-marker work; prior audit found it distinct from the current direct-indexed runtime. Candidate for retirement after final content check. |
+| `feature/net10-validation-lane` | 2 / 38 | 2 | Review CI/test-framework changes against the current .NET 10 validation lane. |
+| `fix/context-validity-execution-gate` | 17 / 259 | 4 | Review runtime validity-gate behavior and regression tests before retirement. |
+| `fix/integer-array-capacity-boundary` | 8 / 38 | 3 | Review direct-index capacity boundary fixes and tests; likely useful integration candidate. |
+| `fix/integer-definition-reregistration` | 138 / 28 | 27 | **Retain for selective integration review.** Contains expanded integer runtime lifecycle/scheduler logic and substantial tick-boundary, replacement, and parity tests absent from development. |
+| `fix/manual-any-state-evaluation` | 15 / 456 | 3 | Review Any-State runtime behavior and tests against the current implementation. |
+| `fix/pages-jazz-hands-docfx-fragment` | 4 / 1 | 3 | Review the DocFX fragment handling fix and its tests; small, recent Pages candidate. |
+| `fix/sith-policy-fail-closed` | 2 / 28 | 1 | Review the policy workflow change carefully; policy enforcement must fail closed. |
+| `test/integer-scheduler-parity` | 2 / 34 | 1 | Review the integer scheduler parity test before retirement. |
+
+### Priority findings
+
+1. **Integer runtime lifecycle:** `fix/integer-definition-reregistration` has a 717-line `FSMRuntime.cs` compared with 396 lines on development. Its additional tests cover callback-time registration, tick-boundary deferral, re-entrant updates, queued replacement ordering, and invalid replacement recovery. This is a review/integration candidate, not proof that every added behavior is correct.
+2. **Experience and documentation:** `feature/fsm-api-evidence-experience`, `docs/fsm-api-theory-and-living-svg`, and `feature/fsm-api-pages-lab` contain substantial work close to development ancestry. Reconcile overlapping files and workflows selectively.
+3. **Duplicate 2.0 branches:** `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-work`, and `feature/fsm-api-2.0-registry` each compare as 24 commits ahead / 754 behind development and differ pairwise only in `.github/workflows/dotnet.yml`. Their common implementation footprint does not justify retaining all three indefinitely; choose a canonical evidence source after inspecting the workflow variants.
+4. **Do not infer deletion readiness from age or divergence:** the small branches still contain unique changes. The one- and two-commit branches need a final patch review before they can be recommended for deletion.
+
+### Owner-controlled cleanup gate
+
+The permanent policy remains exactly `development` and `master`. This audit changes documentation only. It does not merge, rebase, force-push, delete branches, publish packages, or deploy Pages. Once the remaining unique patches have been reviewed and any required work is integrated into `development`, the owner can manually delete surplus branches using the final recommendation list.
