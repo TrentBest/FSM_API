@@ -98,7 +98,7 @@ namespace TheSingularityWorkshop.FSM.API
 The `IsValid` property is crucial for robust FSM management, especially in dynamic environments like game engines:
 
   * **Execution Gate:** If `IsValid` returns `false`, scheduled ticks and manual stepping/condition evaluation skip computation. The handle remains registered and can resume when the same context becomes valid again. If several handles share one context, all are suspended by that context's validity gate; destroying one handle must not invalidate the context or remove the other handles. Explicitly destroy the specific handle when that instance should be removed.
-  * **Construction Initialization:** After a handle is successfully constructed, FSM_API initializes the caller-owned context's `IsValid` property to `true`. If the instance should start suspended, set `IsValid` to `false` after handle creation and before the next update. This initialization does not transfer context ownership.
+  * **Initial Validity:** Handle creation preserves the caller-supplied `IsValid` value. A context supplied with `IsValid == false` starts suspended and remains registered; set it to `true` when computation may resume. FSM_API does not rewrite the caller's execution gate during construction.
   * **Performance:** Invalid contexts are skipped during processing, but remain registered until explicitly removed.
   * **Example Scenarios:**
       * If an application-owned context becomes invalid, `IsValid` should return `false`.
