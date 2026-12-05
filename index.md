@@ -141,7 +141,7 @@ body{background:radial-gradient(ellipse at 78% 4%,#25365b 0,transparent 38%),rad
   <details class="fsm-details"><summary>I'm new to finite-state machines</summary><p>Start with <a href="Documentation/User%20Guide/00_Introduction.md">the introduction</a>, then explore <a href="Documentation/User%20Guide/01_Core_Concepts.md">core concepts</a> and the <a href="Documentation/User%20Guide/10_Non_Coder_Overview.md">non-coder overview</a>.</p></details>
   <details class="fsm-details"><summary>I'm integrating FSM_API into an application</summary><p>Read the <a href="Documentation/User%20Guide/04_FSM_Builder_Deep_Dive.md">builder deep dive</a>, <a href="Documentation/User%20Guide/07_Error_Handling.md">error handling</a>, and <a href="Documentation/ReadMe.md">package quick start</a>.</p></details>
   <details class="fsm-details"><summary>I need to understand performance and evidence</summary><p>Go to <a href="Documentation/Benchmarking.md">benchmarking</a> and the <a href="Documentation/Performance/BenchmarkingContract.md">benchmarking evidence contract</a>. No speedup is claimed without comparable measurements.</p></details>
-  <details class="fsm-details"><summary>I need the complete generated API reference</summary><p>Open the <a href="TheSingularityWorkshop.FSM_API.html">namespace and type reference</a>. This is the exhaustive technical index; the experience above is the map into it.</p></details>
+  <details class="fsm-details"><summary>I need the complete generated API reference</summary><p>Open the <xref:TheSingularityWorkshop.FSM_API>. This is the exhaustive technical index; the experience above is the map into it.</p></details>
 </div>
 
 <div class="fsm-section">
