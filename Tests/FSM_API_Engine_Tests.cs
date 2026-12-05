@@ -149,6 +149,53 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Engine
         }
 
         [Test]
+        public void Shared_Definition_Instances_Keep_Independent_Contexts_And_Current_States()
+        {
+            var firstContext = new MockContext { RequestedOpen = false };
+            var secondContext = new MockContext { RequestedOpen = false };
+
+            FsmApi.Create.CreateFiniteStateMachine("SharedDoor", processRate: -1, processingGroup: "Update")
+                .State("Closed", null, null, null)
+                .State("Open", null, null, null)
+                .WithInitialState("Closed")
+                .Transition("Closed", "Open", ctx => ((MockContext)ctx).RequestedOpen)
+                .Transition("Open", "Closed", ctx => !((MockContext)ctx).RequestedOpen)
+                .BuildDefinition();
+
+            var firstHandle = FsmApi.Create.CreateInstance("SharedDoor", firstContext);
+            var secondHandle = FsmApi.Create.CreateInstance("SharedDoor", secondContext);
+
+            Assert.That(firstHandle.Definition, Is.SameAs(secondHandle.Definition),
+                "Both handles must reference the same shared definition.");
+            Assert.That(firstHandle.Context, Is.SameAs(firstContext));
+            Assert.That(secondHandle.Context, Is.SameAs(secondContext));
+            Assert.That(firstHandle, Is.Not.SameAs(secondHandle));
+
+            FsmApi.Interaction.Update();
+            Assert.That(firstHandle.CurrentState, Is.EqualTo("Closed"));
+            Assert.That(secondHandle.CurrentState, Is.EqualTo("Closed"));
+
+            firstContext.RequestedOpen = true;
+            FsmApi.Interaction.Update();
+            Assert.That(firstHandle.CurrentState, Is.EqualTo("Open"),
+                "The first instance should follow its own context request.");
+            Assert.That(secondHandle.CurrentState, Is.EqualTo("Closed"),
+                "The second instance must retain its own state when the first instance transitions.");
+
+            secondContext.RequestedOpen = true;
+            FsmApi.Interaction.Update();
+            Assert.That(firstHandle.CurrentState, Is.EqualTo("Open"));
+            Assert.That(secondHandle.CurrentState, Is.EqualTo("Open"));
+
+            firstContext.RequestedOpen = false;
+            FsmApi.Interaction.Update();
+            Assert.That(firstHandle.CurrentState, Is.EqualTo("Closed"),
+                "The first instance should be able to transition independently again.");
+            Assert.That(secondHandle.CurrentState, Is.EqualTo("Open"),
+                "The second instance must remain in its own state.");
+        }
+
+        [Test]
         public void Destroying_One_Handle_Preserves_Shared_Context_And_Other_Handle()
         {
             var context = new MockContext();
@@ -202,6 +249,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Engine
             /// 
             /// </summary>
             public string Name { get; set; }
+            public bool RequestedOpen { get; set; }
         }
     }
 }

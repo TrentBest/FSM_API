@@ -1,2 +1,120 @@
-# FSM API Reference
-Welcome to the automatically generated API reference for FSM_API.
+---
+title: FSM_API — Behavior Laboratory
+---
+
+<link rel="stylesheet" href="Documentation/Experience/fsm-api-pages-lab.css">
+
+<div class="fsm-experience fsm-foundry" data-fsm-foundry>
+  <header class="fsm-arrival">
+    <div class="fsm-kicker">The Singularity Workshop · Systems Wing</div>
+    <div class="fsm-arrival-mark" aria-hidden="true">FSM</div>
+    <h1>The State Foundry</h1>
+    <p class="fsm-arrival-subtitle">FSM_API · Behavior Laboratory</p>
+    <p class="fsm-arrival-lede">Behavior is not a black box. Enter a living model, change its conditions, and watch the lifecycle unfold one deliberate host tick at a time.</p>
+    <div class="fsm-arrival-meta">
+      <span><i aria-hidden="true"></i> Interactive teaching environment</span>
+      <span>FSM_API · .NET 10 development line</span>
+      <a href="build.json">Inspect this artifact's exact build identity ↗</a>
+    </div>
+  </header>
+
+  <section class="fsm-trust-rail" aria-label="Evidence and release boundaries">
+    <article class="fsm-trust-card">
+      <span>ARTIFACT IDENTITY</span>
+      <strong>Exact source, not a floating claim</strong>
+      <a href="build.json">Inspect source SHA and build run ↗</a>
+    </article>
+    <article class="fsm-trust-card">
+      <span>VALIDATION</span>
+      <strong>Build evidence lives in Actions</strong>
+      <a href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml">Inspect .NET build and test workflow ↗</a>
+    </article>
+    <article class="fsm-trust-card">
+      <span>PUBLICATION BOUNDARY</span>
+      <strong>Pages artifact ≠ NuGet release</strong>
+      <small>A validated Pages artifact is not proof of deployment; NuGet publication is a separate release action.</small>
+    </article>
+  </section>
+
+  <nav class="fsm-station-rail" data-station-nav aria-label="Laboratory stations">
+    <button type="button" class="is-selected" data-station-target="lifecycle" aria-pressed="true"><span>01</span> Lifecycle</button>
+    <button type="button" data-station-target="override" aria-pressed="false"><span>02</span> Override</button>
+    <button type="button" data-station-target="instances" aria-pressed="false"><span>03</span> Shared definition</button>
+    <button type="button" data-station-target="evidence" aria-pressed="false"><span>04</span> Evidence hatch</button>
+  </nav>
+
+  <main class="fsm-chamber">
+    <section class="fsm-station is-active" data-station="lifecycle" aria-labelledby="fsm-lifecycle-title">
+      <header class="fsm-station-heading">
+        <div><div class="fsm-kicker">Station 01 · Host-controlled behavior</div><h2 id="fsm-lifecycle-title">The lifecycle instrument</h2><p>Record an input, then pulse the host. The machine changes only when its owner advances processing.</p></div>
+        <div class="fsm-station-glyph" aria-hidden="true">↻</div>
+      </header>
+      <section class="fsm-demo fsm-demo-instrument" data-fsm-demo aria-label="Interactive LightSwitch finite state machine">
+        <div class="fsm-instrument-top"><span class="fsm-live">Model ready</span><span class="fsm-status">LightSwitch · two states · one condition</span></div>
+        <div class="fsm-machine" aria-label="Off and On states">
+          <div class="fsm-state is-active" data-state="Off" aria-current="step"><strong>OFF</strong><small>Quiet · waiting</small></div>
+          <div class="fsm-transition"><span class="fsm-arrow" aria-hidden="true">⇄</span><span>condition</span><small>evaluated on tick</small></div>
+          <div class="fsm-state" data-state="On" aria-current="false"><strong>ON</strong><small>Illuminating · active</small></div>
+        </div>
+        <div class="fsm-control-deck">
+          <div class="fsm-controls"><button class="primary" type="button" data-flip>Request ON</button><button type="button" data-step>Pulse host tick <span aria-hidden="true">↗</span></button><button type="button" data-reset>Reset instrument</button></div>
+          <div class="fsm-readout" aria-live="polite"><div><span>Current state</span><strong data-current>Off</strong></div><div><span>Context request</span><strong data-requested>Off</strong></div><div><span>Host pulses</span><strong data-tick>0</strong></div></div>
+        </div>
+        <div class="fsm-log" data-log role="status">Ready. Change the context request, then pulse the host.</div>
+      </section>
+      <p class="fsm-boundary-note">This is a browser-side teaching model, not the .NET runtime executing in your browser and not a benchmark. It demonstrates host-controlled processing and deferred entry into a newly selected state.</p>
+    </section>
+
+    <section class="fsm-station" data-station="override" aria-labelledby="fsm-override-title" hidden>
+      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 02 · Direct instance control</div><h2 id="fsm-override-title">The override lever</h2><p>Compare ordinary condition evaluation with an explicit forced transition. The command bypasses transition conditions.</p></div><div class="fsm-station-glyph" aria-hidden="true">⇥</div></header>
+      <section class="fsm-demo" data-fsm-force-demo aria-label="Forced transition demonstration">
+        <div class="fsm-instrument-top"><span class="fsm-live">Direct control</span><span class="fsm-status">FSMHandle.TransitionTo</span></div>
+        <div class="fsm-machine"><div class="fsm-state is-active" data-force-state="Idle" aria-current="step"><strong>IDLE</strong><small>Normal operation</small></div><div class="fsm-transition"><span class="fsm-arrow" aria-hidden="true">⇢</span><span>direct command</span><small>conditions bypassed</small></div><div class="fsm-state" data-force-state="Emergency" aria-current="false"><strong>EMERGENCY</strong><small>Immediate override</small></div></div>
+        <div class="fsm-controls"><button class="primary" type="button" data-force-emergency>Force Emergency</button><button type="button" data-force-idle>Return to Idle</button></div>
+        <div class="fsm-readout"><div><span>Current state</span><strong data-force-current>Idle</strong></div><div><span>Transition rule</span><strong>Bypassed</strong></div><div><span>Target entry</span><strong>Immediate</strong></div></div>
+        <div class="fsm-log" data-force-log role="status" aria-live="polite">Ready. A direct TransitionTo call enters its target immediately.</div>
+      </section>
+      <p class="fsm-boundary-note">The browser model illustrates the documented contract; it is not the .NET runtime executing here. The actual implementation and regression tests are linked in the Evidence Hatch.</p>
+    </section>
+
+    <section class="fsm-station" data-station="instances" aria-labelledby="fsm-instances-title" hidden>
+      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 03 · Definition and instance separation</div><h2 id="fsm-instances-title">One blueprint. Independent lives.</h2><p>One definition describes the behavior. Each instance retains its own context and current state.</p></div><div class="fsm-station-glyph" aria-hidden="true">⌘</div></header>
+      <section class="fsm-instances" data-fsm-instances aria-label="Shared definition with independent instances">
+        <div class="fsm-blueprint"><span class="fsm-blueprint-label">Shared definition</span><strong>Closed ⇄ Open</strong><small>One transition contract · three independent handles</small></div>
+        <div class="fsm-instance-grid">
+          <article class="fsm-instance" data-instance data-instance-id="gate"><div class="fsm-instance-top"><span>INSTANCE 01</span><strong>North Gate</strong></div><div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div><div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div><div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div><div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div></article>
+          <article class="fsm-instance" data-instance data-instance-id="lab"><div class="fsm-instance-top"><span>INSTANCE 02</span><strong>Research Lab</strong></div><div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div><div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div><div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div><div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div></article>
+          <article class="fsm-instance" data-instance data-instance-id="hangar"><div class="fsm-instance-top"><span>INSTANCE 03</span><strong>Hangar Bay</strong></div><div class="fsm-instance-state"><span>Current state</span><strong data-instance-state>Closed</strong></div><div class="fsm-instance-state"><span>Context request</span><strong data-instance-request>Closed</strong></div><div class="fsm-instance-state"><span>Instance ticks</span><strong data-instance-ticks>0</strong></div><div class="fsm-instance-actions"><button type="button" data-request-open>Request open</button><button type="button" data-request-close>Request close</button></div></article>
+        </div>
+        <div class="fsm-group-controls"><div><span>Shared host processing group</span><strong>Group ticks: <b data-group-tick>0</b></strong></div><div class="fsm-controls"><button class="primary" type="button" data-instance-step>Pulse all instances</button><button type="button" data-instance-reset>Reset group</button></div></div>
+        <div class="fsm-log" data-instance-log role="status" aria-live="polite">All instances are Closed. Change any context request, then pulse the shared host.</div>
+      </section>
+      <p class="fsm-boundary-note">A browser-side conceptual model, not live .NET execution and not benchmark evidence. A context request affects only its instance; the shared host pulse processes each independent handle.</p>
+    </section>
+
+    <section class="fsm-station fsm-evidence-station" data-station="evidence" aria-labelledby="fsm-evidence-title" hidden>
+      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 04 · Source-backed verification</div><h2 id="fsm-evidence-title">The Evidence Hatch</h2><p>Leave the teaching model and inspect the implementation, regression coverage, build provenance, and historical measurements.</p></div><div class="fsm-station-glyph" aria-hidden="true">⌕</div></header>
+      <div class="fsm-evidence-grid">
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/664e85d3b1f46c9a3763887757dd1825efe8d5f6/FSM_API/FSMHandle.cs#L242"><span>IMPLEMENTATION</span><strong>FSMHandle.Update</strong><small>Host-driven lifecycle processing</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/664e85d3b1f46c9a3763887757dd1825efe8d5f6/FSM_API/FSMHandle.cs#L312"><span>IMPLEMENTATION</span><strong>FSMHandle.TransitionTo</strong><small>Direct forced-transition path</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/664e85d3b1f46c9a3763887757dd1825efe8d5f6/Tests/FSM_API_Lifecycle_Tests.cs"><span>REGRESSION TESTS</span><strong>Lifecycle ordering</strong><small>Entry, update, exit, and forced transition behavior</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/664e85d3b1f46c9a3763887757dd1825efe8d5f6/Tests/FSM_API_Engine_Tests.cs#L153"><span>REGRESSION TESTS</span><strong>Instance isolation</strong><small>Shared definition, independent state and context</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml"><span>CONTINUOUS INTEGRATION</span><strong>.NET 10 build and tests</strong><small>Inspect the current development workflow</small></a>
+        <a class="fsm-evidence-card" href="build.json"><span>ARTIFACT PROVENANCE</span><strong>This published artifact</strong><small>Exact source SHA, workflow run, and generator identity</small></a>
+      </div>
+      <div class="fsm-historical">
+        <div class="fsm-kicker">Historical measurement · published package 1.0.13</div>
+        <h3>Measured workload, not a promise</h3>
+        <div class="fsm-bench"><table aria-label="Historical FSM_API benchmark results"><thead><tr><th>Processing groups</th><th>Mean / operation</th><th>Allocated</th></tr></thead><tbody><tr><td>1</td><td>305.1 ns</td><td>360 B</td></tr><tr><td>10</td><td>3,115.7 ns</td><td>3,600 B</td></tr><tr><td>50</td><td>15,736.6 ns</td><td>18,000 B</td></tr></tbody></table><div class="fsm-bench-foot">BenchmarkDotNet · September 2026 · .NET 10 · string-backed Update(group) workload. Historical 1.0.13 baseline only; not a 2.0 measurement.</div></div>
+        <p>Read the <a href="Documentation/Benchmarking.md">benchmark method and interpretation</a>, the <a href="Documentation/API_TRACEABILITY_2.0.0.md">source-backed API traceability map</a>, and the <a href="Documentation/FSM_API_2.0.0_READINESS.md">2.0 readiness gates</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fsm-departure">
+    <div><div class="fsm-kicker">Continue through the Workshop</div><h2>Behavior is one part of the system.</h2><p>Return to the shared Workshop map, or visit the Performance Laboratory for independently measured workloads.</p></div>
+    <nav aria-label="Workshop destinations"><a href="https://github.com/TrentBest/StoryBuilder">StoryBuilder Archive ↗</a><a href="https://github.com/TrentBest/FSM_API_Benchmark">Performance Laboratory ↗</a><a href="https://github.com/TrentBest/FSM_API">FSM_API source ↗</a></nav>
+  </footer>
+</div>
+
+<script defer src="Documentation/Experience/fsm-api-experience.js"></script>
