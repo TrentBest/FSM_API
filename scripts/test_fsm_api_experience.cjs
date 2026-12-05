@@ -130,6 +130,28 @@ assert.equal(stationButtons[3].attributes["aria-pressed"], "true");
 stationButtons[0].listeners.click();
 assert.equal(stations[0].hidden, false, "returning to lifecycle should restore the station");
 
+// Verify the station rail's documented keyboard navigation and focus handoff.
+const keydown = (index, key) => {
+  let prevented = false;
+  stationButtons[index].listeners.keydown({ key, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, key + " should be handled by the station rail");
+};
+keydown(0, "ArrowRight");
+assert.equal(stations[0].hidden, true, "ArrowRight should leave the current station");
+assert.equal(stations[1].hidden, false, "ArrowRight should select the next station");
+assert.equal(stationButtons[1].attributes["aria-pressed"], "true");
+assert.equal(stationButtons[1].focused, true, "ArrowRight should move focus to the selected station");
+keydown(1, "ArrowLeft");
+assert.equal(stations[0].hidden, false, "ArrowLeft should return to the previous station");
+assert.equal(stationButtons[0].focused, true, "ArrowLeft should move focus to the selected station");
+keydown(0, "End");
+assert.equal(stations[3].hidden, false, "End should select the final station");
+assert.equal(stationButtons[3].attributes["aria-pressed"], "true");
+assert.equal(stationButtons[3].focused, true, "End should move focus to the final station");
+keydown(3, "Home");
+assert.equal(stations[0].hidden, false, "Home should select the first station");
+assert.equal(stationButtons[0].attributes["aria-pressed"], "true");
+assert.equal(stationButtons[0].focused, true, "Home should move focus to the first station");
 
 click("[data-flip]");
 assert.equal(elements["[data-current]"].textContent, "Off", "request must not transition before the host tick");
