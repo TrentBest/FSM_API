@@ -284,6 +284,12 @@ assert.ok(stylesheetMatch, "landing page must declare its experience stylesheet"
 const stylesheetPath = stylesheetMatch[1];
 assert.ok(fs.existsSync(stylesheetPath), "landing page stylesheet must exist: " + stylesheetPath);
 const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
+assert.match(landingPage, /<h1>The State Foundry<\\/h1>/, "landing page should present the State Foundry identity");
+assert.match(landingPage, /FSM_API · Behavior Laboratory/, "landing page should retain the technical destination identity");
+assert.match(landingPage, /href="build\\.json"/, "landing page should expose exact artifact provenance");
+for (const trustLabel of ["ARTIFACT IDENTITY", "VALIDATION", "PUBLICATION BOUNDARY", "Pages artifact ≠ NuGet release"]) {
+  assert.ok(landingPage.includes(trustLabel), "trust rail is missing: " + trustLabel);
+}
 for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".fsm-chamber", ".fsm-station", ".fsm-boundary-note"]) {
   assert.ok(stylesheet.includes(selector), "landing page stylesheet is missing required scene selector: " + selector);
 }
