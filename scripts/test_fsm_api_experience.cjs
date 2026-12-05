@@ -317,7 +317,7 @@ assert.ok(landingPage.includes('href="build.json"'), "landing page should expose
 for (const trustLabel of ["ARTIFACT IDENTITY", "VALIDATION", "PUBLICATION BOUNDARY", "Pages artifact ≠ NuGet release"]) {
   assert.ok(landingPage.includes(trustLabel), "trust rail is missing: " + trustLabel);
 }
-for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".fsm-chamber", ".fsm-station", ".fsm-boundary-note"]) {
+for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".fsm-chamber", ".fsm-station", ".fsm-boundary-note", "body:has(.fsm-foundry)", "body:has(.fsm-foundry) #wrapper > header", "body:has(.fsm-foundry) #wrapper > footer"]) {
   assert.ok(stylesheet.includes(selector), "landing page stylesheet is missing required scene selector: " + selector);
 }
 assert.ok(landingPage.includes('<script defer src="Documentation/Experience/fsm-api-experience.js"></script>'), "landing page must load the tested experience controller");
