@@ -373,3 +373,10 @@ Perform one batch deletion of the 16 exact refs above, then refresh the live bra
 ### Owner-controlled cleanup gate
 
 The permanent policy remains exactly `development` and `master`. This audit changes documentation only. It does not merge, rebase, force-push, delete branches, publish packages, or deploy Pages. Once the remaining unique patches have been reviewed and any required work is integrated into `development`, the owner can manually delete surplus branches using the final recommendation list.
+
+
+## Validation follow-up — 2026-12-05
+
+The one-file change on `chore/quiet-test-xml-doc-warnings` has now been ported to `development` in commit [`3df3f031`](https://github.com/TrentBest/FSM_API/commit/3df3f031404c1ed7418c222fb0aaa897b1d55b04). The `Tests/FSM_API.Tests.csproj` blob on development is identical to the candidate branch's file. Exact-commit [.NET run #1247](https://github.com/TrentBest/FSM_API/actions/runs/47494370961) confirms the outcome: 494 passed, 0 failed, 0 skipped, **0 build warnings**, 0 errors; documentation build also passed. The NuGet artifact was generated but not published.
+
+This resolves the candidate branch's only file-content delta as an integration task. It does **not** by itself authorize deleting the branch: its remaining commits/PR references and current live ref must still be checked, and branch deletion remains owner-controlled. The Sith job was skipped in this run, so branch-policy compliance is not implied.
