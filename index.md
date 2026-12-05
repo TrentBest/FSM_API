@@ -8,7 +8,8 @@ title: FSM_API — Behavior Laboratory
   <header class="fsm-arrival">
     <div class="fsm-kicker">The Singularity Workshop · Systems Wing</div>
     <div class="fsm-arrival-mark" aria-hidden="true">FSM</div>
-    <h1>The Behavior Laboratory</h1>
+    <h1>The State Foundry</h1>
+    <p class="fsm-arrival-subtitle">FSM_API · Behavior Laboratory</p>
     <p class="fsm-arrival-lede">Behavior is not a black box. Enter a living model, change its conditions, and watch the lifecycle unfold one deliberate host tick at a time.</p>
     <div class="fsm-arrival-meta">
       <span><i aria-hidden="true"></i> Interactive teaching environment</span>
@@ -16,6 +17,24 @@ title: FSM_API — Behavior Laboratory
       <a href="build.json">Inspect this artifact's exact build identity ↗</a>
     </div>
   </header>
+
+  <section class="fsm-trust-rail" aria-label="Evidence and release boundaries">
+    <article class="fsm-trust-card">
+      <span>ARTIFACT IDENTITY</span>
+      <strong>Exact source, not a floating claim</strong>
+      <a href="build.json">Inspect source SHA and build run ↗</a>
+    </article>
+    <article class="fsm-trust-card">
+      <span>VALIDATION</span>
+      <strong>Build evidence lives in Actions</strong>
+      <a href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml">Inspect .NET build and test workflow ↗</a>
+    </article>
+    <article class="fsm-trust-card">
+      <span>PUBLICATION BOUNDARY</span>
+      <strong>Pages artifact ≠ NuGet release</strong>
+      <small>This scene does not claim a package was published or a live route was deployed.</small>
+    </article>
+  </section>
 
   <nav class="fsm-station-rail" data-station-nav aria-label="Laboratory stations">
     <button type="button" class="is-selected" data-station-target="lifecycle" aria-pressed="true"><span>01</span> Lifecycle</button>
