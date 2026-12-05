@@ -38,9 +38,9 @@ def stamp_site(root: Path) -> tuple[int, int]:
             raise ValueError(f"Unexpected incomplete HTML document: {page}")
 
         if STYLE_ID not in html:
-            html = html.replace("</head>", STYLE + "\\n</head>", 1)
+            html = html.replace("</head>", STYLE + "\n</head>", 1)
         if MARK_ID not in html:
-            html = html.replace("</body>", MARK + "\\n</body>", 1)
+            html = html.replace("</body>", MARK + "\n</body>", 1)
         page.write_text(html, encoding="utf-8")
         stamped += 1
 
