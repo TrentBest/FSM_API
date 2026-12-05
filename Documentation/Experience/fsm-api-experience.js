@@ -174,4 +174,40 @@
     renderGroup("Three independent instances are ready. Change any context request, then advance the shared processing group.");
   }
 
+
+  // The laboratory is a set of instrument stations, not a document that must be scrolled.
+  const stationRail = document.querySelector("[data-station-nav]");
+  if (stationRail) {
+    const stationButtons = [...stationRail.querySelectorAll("[data-station-target]")];
+    const stations = [...document.querySelectorAll("[data-station]")];
+    function selectStation(name, moveFocus) {
+      for (const station of stations) {
+        const selected = station.dataset.station === name;
+        station.hidden = !selected;
+        station.classList.toggle("is-active", selected);
+      }
+      for (const button of stationButtons) {
+        const selected = button.dataset.stationTarget === name;
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+        if (selected && moveFocus) button.focus();
+      }
+    }
+    for (const button of stationButtons) {
+      button.addEventListener("click", () => selectStation(button.dataset.stationTarget, false));
+      button.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const currentIndex = stationButtons.indexOf(button);
+        const nextIndex = event.key === "Home" ? 0
+          : event.key === "End" ? stationButtons.length - 1
+          : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + stationButtons.length) % stationButtons.length;
+        const next = stationButtons[nextIndex];
+        selectStation(next.dataset.stationTarget, true);
+      });
+    }
+    const initial = stationButtons.find(button => button.classList.contains("is-selected")) || stationButtons[0];
+    if (initial) selectStation(initial.dataset.stationTarget, false);
+  }
+
 })();
