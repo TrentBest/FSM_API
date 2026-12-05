@@ -207,10 +207,8 @@ namespace TheSingularityWorkshop.FSM_API
             ProcessingGroup = processingGroup;
             CurrentState = Definition.InitialState;
 
-            // A successfully constructed handle starts eligible for its next scheduled update.
-            // The context remains caller-owned; this initializes its execution gate without
-            // coupling validity to registration or destruction.
-            Context.IsValid = true;
+            // Preserve the caller-supplied validity state. A newly registered handle may
+            // begin suspended; IsValid is an execution gate, not an initialization command.
         }
 
         /// <summary>
