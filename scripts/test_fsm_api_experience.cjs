@@ -71,12 +71,35 @@ const forceRoot = {
   }
 };
 
+const makeClassList = () => {
+  const values = new Set();
+  return { values, toggle(name, enabled) { if (enabled) values.add(name); else values.delete(name); }, contains(name) { return values.has(name); } };
+};
+const stationNames = ["lifecycle", "override", "instances", "evidence"];
+const stations = stationNames.map(name => ({ dataset: { station: name }, hidden: name !== "lifecycle", classes: makeClassList(), classList: null }));
+for (const station of stations) station.classList = station.classes;
+const stationButtons = stationNames.map((name, index) => ({
+  dataset: { stationTarget: name }, attributes: {}, listeners: {}, classes: makeClassList(), classList: null,
+  addEventListener(event, callback) { this.listeners[event] = callback; },
+  setAttribute(name, value) { this.attributes[name] = value; },
+  focus() { this.focused = true; }
+}));
+for (const button of stationButtons) {
+  button.classList = button.classes;
+  if (button.dataset.stationTarget === "lifecycle") button.classList.toggle("is-selected", true);
+}
+const stationRail = { querySelectorAll(selector) { assert.equal(selector, "[data-station-target]"); return stationButtons; } };
 const document = {
   querySelector(selector) {
     if (selector === "[data-fsm-demo]") return root;
     if (selector === "[data-fsm-force-demo]") return forceRoot;
     if (selector === "[data-fsm-instances]") return null;
+    if (selector === "[data-station-nav]") return stationRail;
     assert.fail("unexpected document selector: " + selector);
+  },
+  querySelectorAll(selector) {
+    if (selector === "[data-station]") return stations;
+    assert.fail("unexpected document querySelectorAll: " + selector);
   }
 };
 
@@ -94,6 +117,16 @@ assert.equal(elements["[data-requested]"].textContent, "Off");
 assert.equal(elements["[data-tick]"].textContent, "0");
 assert.ok(cards[0].classes.has("is-active"));
 assert.ok(!cards[1].classes.has("is-active"));
+assert.equal(stations[0].hidden, false, "lifecycle station should be initially visible");
+assert.equal(stations[1].hidden, true, "other stations should begin hidden");
+assert.equal(stationButtons[0].attributes["aria-pressed"], "true");
+stationButtons[3].listeners.click();
+assert.equal(stations[0].hidden, true, "leaving a station should hide it");
+assert.equal(stations[3].hidden, false, "selected evidence station should be visible");
+assert.equal(stationButtons[3].attributes["aria-pressed"], "true");
+stationButtons[0].listeners.click();
+assert.equal(stations[0].hidden, false, "returning to lifecycle should restore the station");
+
 
 click("[data-flip]");
 assert.equal(elements["[data-current]"].textContent, "Off", "request must not transition before the host tick");
