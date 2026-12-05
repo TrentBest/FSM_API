@@ -2,7 +2,7 @@
 title: FSM_API — Behavior Laboratory
 ---
 
-<link rel="stylesheet" href="Documentation/Experience/fsm-api-experience.css">
+<link rel="stylesheet" href="Documentation/Experience/fsm-api-pages-lab.css">
 
 <div class="fsm-experience fsm-foundry" data-fsm-foundry>
   <header class="fsm-arrival">
