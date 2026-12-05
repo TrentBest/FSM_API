@@ -30,6 +30,8 @@ const cards = ["Off", "On"].map(state => ({
 for (const card of cards) card.classList.owner = card;
 
 const root = {
+  attributes: {},
+  setAttribute(name, value) { this.attributes[name] = value; },
   querySelectorAll(selector) {
     assert.equal(selector, "[data-state]");
     return cards;
@@ -115,6 +117,7 @@ const click = selector => {
 assert.equal(elements["[data-current]"].textContent, "Off");
 assert.equal(elements["[data-requested]"].textContent, "Off");
 assert.equal(elements["[data-tick]"].textContent, "0");
+assert.equal(root.attributes["data-host-pulse"], "0", "initial host pulse phase should be idle");
 assert.ok(cards[0].classes.has("is-active"));
 assert.ok(!cards[1].classes.has("is-active"));
 assert.equal(stations[0].hidden, false, "lifecycle station should be initially visible");
@@ -136,6 +139,7 @@ assert.match(elements["[data-log]"].textContent, /has not advanced/);
 click("[data-step]");
 assert.equal(elements["[data-current]"].textContent, "On");
 assert.equal(elements["[data-tick]"].textContent, "1");
+assert.equal(root.attributes["data-host-pulse"], "1", "first host tick should activate the pulse conduit");
 const firstTickTrace = elements["[data-log]"].textContent;
 const orderedPhases = [
   "onEnter(Off)",
@@ -157,6 +161,7 @@ assert.ok(cards[1].classes.has("is-active"));
 
 click("[data-step]");
 assert.equal(elements["[data-tick]"].textContent, "2");
+assert.equal(root.attributes["data-host-pulse"], "0", "second host tick should alternate the pulse phase");
 assert.match(elements["[data-log]"].textContent, /onEnter\(On\)/);
 assert.match(elements["[data-log]"].textContent, /onUpdate\(On\)/);
 
@@ -171,6 +176,7 @@ click("[data-reset]");
 assert.equal(elements["[data-current]"].textContent, "Off");
 assert.equal(elements["[data-requested]"].textContent, "Off");
 assert.equal(elements["[data-tick]"].textContent, "0");
+assert.equal(root.attributes["data-host-pulse"], "0", "reset should return the pulse conduit to idle");
 assert.match(elements["[data-log]"].textContent, /Reset to the initial state/);
 
 console.log("PASS: LightSwitch experience requests, host ticks, deferred entry, reverse transition, and reset.");
