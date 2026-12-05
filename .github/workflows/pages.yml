@@ -94,6 +94,10 @@ jobs:
         env:
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_REF: ${{ github.ref }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
           SERVER_URL: ${{ github.server_url }}
@@ -111,6 +115,10 @@ jobs:
               "repository": os.environ["REPOSITORY"],
               "sourceRef": os.environ["SOURCE_REF"],
               "sourceSha": os.environ["SOURCE_SHA"],
+              "headRef": os.environ["HEAD_REF"],
+              "headSha": os.environ["HEAD_SHA"],
+              "baseRef": os.environ["BASE_REF"] or None,
+              "baseSha": os.environ["BASE_SHA"] or None,
               "workflow": os.environ["WORKFLOW"],
               "runId": os.environ["RUN_ID"],
               "runAttempt": int(os.environ["RUN_ATTEMPT"]),
