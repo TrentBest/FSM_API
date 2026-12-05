@@ -88,11 +88,18 @@ jobs:
               if 'id="singularity-jazz-hands"' in html:
                   continue
               if "</head>" not in html or "</body>" not in html:
+                  # DocFX emits toc.html as a navigation fragment, not a standalone page.
+                  if page.name == "toc.html":
+                      print(f"Skipping DocFX navigation fragment: {page}")
+                      continue
                   raise SystemExit(f"Cannot stamp Jazz Hands into malformed page: {page}")
               html = html.replace("</head>", style + chr(10) + "</head>", 1)
               html = html.replace("</body>", mark + chr(10) + "</body>", 1)
               page.write_text(html, encoding="utf-8")
-          print(f"Jazz Hands verified on {len(pages)} published HTML page(s).")
+          stamped = sum('id="singularity-jazz-hands"' in p.read_text(encoding="utf-8") for p in pages)
+          if stamped < 2:
+              raise SystemExit(f"Expected multiple stamped standalone pages; found {stamped}")
+          print(f"Jazz Hands verified on {stamped} standalone published HTML page(s) out of {len(pages)} HTML files.")
           PY
 
       - name: Upload validated Pages artifact
