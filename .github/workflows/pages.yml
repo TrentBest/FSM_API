@@ -27,6 +27,7 @@ on:
       - "api/**"
       - "scripts/validate_doc_links.py"
       - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/validate_pages_workflow.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
     inputs:
@@ -136,6 +137,36 @@ jobs:
           test -s _site/sitemap.xml
           test -s _site/build.json
           grep -F 'fsm-api.pages-build.v1' _site/build.json
+
+      - name: Stamp Jazz Hands onto every published HTML page
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("_site")
+          style = """<style id="singularity-jazz-hands-style">#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}</style>"""
+          mark = '<a id="singularity-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
+          pages = list(root.rglob("*.html"))
+          if not pages:
+              raise SystemExit(f"No HTML pages found under {root}")
+          for page in pages:
+              html = page.read_text(encoding="utf-8")
+              if 'id="singularity-jazz-hands"' in html:
+                  continue
+              if "</head>" not in html or "</body>" not in html:
+                  if page.name == "toc.html":
+                      print(f"Skipping DocFX navigation fragment: {page}")
+                      continue
+                  raise SystemExit(f"Cannot stamp Jazz Hands into malformed page: {page}")
+              html = html.replace("</head>", style + chr(10) + "</head>", 1)
+              html = html.replace("</body>", mark + chr(10) + "</body>", 1)
+              page.write_text(html, encoding="utf-8")
+          stamped = sum('id="singularity-jazz-hands"' in p.read_text(encoding="utf-8") for p in pages)
+          if stamped < 2:
+              raise SystemExit(f"Expected multiple stamped standalone pages; found {stamped}")
+          print(f"Jazz Hands verified on {stamped} standalone published HTML page(s) out of {len(pages)} HTML files.")
+          PY
 
       - name: Upload validated Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # pinned commit SHA
