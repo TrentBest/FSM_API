@@ -45,6 +45,19 @@ checks = {
         r"      pages: write\n      id-token: write$",
         workflow,
     ),
+    "Pages artifact records exact head and base provenance": all(
+        token in workflow
+        for token in (
+            'HEAD_REF: ${{ github.head_ref || github.ref_name }}',
+            'HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}',
+            'BASE_REF: ${{ github.event.pull_request.base.ref || \'\' }}',
+            'BASE_SHA: ${{ github.event.pull_request.base.sha || \'\' }}',
+            '"headRef": os.environ["HEAD_REF"]',
+            '"headSha": os.environ["HEAD_SHA"]',
+            '"baseRef": os.environ["BASE_REF"] or None',
+            '"baseSha": os.environ["BASE_SHA"] or None',
+        )
+    ),
 }
 
 # A consumer must not bypass the shared CiAi deployment boundary.
