@@ -29,13 +29,14 @@
     "fix/integer-array-capacity-boundary",
     "fix/integer-definition-reregistration",
     "fix/manual-any-state-evaluation",
+    "fix/pages-jazz-hands-docfx-fragment",
     "fix/sith-policy-fail-closed",
     "master",
     "test/integer-scheduler-parity"
   ],
-  "branch_count": 26,
+  "branch_count": 27,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-04T05:14:23Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47272284656",
-  "triggering_commit": "d6b91197873c8e960ea80ada2c28992f191a8eba"
+  "evaluated_at": "2026-12-05T13:20:55Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47524493673",
+  "triggering_commit": "e05db995d36a694fb65d83034d3d875c9f9d52d4"
 }
