@@ -188,3 +188,16 @@
 @media(max-width:760px) { .fsm-instances .fsm-instance-grid,.fsm-evidence-grid { grid-template-columns:1fr 1fr; } .fsm-departure { align-items:flex-start; flex-direction:column; } }
 @media(max-width:540px) { .fsm-station-rail { position:static; display:grid; grid-template-columns:1fr 1fr; } .fsm-station-rail button { justify-content:flex-start; } .fsm-station-heading { align-items:flex-start; } .fsm-station-glyph { width:52px; height:52px; font-size:1.8rem; } .fsm-instances .fsm-instance-grid,.fsm-evidence-grid { grid-template-columns:1fr; } .fsm-arrival-meta { flex-direction:column; } .fsm-group-controls { align-items:flex-start; } }
 @media(prefers-reduced-motion:reduce) { .fsm-station { animation:none; } .fsm-foundry *,.fsm-foundry *::before,.fsm-foundry *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+
+
+/* Arrival trust rail: provenance and authority boundaries stay visible. */
+.fsm-arrival-subtitle { margin:-.45rem auto 1rem; color:var(--fsm-cyan); font-size:.86rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.fsm-trust-rail { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; max-width:1120px; margin:0 auto 1.4rem; }
+.fsm-trust-card { display:flex; flex-direction:column; align-items:flex-start; gap:.42rem; min-width:0; padding:.9rem 1rem; border:1px solid var(--fsm-line); border-radius:13px; background:linear-gradient(145deg,rgba(17,39,59,.82),rgba(4,13,25,.72)); }
+.fsm-trust-card > span { color:var(--fsm-amber); font-size:.64rem; font-weight:850; letter-spacing:.13em; }
+.fsm-trust-card strong { color:#fff; font-size:.88rem; line-height:1.3; }
+.fsm-trust-card a,.fsm-trust-card small { color:var(--fsm-muted); font-size:.76rem; line-height:1.45; }
+.fsm-trust-card a { color:var(--fsm-cyan); text-decoration:underline; text-underline-offset:3px; }
+.fsm-trust-card a:hover { color:#fff; }
+@media(max-width:760px) { .fsm-trust-rail { grid-template-columns:1fr 1fr; } }
+@media(max-width:540px) { .fsm-trust-rail { grid-template-columns:1fr; } }
