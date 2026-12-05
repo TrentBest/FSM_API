@@ -32,7 +32,7 @@ title: FSM_API — Behavior Laboratory
     <article class="fsm-trust-card">
       <span>PUBLICATION BOUNDARY</span>
       <strong>Pages artifact ≠ NuGet release</strong>
-      <small>This scene does not claim a package was published or a live route was deployed.</small>
+      <small>A validated Pages artifact is not proof of deployment; NuGet publication is a separate release action.</small>
     </article>
   </section>
 
