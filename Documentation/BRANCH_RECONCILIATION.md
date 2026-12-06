@@ -497,3 +497,55 @@ The two new active selective-port branches are `fix/integer-backed-array-capacit
 The branches endpoint reports `protected:false` for 31/31 refs, including `development` and `master`. A repository rulesets read returned an empty list. This is a concrete warning: no GitHub rulesets are currently visible through that endpoint, and the API branch-protection flags do not indicate protection. Do not infer effective branch safety from workflow policy alone. Review repository settings/permissions and establish appropriate protections before relying on GitHub to prevent direct writes to the canonical refs.
 
 **Disposition:** 29 noncanonical refs remain; no deletion batch is ready from this count alone. Reconcile PR references, exact heads, and retained work before presenting the owner with a deletion list. No branch was deleted or modified by this inventory read.
+
+
+## Live ref inventory refresh — 2026-12-06 (after PRs #57/#58)
+
+A fresh GitHub branches API read returned **34 refs**: `development`, `master`, and **32 surplus refs**. The exact live list is recorded below. This supersedes the earlier 31-ref snapshot in this ledger.
+
+| Ref | Current disposition |
+|---|---|
+| `development` | Canonical integration branch; keep |
+| `master` | Canonical published baseline; do not modify |
+| `experience/control-room-pages` | Active draft PR #53; keep pending review |
+| `experience/fsm-api-cinematic-arrival` | Active draft PR #54, stacked on #53; keep pending review |
+| `fix/integer-array-capacity-current` | Active draft PR #57; keep pending review |
+| `test/integer-scheduler-parity-current` | Active draft PR #58; keep pending review |
+| All other refs listed below | Reconcile exact ancestry and unique content before owner deletion decision |
+
+Exact live inventory:
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `development`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages`
+- `experience/fsm-api-cinematic-arrival`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/integer-backed-runtime`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-array-capacity-current`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `master`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-current`
+- `test/integer-scheduler-parity-development`
+
+GitHub's branch endpoint reports `protected: false` for all 34 refs. The most recent rulesets read found no visible rulesets. This should be corrected through repository governance before treating branch names/workflows as sufficient protection. Branch cleanup remains owner-controlled; no branch was deleted or rewritten in this refresh.
