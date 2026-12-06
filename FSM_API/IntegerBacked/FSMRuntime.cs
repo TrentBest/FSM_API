@@ -449,7 +449,19 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 var move = moves[i];
                 if (move.Handle.IsRegistered && !move.Handle.IsDestroyed && !move.Handle.IsPendingDestruction)
                 {
-                    MoveInstanceCore(move.Handle, move.TargetFSMID);
+                    try
+                    {
+                        MoveInstanceCore(move.Handle, move.TargetFSMID);
+                    }
+                    catch (Exception ex)
+                    {
+                        // A queued move may become invalid before the boundary (for example,
+                        // its target definition can be unregistered by another callback).
+                        // Report that rejected operation without aborting unrelated moves.
+                        Api.Error.InvokeInternalApiError(
+                            $"Deferred integer FSM instance move to definition '{move.TargetFSMID}' failed at the tick boundary.",
+                            ex);
+                    }
                 }
             }
         }
