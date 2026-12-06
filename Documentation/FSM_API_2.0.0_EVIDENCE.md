@@ -139,3 +139,28 @@ The **9 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFS
 ## Authority and safety
 
 This ledger is an evidence snapshot, not a release candidate declaration. PRs #53, #54, #57, and #58 remain draft. No merge, `master` update, NuGet publication, Pages deployment, secret/credential change, or branch deletion is authorized or performed by this document.
+
+
+### Branch disposition from exact compare review — 2026-12-06
+
+The current live inventory has 22 distinct open-PR head branches and 9 surplus refs with no open PR head. All 22 PR refs remain preserved. PR #54 is stacked on #53; PR #43 is stacked on #42.
+
+**Ready for your manual deletion review (5 refs):**
+
+| Branch | Exact comparison / unique content | Why it is safe to retire |
+|---|---|---|
+| `HireMeFSMDemo` | 1 ahead / 994 behind; only `.github/workflows/dotnet.yml` differs | Its sole unique change disables the old automatic NuGet and downstream DLL-push jobs with `&& false`. The current development workflow has a more explicit manual publication gate and no such DLL-push jobs. No open PR references it. |
+| `feature/integer-backed-runtime` | 1 ahead / 783 behind; only `FSM_API/FSM_API.csproj` and `Tests/IncrementalVersionTests.cs` differ | The unique commit changes package metadata to 1.0.15 and adds a self-equality version-marker test. It adds no unique runtime implementation and conflicts with the current 1.0.13 development package metadata. No open PR references it. |
+| `feature/fsm-api-2.0-next` | Compared with `feature/fsm-api-2.0`: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs | The 24 implementation/test commits are already represented in the still-open PR #18 source branch; the only unique commit is the old workflow-only publication-disable edit. No open PR references this branch. |
+| `feature/fsm-api-2.0-registry` | Compared with `feature/fsm-api-2.0`: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs | Same redundant implementation snapshot and workflow-only delta as the `next` branch. No open PR references this branch. |
+| `feature/fsm-api-2.0-work` | Compared with `feature/fsm-api-2.0`: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs | Same redundant implementation snapshot and workflow-only delta as the `next` and `registry` branches. No open PR references this branch. |
+
+These are **recommendations for your manual branch cleanup**, not a deletion action. I have not deleted, rewritten, or merged any branch.
+
+**Keep for further reconciliation (4 refs without open PR heads):**
+- `AddingUnitTests` — 2 unique commits; changes include FSM interaction/internal code, test-project configuration, and state tests.
+- `RefactoringToHashBacking` — 2 unique commits; changes FSM, handle, state, transition, interaction, and context code.
+- `WindowsFormsEditor` — 2 unique commits; a distinct Windows Forms editor project and resources. Decide whether it remains a separate historical/tooling artifact.
+- `fix/context-validity-execution-gate` — 17 unique commits; changes runtime/context validity behavior and regression tests. Review and selectively port or explicitly supersede before retiring.
+
+The exact live branch inventory remains 33 refs: 2 canonical refs and 31 surplus refs. This review identifies five manual deletion candidates, not a blanket cleanup of all surplus refs.
