@@ -237,6 +237,7 @@
     let index = 0;
     function showBeat() {
       const beat = beats[index];
+      cinematic.dataset.beat = String(index + 1);
       progress.textContent = beat.name;
       heading.textContent = beat.title;
       caption.textContent = beat.caption;
