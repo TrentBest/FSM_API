@@ -136,7 +136,8 @@ const cinematic = {
   }
 };
 const replay = { hidden: true, listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } };
-stationRail.scrollIntoView = () => {};
+let lastScrollBehavior = null;
+stationRail.scrollIntoView = options => { lastScrollBehavior = options?.behavior; };
 stationRail.querySelector = selector => selector === "button" ? stationButtons[0] : null;
 const document = {
   querySelector(selector) {
@@ -175,6 +176,7 @@ assert.equal(cinematic.hidden, true, "final beat should enter the Control Room")
 assert.equal(replay.hidden, false, "replay should become available after entry");
 assert.ok(Object.values(sceneNodes).every(node => !node.hidden), "entry should reveal the destination");
 assert.equal(stationButtons[0].focused, true, "entry should focus the first station");
+assert.equal(lastScrollBehavior, "smooth", "normal-motion entry should use smooth scrolling");
 replay.listeners.click();
 assert.equal(cinematic.hidden, false, "replay should restore the cinematic");
 assert.equal(replay.hidden, true, "replay control should hide during the opening");
@@ -319,8 +321,11 @@ document.querySelector = selector => {
   return originalQuerySelector(selector);
 };
 prefersReducedMotion = true;
+lastScrollBehavior = null;
 vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: prefersReducedMotion }) } }, { filename: "fsm-api-experience.js" });
 assert.ok(!cinematicClasses.has("is-beat-changing"), "reduced-motion preference must suppress cinematic scene animation");
+cinematicNodes.skip.listeners.click();
+assert.equal(lastScrollBehavior, "auto", "reduced-motion entry must avoid smooth scrolling");
 const groupClick = selector => {
   const callback = groupElements[selector].listeners.click;
   assert.equal(typeof callback, "function", "missing group click handler: " + selector);
