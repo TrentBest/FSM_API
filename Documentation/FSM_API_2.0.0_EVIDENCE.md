@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Current Evidence Ledger
 
 **Assessment date:** 2026-12-06  
-**Source checkpoint:** `development` at [`bb399a81b8bac9149b70deb6b2615e6df384b255`](https://github.com/TrentBest/FSM_API/commit/bb399a81b8bac9149b70deb6b2615e6df384b255)  
+**Source checkpoint:** `development` at [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec)  
 **Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
 
 ## Executive status
@@ -18,8 +18,8 @@ The current public contract is documented in [FSM_API_2.0.0_PUBLIC_API_CONTRACT.
 - The facade exposes Create, Interact, Transfer, and Error modules. The established namespace uses `Interaction`; the concise namespace uses `Interact`.
 - String-backed and integer-backed execution are separate runtime representations with independent registries/identity. Definition conversion is explicit through Transfer; it is not live-instance migration.
 - The concise facade does **not** expose complete parity: the contract records missing integer equivalents for several string-only mutation/group operations, no general explicit-transition request, and no pause/resume surface. Error-counter ownership, reset scope, and threshold-cleanup scheduling also differ.
-- The integer runtime uses direct-indexed arrays. The maximum supported array index and bounded growth correction are present in draft PR #57, **not yet in the `development` base**.
-- Three scheduler parity tests are present in draft PR #58, **not yet in the `development` base**. They cover rates -1, 0, and 2; processing-group isolation; and independent counters for rates 2 and 3.
+- The integer runtime uses direct-indexed arrays. The maximum supported array index (`FSM.MaximumSupportedArrayIndex = 1,048,575`) and bounded growth correction are now selectively integrated into `development`; PR #57 remains open/draft as a review record.
+- Three scheduler parity tests from PR #58 are now selectively integrated into `development`. They cover rates -1, 0, and 2; processing-group isolation; and independent counters for rates 2 and 3.
 
 These statements describe the current contract and identified candidate work; they do not imply full parity or release readiness.
 
@@ -30,11 +30,11 @@ These statements describe the current contract and identified candidate work; th
 - Current `development` HEAD at assessment: `bb399a81b8bac9149b70deb6b2615e6df384b255`.
 - Its latest commit is documentation-only: “docs: refresh stacked cinematic branch comparison”.
 - The exact-head status endpoint reports a successful Codecov patch status (“coverage not affected”); it does **not** provide a full .NET build/test run for this exact commit.
-- The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development: it reports a warning for a non-compliant inventory but does not fail the build. The separate NuGet publication gate requires exactly `development` and `master` and a manual dispatch from `master`.
+- The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
 
-[PR #57](https://github.com/TrentBest/FSM_API/pull/57) is based directly on the current development SHA above. It:
+[PR #57](https://github.com/TrentBest/FSM_API/pull/57) remains open/draft. Its focused source/test changes were selectively ported to `development` in commits `adedcf0e`, `61722aa9`, and `2c5ea30c`. It:
 - defines the supported direct-indexed FSM/state ID range as `0..1,048,575`;
 - rejects over-limit IDs before calculating `ID + 1`;
 - clamps capacity doubling to the supported maximum;
@@ -44,7 +44,7 @@ Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_AP
 
 ### Scheduler parity — draft PR #58
 
-[PR #58](https://github.com/TrentBest/FSM_API/pull/58) is a separate selective test port based directly on the same current development SHA. Exact-head [.NET run #47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) completed successfully with **499 passed, 0 failed, 0 skipped** and **0 warnings / 0 errors**. This is test evidence for the candidate branch, not proof that all scheduler semantics are at parity. PR #58 remains draft/open.
+[PR #58](https://github.com/TrentBest/FSM_API/pull/58) remains open/draft; its scheduler parity tests were selectively ported to `development` in commit `9342c31d`. Exact candidate-head [.NET run #47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) passed **499/499**, 0 warnings, and 0 errors. This is candidate-branch evidence, not proof that all scheduler semantics are at parity; the combined development run remains queued.
 
 ### Behavior Control Room and cinematic arrival — draft PRs #53/#54
 
@@ -120,7 +120,7 @@ Surplus refs, retained for owner-controlled reconciliation:
 - `test/integer-scheduler-parity`
 - `test/integer-scheduler-parity-current` — draft PR #58
 - `test/integer-scheduler-parity-development`
-- `master` and `development` are excluded from this surplus list.
+- `master` and `development` are the two canonical refs and are excluded from this surplus list.
 
 No branch was deleted, merged, or rewritten during this assessment. A fresh open-PR inventory found **22 open pull requests** whose head branches must be preserved while those PRs remain open: #18, #20, #22, #23, #25, #39, #40, #41, #42, #43, #44, #46, #48, #49, #51, #52, #53, #54, #55, #56, #57, and #58. PR #54 is stacked on #53; PR #43 is stacked on #42.
 
@@ -164,3 +164,18 @@ These are **recommendations for your manual branch cleanup**, not a deletion act
 - `fix/context-validity-execution-gate` — 17 unique commits; changes runtime/context validity behavior and regression tests. Review and selectively port or explicitly supersede before retiring.
 
 The exact live branch inventory remains 33 refs: 2 canonical refs and 31 surplus refs. This review identifies five manual deletion candidates, not a blanket cleanup of all surplus refs.
+
+
+## Integrated development follow-up — 2026-12-06
+
+The source checkpoint above is the exact integrated implementation revision. The current evidence status is deliberately conservative:
+
+- The combined .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued.
+- The Pages artifact run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending.
+- The Sith evaluator run [#47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) is pending.
+- Earlier 500/500 and 499/499 test totals belong to the separate PR #57 and #58 candidate heads; they are not combined development results.
+- The Pages deployment job is not dispatched. If dispatched with `deploy: true`, its live Sith gate would reject the current 33-ref inventory.
+
+The StoryBuilder destination register contains `fsm-api-behavior-laboratory` / **FSM_API — Behavior Control Room**. StoryBuilder has been notified that the source is now on development, while `canonicalRoute: null` and `readiness: unverified` remain correct until a separately authorized deployment and live-route observation.
+
+No merge to `master`, NuGet publication, release, Pages deployment, credential change, or branch deletion occurred.
