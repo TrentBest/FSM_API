@@ -183,7 +183,7 @@ The [current evidence ledger](FSM_API_2.0.0_EVIDENCE.md) supersedes the older br
 - Draft PR #57 validates the integer array-capacity boundary on a branch based directly on that head: 500/500 .NET 10 tests, 0 warnings, 0 errors; package and Pages artifacts were generated, with publication/deployment skipped.
 - Draft PR #58 validates the focused scheduler parity port on a branch based directly on that head: 499/499 .NET 10 tests, 0 warnings, 0 errors.
 - Draft PRs #53/#54 validate the Behavior Control Room and five-beat cinematic Pages artifacts; deployment was skipped.
-- The live branch inventory is now 33 refs: `development`, `master`, and 31 surplus refs. A separate open-PR inventory found 22 PR head branches and 9 surplus refs without an open PR reference. No branch has been deleted. The current Sith Policy workflow reports non-compliance as an informational warning during development; the publication gate remains separately strict.
+- The live branch inventory is now 34 refs: `development`, `master`, and 32 surplus refs. A separate open-PR inventory found 22 PR head branches and 10 surplus refs without an open PR reference. No branch has been deleted. The current Sith Policy workflow reports non-compliance as an informational warning during development; the publication gate remains separately strict.
 - The package version remains 1.0.13 and the six configured target frameworks remain unchanged. Runtime tests execute on .NET 10 only.
 - No merge, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
 
@@ -219,7 +219,7 @@ The integer runtime still has a documented mutation-parity gap: the current `Int
 
 - [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully. The solution compiled for all six configured target frameworks; the automated .NET 10 suite passed **505 tests, 0 failed, 0 skipped**. Build output: **0 warnings, 0 errors**. NuGet and DLL artifacts were generated/uploaded; NuGet publication was skipped.
 - [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully. Browser behavior checks, workflow-contract validation, source-link validation, DocFX generation, provenance stamping, Jazz Hands tests/stamping, and Pages artifact upload passed. The deployment job was skipped. This is not a live deployment.
-- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The repository currently has 33 refs, not the required two. The exact-two-branch publication gate therefore remains closed; no branches were deleted.
+- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The repository currently has 34 refs, not the required two. The exact-two-branch publication gate therefore remains closed; no branches were deleted.
 - The Control Room and cinematic source are integrated on `development`; PRs #53/#54 remain open/draft review records. Browser stations are teaching models, not the .NET runtime executing in-browser and not benchmark evidence.
 - The StoryBuilder destination remains `readiness: unverified` with `canonicalRoute: null`. Artifact validation does not authorize deployment or prove a live route.
 
@@ -228,7 +228,7 @@ The integrated result is now green for the exact development head, but this does
 
 ## Branch inventory checkpoint — 2026-12-06
 
-A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 23 branches referenced by open PRs, and **9 surplus branches with no open PR head reference**. The nine owner-review/deletion candidates are:
+A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 22 branches referenced by open PRs, and **10 surplus branches with no open PR head reference**. The ten owner-review/deletion candidates are:
 
 - `AddingUnitTests`
 - `HireMeFSMDemo`
@@ -239,6 +239,7 @@ A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `mast
 - `feature/fsm-api-2.0-work`
 - `feature/integer-backed-runtime`
 - `fix/context-validity-execution-gate`
+- `fix/docfx-static-assets-and-source-links` — PR #60 was closed as superseded; branch retained for owner cleanup
 
 These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
 

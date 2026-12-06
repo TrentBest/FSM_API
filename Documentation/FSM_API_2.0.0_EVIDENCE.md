@@ -29,7 +29,7 @@ These statements describe the current contract and identified candidate work; th
 
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
 - Exact-head [.NET run #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully on `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`: all six configured target frameworks compiled; the .NET 10 suite passed **505/505**, with **0 warnings and 0 errors**. Package/DLL artifacts were uploaded; NuGet publication was skipped.
-- Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **34 refs** (31 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
+- Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **34 refs** (32 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
 - The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 34 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
@@ -82,10 +82,10 @@ The CI solution build compiles the configured target frameworks, while the autom
 
 ## Live branch inventory — 2026-12-06
 
-GitHub returned **33 branches**: the two canonical refs plus **32 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
+GitHub returned **34 branches**: the two canonical refs plus **32 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
 
 Canonical refs:
-- `development` — `04aa16a4410c0d4a9974ca63676fca14c2c063eb`
+- `development` — `3bc99debcb84ccd2fef89bce456db7676d3d83ca`
 - `master` — `b7f7f978e51309f7d5f4f1b7c87f971aab064752`
 
 Surplus refs, retained for owner-controlled reconciliation:
@@ -110,6 +110,7 @@ Surplus refs, retained for owner-controlled reconciliation:
 - `feature/integer-backed-runtime`
 - `feature/net10-validation-lane`
 - `fix/context-validity-execution-gate`
+- `fix/docfx-static-assets-and-source-links` — superseded by the identical source-link blob on development; PR #60 closed, branch retained for owner cleanup
 - `fix/integer-array-capacity-boundary`
 - `fix/integer-array-capacity-current` — draft PR #57
 - `fix/integer-backed-array-capacity-boundary`
@@ -124,7 +125,7 @@ Surplus refs, retained for owner-controlled reconciliation:
 
 No branch was deleted, merged, or rewritten during this assessment. A fresh open-PR inventory found **22 open pull requests** whose head branches must be preserved while those PRs remain open: #18, #20, #22, #23, #25, #39, #40, #41, #42, #43, #44, #46, #48, #49, #51, #52, #53, #54, #55, #56, #57, and #58. PR #54 is stacked on #53; PR #43 is stacked on #42.
 
-The **9 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFSMDemo`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`, `feature/integer-backed-runtime`, and `fix/context-validity-execution-gate`.. Five are now ready for your manual deletion review (`HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`); four remain preserved for source review (`AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`). See the exact comparison table below.
+The **10 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFSMDemo`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`, `feature/integer-backed-runtime`, and `fix/context-validity-execution-gate`, and `fix/docfx-static-assets-and-source-links`. Six are now ready for your manual deletion review (`HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`, and `fix/docfx-static-assets-and-source-links`); four remain preserved for source review (`AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`). See the exact comparison table below.
 
 ## Release gates still open
 
@@ -143,7 +144,7 @@ This ledger is an evidence snapshot, not a release candidate declaration. PRs #5
 
 ### Branch disposition from exact compare review — 2026-12-06
 
-The current live inventory has 22 distinct open-PR head branches and 9 surplus refs with no open PR head. All 22 PR refs remain preserved. PR #54 is stacked on #53; PR #43 is stacked on #42.
+The current live inventory has 22 distinct open-PR head branches and 10 surplus refs with no open PR head. All 22 PR refs remain preserved. PR #54 is stacked on #53; PR #43 is stacked on #42.
 
 **Ready for your manual deletion review (5 refs):**
 
@@ -163,7 +164,7 @@ These are **recommendations for your manual branch cleanup**, not a deletion act
 - `WindowsFormsEditor` — 2 unique commits; a distinct Windows Forms editor project and resources. Decide whether it remains a separate historical/tooling artifact.
 - `fix/context-validity-execution-gate` — 17 unique commits; changes runtime/context validity behavior and regression tests. Review and selectively port or explicitly supersede before retiring.
 
-The exact live branch inventory remains 33 refs: 2 canonical refs and 31 surplus refs. This review identifies five manual deletion candidates, not a blanket cleanup of all surplus refs.
+The exact live branch inventory remains 34 refs: 2 canonical refs and 32 surplus refs. This review identifies five manual deletion candidates, not a blanket cleanup of all surplus refs.
 
 
 ## Integrated development follow-up — 2026-12-06
@@ -174,7 +175,7 @@ The source checkpoint above pins the integrated implementation; subsequent commi
 - The Pages artifact run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending.
 - The Sith evaluator run [#47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending.
 - Earlier 500/500 and 499/499 test totals belong to the separate PR #57 and #58 candidate heads; they are not combined development results.
-- The Pages deployment job is not dispatched. If dispatched with `deploy: true`, its live Sith gate would reject the current 33-ref inventory.
+- The Pages deployment job is not dispatched. If dispatched with `deploy: true`, its live Sith gate would reject the current 34-ref inventory.
 
 The StoryBuilder destination register contains `fsm-api-behavior-laboratory` / **FSM_API — Behavior Control Room**. StoryBuilder has been notified that the source is now on development, while `canonicalRoute: null` and `readiness: unverified` remain correct until a separately authorized deployment and live-route observation.
 
@@ -194,14 +195,14 @@ The documentation-only source checkpoint `a81fa5203c998b69e449ae3dcc8dfd04b2ccc0
 
 - [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550): six configured target frameworks compiled; .NET 10 tests **505 passed, 0 failed, 0 skipped**; build **0 warnings, 0 errors**. Package and DLL artifacts were uploaded, but NuGet publication was skipped. The project/package metadata remains `1.0.13`; this is not a release.
 - [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior and workflow-contract checks, source-link validation, DocFX generation, exact build provenance, Jazz Hands stamping tests, and `github-pages` artifact upload all passed. Artifact SHA-256: `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. The deployment job was skipped.
-- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The live repository still has 33 refs; the exact-two-branch publication condition is not met. No branch was deleted.
+- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The live repository still has 34 refs; the exact-two-branch publication condition is not met. No branch was deleted.
 
 The Control Room and cinematic are integrated on `development`; PRs #53/#54 remain open/draft review records, not merged PRs. The browser stations remain illustrative teaching models, not execution of the .NET runtime or benchmark evidence. The StoryBuilder destination remains unverified with no canonical route until a separately authorized deployment and live-route observation. No merge, deployment, release, NuGet publication, `master` update, credential change, or branch deletion occurred.
 
 
 ## Branch inventory checkpoint — 2026-12-06
 
-A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 23 branches referenced by open PRs, and **9 surplus branches with no open PR head reference**. The nine owner-review/deletion candidates are:
+A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 22 branches referenced by open PRs, and **10 surplus branches with no open PR head reference**. The ten owner-review/deletion candidates are:
 
 - `AddingUnitTests`
 - `HireMeFSMDemo`
@@ -212,6 +213,7 @@ A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `mast
 - `feature/fsm-api-2.0-work`
 - `feature/integer-backed-runtime`
 - `fix/context-validity-execution-gate`
+- `fix/docfx-static-assets-and-source-links` — PR #60 was closed as superseded after confirming its changed file blob is identical to development; branch retained for owner cleanup
 
 These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
 
