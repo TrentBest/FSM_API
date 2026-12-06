@@ -13,7 +13,7 @@ checks = {
         r"(?m)^  push:\n    branches: \[development\]", workflow
     ),
     "pull requests retain development validation and allow stacked experience PRs": re.search(
-        r"(?m)^  pull_request:\n    branches: \[development, 'experience/\*\*'\]$", workflow
+        r"(?m)^  pull_request:\n(?:    #.*\n)?    branches: \[development, 'experience/\*\*'\]$", workflow
     ),
     "manual deployment input defaults to false": re.search(
         r"(?ms)^  workflow_dispatch:\n    inputs:\n      deploy:\n"
