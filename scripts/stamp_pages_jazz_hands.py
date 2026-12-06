@@ -12,7 +12,7 @@ from pathlib import Path
 STYLE_ID = "singularity-jazz-hands-style"
 MARK_ID = "singularity-jazz-hands"
 STYLE = """<style id="singularity-jazz-hands-style">#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}</style>"""
-MARK = '<a id="singularity-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
+MARK = '<a id="singularity-jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
 
 
 def stamp_site(root: Path) -> tuple[int, int]:
