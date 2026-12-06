@@ -42,7 +42,7 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 
 Implementation checkpoint: [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb).
 
-Documentation/evidence checkpoint: [`a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`](https://github.com/TrentBest/FSM_API/commit/a81fa5203c998b69e449ae3dcc8dfd04b2ccc028).
+Documentation/evidence checkpoint: [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/a81fa5203c998b69e449ae3dcc8dfd04b2ccc028).
 
 - [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550): six configured target frameworks compiled; .NET 10 tests 505 passed, 0 failed, 0 skipped; 0 warnings/errors. NuGet and DLL artifacts were generated/uploaded; publication was skipped.
 - [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior, workflow contract, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload passed. Deployment was skipped.
@@ -82,3 +82,8 @@ A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `mast
 - `fix/context-validity-execution-gate`
 
 These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
+
+
+## Latest exact-head validation — 2026-12-06
+
+At [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92), [.NET #47701931086](https://github.com/TrentBest/FSM_API/actions/runs/47701931086) passed with 505/505 .NET 10 tests, zero build warnings/errors, and all six configured target frameworks compiled. [Pages #47701931366](https://github.com/TrentBest/FSM_API/actions/runs/47701931366) passed with zero DocFX `InvalidFileLink` warnings and uploaded the exact artifact (SHA-256 `05bfc48bd058e8acf77661d2145272bb49d0d00b54cd74924ab283115f169a2a`); deployment was skipped. Sith inventory evaluation [#47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed, but the 34-ref inventory does not satisfy the exact-two-branch publication rule. No branch deletion, deployment, release, or package publication occurred.
