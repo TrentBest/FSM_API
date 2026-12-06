@@ -126,6 +126,50 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(handle.Definition, Is.SameAs(lastTarget));
         }
 
+
+        [Test]
+        public void PendingMoveToUnregisteredTarget_DoesNotAbortOtherBoundaryMoves()
+        {
+            var runtime = new IntegerFSMRuntime();
+            IntegerFSMHandle firstHandle = null;
+            IntegerFSMHandle secondHandle = null;
+            var sourceWithRemovedTarget = CreateDefinition(62, 7, _ =>
+            {
+                runtime.MoveInstance(firstHandle, 63);
+                runtime.Unregister(63);
+            });
+            var sourceWithValidTarget = CreateDefinition(64, 7, _ =>
+            {
+                runtime.MoveInstance(secondHandle, 65);
+            });
+            var targetRemovedDuringTick = CreateDefinition(63, 7, null);
+            var validTarget = CreateDefinition(65, 7, null);
+            runtime.Register(sourceWithRemovedTarget, 1);
+            runtime.Register(targetRemovedDuringTick, 1);
+            runtime.Register(sourceWithValidTarget, 1);
+            runtime.Register(validTarget, 1);
+            firstHandle = runtime.CreateInstance(62, new TestContext());
+            secondHandle = runtime.CreateInstance(64, new TestContext());
+
+            var diagnostics = new List<string>();
+            void OnInternalApiError(string message, Exception exception) => diagnostics.Add(message);
+            FsmApi.Error.OnInternalApiError += OnInternalApiError;
+            try
+            {
+                Assert.That(() => runtime.Update(1), Throws.Nothing);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= OnInternalApiError;
+            }
+
+            Assert.That(firstHandle.FSM_ID, Is.EqualTo(62),
+                "A move whose target was unregistered before the boundary must leave its source handle unchanged.");
+            Assert.That(secondHandle.FSM_ID, Is.EqualTo(65),
+                "One rejected deferred move must not prevent later queued moves from being committed.");
+            Assert.That(diagnostics, Has.Some.Contains("Deferred integer FSM instance move failed"));
+        }
+
         private static IntegerFSM CreateDefinition(int id, int stateID, Action<IStateContext> onUpdate)
         {
             var definition = new IntegerFSM(id, -1);
