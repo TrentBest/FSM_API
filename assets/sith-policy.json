@@ -16,6 +16,8 @@
     "docs/benchmarking",
     "docs/fsm-api-theory-and-living-svg",
     "docs/readme-standard",
+    "experience/control-room-pages",
+    "experience/fsm-api-cinematic-arrival",
     "feature/fsm-api-2.0",
     "feature/fsm-api-2.0-next",
     "feature/fsm-api-2.0-registry",
@@ -27,16 +29,18 @@
     "feature/net10-validation-lane",
     "fix/context-validity-execution-gate",
     "fix/integer-array-capacity-boundary",
+    "fix/integer-backed-array-capacity-boundary",
     "fix/integer-definition-reregistration",
     "fix/manual-any-state-evaluation",
     "fix/pages-jazz-hands-docfx-fragment",
     "fix/sith-policy-fail-closed",
     "master",
-    "test/integer-scheduler-parity"
+    "test/integer-scheduler-parity",
+    "test/integer-scheduler-parity-development"
   ],
-  "branch_count": 27,
+  "branch_count": 31,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-05T13:20:55Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47524493673",
-  "triggering_commit": "e05db995d36a694fb65d83034d3d875c9f9d52d4"
+  "evaluated_at": "2026-12-06T13:30:13Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47655316362",
+  "triggering_commit": "12d5fa97d8813720ee1aa84af588f4c2489c3246"
 }
