@@ -1,6 +1,6 @@
 # FSM_API 2.0.0 — Development Readiness
 
-**Last reviewed:** 2026-11-28  
+**Last reviewed:** 2026-12-06  
 **Branch:** `development`
 
 ## Public API migration
@@ -173,3 +173,18 @@ Exact-head validation remains successful: [.NET run #1109](https://github.com/Tr
 The candidate changes both the string-backed and integer-backed schedulers/handles, as well as facade, diagnostics, documentation, and a substantial set of regression tests. Its integer runtime adds tick-boundary registration/move queues, callback re-entrancy gates, lifecycle finalization, definition rebinding, and direct-array capacity checks. The PR description also claims integer per-handle movement and facade parity. These are material contract changes, not a narrow re-registration patch.
 
 **Disposition: keep draft; do not merge wholesale.** The candidate is now 33 commits behind development, and the successful exact-head run predates the current development baseline. Reconcile the 33 intervening development commits and rerun validation against the reconciled candidate before any integration decision. Continue explicit parity review of string/integer lifecycle, error thresholds, callback exceptions, re-entrancy, movement, and invalid replacement recovery. No runtime code was ported from this candidate in this review; no merge, release, publication, deployment, or branch deletion was performed.
+
+
+## Superseding evidence update — 2026-12-06
+
+The [current evidence ledger](FSM_API_2.0.0_EVIDENCE.md) supersedes the older branch-count, test-count, and Pages statements above for the current development checkpoint. Those dated review entries are retained as history; do not interpret them as the latest status.
+
+- Current `development` HEAD: [`bb399a81b8bac9149b70deb6b2615e6df384b255`](https://github.com/TrentBest/FSM_API/commit/bb399a81b8bac9149b70deb6b2615e6df384b255). Its latest change is documentation-only; the exact-head status read shows Codecov patch success, not a full .NET workflow.
+- Draft PR #57 validates the integer array-capacity boundary on a branch based directly on that head: 500/500 .NET 10 tests, 0 warnings, 0 errors; package and Pages artifacts were generated, with publication/deployment skipped.
+- Draft PR #58 validates the focused scheduler parity port on a branch based directly on that head: 499/499 .NET 10 tests, 0 warnings, 0 errors.
+- Draft PRs #53/#54 validate the Behavior Control Room and five-beat cinematic Pages artifacts; deployment was skipped.
+- The live branch inventory is now 34 refs: `development`, `master`, and 32 surplus refs. No branch has been deleted. The current Sith Policy workflow reports non-compliance as an informational warning during development; the publication gate remains separately strict.
+- The package version remains 1.0.13 and the six configured target frameworks remain unchanged. Runtime tests execute on .NET 10 only.
+- No merge, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
+
+The 2.0 parity, diagnostics, identity, performance, documentation-completeness, and branch-governance gates remain open. No current weighted readiness percentage is asserted.
