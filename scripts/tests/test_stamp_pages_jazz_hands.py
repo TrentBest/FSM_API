@@ -24,6 +24,7 @@ class StampPagesJazzHandsTests(unittest.TestCase):
             document = (root / "index.html").read_text(encoding="utf-8")
             self.assertIn(f'id="{STYLE_ID}"', document)
             self.assertIn(f'id="{MARK_ID}"', document)
+            self.assertIn('href="https://trentbest.github.io/StoryBuilder/"', document)
             self.assertEqual(toc, (root / "toc.html").read_text(encoding="utf-8"))
 
     def test_stamping_is_idempotent(self) -> None:
