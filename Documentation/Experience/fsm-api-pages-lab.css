@@ -282,3 +282,16 @@ body:has(.fsm-foundry) .fsm-foundry {
 @keyframes fsm-cinematic-cut { from { opacity:.45; transform:scale(.96) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
 @media(max-width:760px) { .fsm-cinematic { grid-template-columns:1fr; min-height:auto; } .fsm-cinematic-stage { width:min(76vw,300px); } .fsm-cinematic-copy { text-align:center; margin:auto; } .fsm-cinematic-controls { justify-content:center; } }
 @media(prefers-reduced-motion:reduce) { .fsm-cinematic *,.fsm-cinematic *::before,.fsm-cinematic *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+/* Beat-specific scene composition: the same instrument changes as the story advances. */
+.fsm-cinematic[data-beat="1"] .fsm-cinematic-stage { filter:saturate(.82); }
+.fsm-cinematic[data-beat="2"] .fsm-cinematic-orbit { inset:5%; transform:rotate(12deg) scaleX(.48); border-color:rgba(89,216,237,.5); }
+.fsm-cinematic[data-beat="2"] .fsm-cinematic-node { transform:scale(1.12); }
+.fsm-cinematic[data-beat="3"] .fsm-cinematic-orbit { transform:rotate(75deg) scaleX(.88); }
+.fsm-cinematic[data-beat="3"] .fsm-cinematic-core { box-shadow:0 0 95px rgba(89,216,237,.32),inset 0 0 35px rgba(89,216,237,.2); }
+.fsm-cinematic[data-beat="4"] .fsm-cinematic-pulse { width:28%; border-color:var(--fsm-green); box-shadow:0 0 50px rgba(135,224,178,.6); }
+.fsm-cinematic[data-beat="4"] .fsm-cinematic-node.node-on { border-color:var(--fsm-green); }
+.fsm-cinematic[data-beat="5"] .fsm-cinematic-stage { filter:brightness(1.22) saturate(1.15); }
+.fsm-cinematic[data-beat="5"] .fsm-cinematic-core { transform:scale(1.12); border-radius:50%; }
+.fsm-cinematic[data-beat="5"] .fsm-cinematic-orbit { inset:2%; border-color:rgba(255,191,105,.55); }
+@media(prefers-reduced-motion:reduce) { .fsm-cinematic[data-beat] .fsm-cinematic-stage,.fsm-cinematic[data-beat] .fsm-cinematic-core { transform:none!important; filter:none!important; } }
