@@ -4,6 +4,8 @@
 
 **Documentation:** [Read the live FSM_API reference](https://trentbest.github.io/FSM_API/), generated from this repository's DocFX source on `development`.
 
+The Workshop's shared editorial and evidence rules are in the [FSM_COS Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md). FSM_API owns finite-state-machine theory and its learning path; the shared standard governs how that domain is taught and evidenced, not the theory itself.
+
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/FSM_API/actions/workflows/sith-policy.yml) [FSM_API 2.0.0 evidence ledger](Documentation/FSM_API_2.0.0_EVIDENCE.md)
 **FSM_API is a framework-independent C# finite-state-machine library for defining behavior separately from the objects whose behavior it controls.**
 
