@@ -91,6 +91,7 @@ Tests should use equivalent inputs and assert equivalent traces. A test that mer
 
 - Authored names remain available for readable construction, diagnostics, and tooling.
 - Integer identifiers used for execution must be deterministic within their declared identity scope.
+- The integer-backed runtime uses direct-indexed arrays and supports FSM definition IDs and state IDs from `0` through `FSM.MaximumSupportedArrayIndex` (`1,048,575`), inclusive. IDs outside that range are rejected before capacity growth; sparse IDs inside the range remain supported. This is a resource-safety boundary, not a recommendation to allocate every slot.
 - `GetHashCode()` is not a persistent identity or cross-process identifier.
 - The contract must distinguish runtime-local IDs from IDs intended for serialization, storage, or wire protocols.
 - Forward and reverse mappings must be explicit, immutable to consumers, and versioned wherever persisted data depends on them.
