@@ -212,3 +212,15 @@ The current 2.0 readiness remains **not scored**. The 42% figure remains a histo
 
 
 The integer runtime still has a documented mutation-parity gap: the current `IntegerBacked.FSMRuntime` has no tick-boundary pending-registration/move queue, no integer `MoveInstance`, and no per-handle runtime operation scope. Definition replacement/unregistration remains synchronous and can invoke lifecycle callbacks on the caller's stack. Draft PR #42 is a broad, stale candidate for these semantics; it is not integrated or merge-ready.
+
+## Integrated development validation — 2026-12-06 (supersedes pending checkpoint above)
+
+**Validated source:** `development` at `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`.
+
+- [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully. The solution compiled for all six configured target frameworks; the automated .NET 10 suite passed **505 tests, 0 failed, 0 skipped**. Build output: **0 warnings, 0 errors**. NuGet and DLL artifacts were generated/uploaded; NuGet publication was skipped.
+- [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully. Browser behavior checks, workflow-contract validation, source-link validation, DocFX generation, provenance stamping, Jazz Hands tests/stamping, and Pages artifact upload passed. The deployment job was skipped. This is not a live deployment.
+- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The repository currently has 33 refs, not the required two. The exact-two-branch publication gate therefore remains closed; no branches were deleted.
+- The Control Room and cinematic source are integrated on `development`; PRs #53/#54 remain open/draft review records. Browser stations are teaching models, not the .NET runtime executing in-browser and not benchmark evidence.
+- The StoryBuilder destination remains `readiness: unverified` with `canonicalRoute: null`. Artifact validation does not authorize deployment or prove a live route.
+
+The integrated result is now green for the exact development head, but this does not close string/integer parity, diagnostics, identity, performance, documentation-completeness, or branch-governance gates. No weighted readiness percentage is asserted. No merge, deployment, release, package publication, `master` update, credential change, or branch deletion occurred.
