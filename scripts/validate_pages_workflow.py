@@ -35,6 +35,25 @@ checks = {
         r"(?m)^      - name: Stamp Jazz Hands onto every published HTML page\n        run: python3 scripts/stamp_pages_jazz_hands\.py --root _site$",
         workflow,
     ),
+    "Sith publication gate runs only on explicit manual dispatch": re.search(
+        r"(?m)^    if: github\\.event_name == 'workflow_dispatch' "
+        r"&& github\\.ref == 'refs/heads/development' "
+        r"&& inputs\\.deploy == true$",
+        workflow,
+    ),
+    "Sith publication gate queries the live branch inventory and fails closed": all(
+        token in workflow
+        for token in (
+            'gh api --paginate "repos/$GH_REPO/branches?per_page=100"',
+            "set -euo pipefail",
+            "printf '%s\\n' development master",
+            'diff -u "$expected_file" "$actual_file"',
+        )
+    ),
+    "deployment requires both the Pages build and Sith publication gate": re.search(
+        r"(?m)^    needs: \\[build, sith-publication-gate\\]$",
+        workflow,
+    ),
     "deployment is gated to explicit manual dispatch on development": re.search(
         r"(?m)^    if: github\.event_name == 'workflow_dispatch' "
         r"&& github\.ref == 'refs/heads/development' "
