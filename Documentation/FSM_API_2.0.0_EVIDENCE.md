@@ -27,9 +27,8 @@ These statements describe the current contract and identified candidate work; th
 
 ### Current development base
 
-- Current `development` HEAD at assessment: `bb399a81b8bac9149b70deb6b2615e6df384b255`.
-- Its latest commit is documentation-only: “docs: refresh stacked cinematic branch comparison”.
-- The exact-head status endpoint reports a successful Codecov patch status (“coverage not affected”); it does **not** provide a full .NET build/test run for this exact commit.
+- Implementation checkpoint: `development` at `33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
+- The integrated .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued, the Pages artifact run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending, and the Sith evaluator [#47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) is pending. No integrated green result is claimed.
 - The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
@@ -40,7 +39,7 @@ These statements describe the current contract and identified candidate work; th
 - clamps capacity doubling to the supported maximum;
 - adds boundary, sparse-ID, and `int.MaxValue` regression tests.
 
-Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) and [Pages artifact run #47689450341](https://github.com/TrentBest/FSM_API/actions/runs/47689450341). The .NET workflow completed successfully: all configured library target frameworks built, the .NET 10 test suite reported **500 passed, 0 failed, 0 skipped**, and the build reported **0 warnings and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped. Codecov reports **71.43% patch coverage**, with four changed lines not fully covered across the integer FSM/runtime files; this remains a review item even though the tests and build pass. The Pages artifact validated successfully; its deployment job was skipped. PR #57 remains draft/open and is not part of `development` until explicitly integrated.
+Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) and [Pages artifact run #47689450341](https://github.com/TrentBest/FSM_API/actions/runs/47689450341). The .NET workflow completed successfully: all configured library target frameworks built, the .NET 10 test suite reported **500 passed, 0 failed, 0 skipped**, and the build reported **0 warnings and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped. Codecov reports **71.43% patch coverage**, with four changed lines not fully covered across the integer FSM/runtime files; this remains a review item even though the tests and build pass. The Pages artifact validated successfully; its deployment job was skipped. The focused changes are now selectively integrated into `development`; PR #57 remains draft/open as a review record. The combined development test result is pending.
 
 ### Scheduler parity — draft PR #58
 
@@ -51,7 +50,7 @@ Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_AP
 - [PR #53 — Behavior Control Room](https://github.com/TrentBest/FSM_API/pull/53) adds browser teaching models for lifecycle, forced transition, shared definitions/instances, and evidence inspection.
 - [PR #54 — cinematic arrival](https://github.com/TrentBest/FSM_API/pull/54) adds a five-beat, user-paced, silent, caption-complete, skippable/replayable arrival with reduced-motion support.
 
-The exact-head .NET and Pages runs for PR #53 passed ([.NET #47625150813](https://github.com/TrentBest/FSM_API/actions/runs/47625150813), [Pages #47625151075](https://github.com/TrentBest/FSM_API/actions/runs/47625151075)); the stacked PR #54 Pages run also passed ([#47628215089](https://github.com/TrentBest/FSM_API/actions/runs/47628215089)). Artifact generation is verified; the deployment jobs were skipped. The browser demonstrations are explicitly teaching models, **not** the C# runtime executing in the browser, not benchmark evidence, and not proof of a live deployed route. Both PRs remain draft/open.
+The exact-head .NET and Pages runs for PR #53 passed ([.NET #47625150813](https://github.com/TrentBest/FSM_API/actions/runs/47625150813), [Pages #47625151075](https://github.com/TrentBest/FSM_API/actions/runs/47625151075)); the stacked PR #54 Pages run also passed ([#47625189812](https://github.com/TrentBest/FSM_API/actions/runs/47625189812)). Their source is now selectively integrated into `development`; the current integrated Pages run remains pending. Artifact generation is verified on the original PR heads; deployment was skipped. The browser demonstrations are explicitly teaching models, **not** the C# runtime executing in the browser, not benchmark evidence, and not proof of a live deployed route. Both PRs remain draft/open as review records.
 
 ## Target frameworks and package boundary
 
