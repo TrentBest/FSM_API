@@ -30,7 +30,7 @@ checks = {
         workflow,
     ),
     "Jazz Hands stamping uses the tested artifact stamper": re.search(
-        r"(?m)^      - name: Stamp Jazz Hands onto every published HTML page\\n        run: python3 scripts/stamp_pages_jazz_hands\\.py --root _site$",
+        r"(?m)^      - name: Stamp Jazz Hands onto every published HTML page\n        run: python3 scripts/stamp_pages_jazz_hands\.py --root _site$",
         workflow,
     ),
     "deployment is gated to explicit manual dispatch on development": re.search(
