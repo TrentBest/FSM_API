@@ -549,3 +549,26 @@ Exact live inventory:
 - `test/integer-scheduler-parity-development`
 
 GitHub's branch endpoint reports `protected: false` for all 33 refs. The most recent rulesets read found no visible rulesets. This should be corrected through repository governance before treating branch names/workflows as sufficient protection. Branch cleanup remains owner-controlled; no branch was deleted or rewritten in this refresh.
+
+
+## Owner cleanup recommendation — 2026-12-06
+
+The live inventory has 22 distinct open-PR head branches and 9 surplus refs without an open PR head. Preserve all open-PR heads; PR #54 is stacked on #53 and PR #43 is stacked on #42.
+
+**Five refs are ready for your manual deletion review:**
+
+| Branch | Exact comparison / unique delta | Disposition |
+|---|---|---|
+| `HireMeFSMDemo` | 1 ahead / 994 behind; only old workflow changes that set automatic NuGet/DLL publication conditions to `false` | Superseded by the current manually gated publication workflow; no open PR reference |
+| `feature/integer-backed-runtime` | 1 ahead / 783 behind; package version 1.0.15 plus a self-equality version marker test only | No unique runtime code; stale version marker conflicts with current 1.0.13 project metadata; no open PR reference |
+| `feature/fsm-api-2.0-next` | 1 commit ahead of `feature/fsm-api-2.0`, 70 behind; only `.github/workflows/dotnet.yml` differs | Runtime/test history is already represented by PR #18's `feature/fsm-api-2.0` source branch |
+| `feature/fsm-api-2.0-registry` | 1 commit ahead of `feature/fsm-api-2.0`, 70 behind; only `.github/workflows/dotnet.yml` differs | Same redundant snapshot as `next`; no open PR reference |
+| `feature/fsm-api-2.0-work` | 1 commit ahead of `feature/fsm-api-2.0`, 70 behind; only `.github/workflows/dotnet.yml` differs | Same redundant snapshot as `next` and `registry`; no open PR reference |
+
+**Keep these four unreferenced refs for further review:**
+- `AddingUnitTests` — unique runtime/test changes.
+- `RefactoringToHashBacking` — unique FSM/hash-backing source changes.
+- `WindowsFormsEditor` — unique standalone Windows Forms editor project.
+- `fix/context-validity-execution-gate` — unique context-validity runtime/test changes.
+
+These are owner-facing dispositions only. No branch has been deleted, rewritten, or merged. The five recommendations above do not authorize automatic cleanup.
