@@ -29,8 +29,8 @@ These statements describe the current contract and identified candidate work; th
 
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
 - Exact-head [.NET run #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully on `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`: all six configured target frameworks compiled; the .NET 10 suite passed **505/505**, with **0 warnings and 0 errors**. Package/DLL artifacts were uploaded; NuGet publication was skipped.
-- Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **33 refs** (31 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
-- The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
+- Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **34 refs** (31 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
+- The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
 
@@ -82,7 +82,7 @@ The CI solution build compiles the configured target frameworks, while the autom
 
 ## Live branch inventory — 2026-12-06
 
-GitHub returned **33 branches**: the two canonical refs plus **31 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
+GitHub returned **33 branches**: the two canonical refs plus **32 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
 
 Canonical refs:
 - `development` — `04aa16a4410c0d4a9974ca63676fca14c2c063eb`
@@ -197,3 +197,20 @@ The documentation-only source checkpoint `a81fa5203c998b69e449ae3dcc8dfd04b2ccc0
 - [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The live repository still has 33 refs; the exact-two-branch publication condition is not met. No branch was deleted.
 
 The Control Room and cinematic are integrated on `development`; PRs #53/#54 remain open/draft review records, not merged PRs. The browser stations remain illustrative teaching models, not execution of the .NET runtime or benchmark evidence. The StoryBuilder destination remains unverified with no canonical route until a separately authorized deployment and live-route observation. No merge, deployment, release, NuGet publication, `master` update, credential change, or branch deletion occurred.
+
+
+## Branch inventory checkpoint — 2026-12-06
+
+A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 23 branches referenced by open PRs, and **9 surplus branches with no open PR head reference**. The nine owner-review/deletion candidates are:
+
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/integer-backed-runtime`
+- `fix/context-validity-execution-gate`
+
+These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
