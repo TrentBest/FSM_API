@@ -91,6 +91,7 @@ for (const button of stationButtons) {
   if (button.dataset.stationTarget === "lifecycle") button.classList.toggle("is-selected", true);
 }
 const stationRail = { querySelectorAll(selector) { assert.equal(selector, "[data-station-target]"); return stationButtons; } };
+let prefersReducedMotion = false;
 const cinematicNodes = {
   progress: { textContent: "" },
   heading: { textContent: "" },
@@ -155,7 +156,7 @@ const document = {
 };
 
 const source = fs.readFileSync("Documentation/Experience/fsm-api-experience.js", "utf8");
-vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: false }) } }, { filename: "fsm-api-experience.js" });
+vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: prefersReducedMotion }) } }, { filename: "fsm-api-experience.js" });
 
 // Verify the repository-specific cinematic: all five beats, skip, replay, and focus handoff.
 assert.equal(cinematic.hidden, false, "cinematic should be the initial arrival surface");
@@ -163,7 +164,10 @@ assert.equal(cinematic.dataset.beat, "1");
 assert.match(cinematicNodes.progress.textContent, /01 \/ 05/);
 assert.match(cinematicNodes.heading.textContent, /journey through states/);
 assert.ok(sceneNodes[".fsm-arrival"].hidden, "Control Room content must remain behind the opening");
-for (let beat = 2; beat <= 5; beat += 1) cinematicNodes.next.listeners.click();
+for (let beat = 2; beat <= 5; beat += 1) {
+  cinematicNodes.next.listeners.click();
+  assert.ok(cinematicNodes.caption.textContent.length > 40, "each cinematic beat must carry a complete caption");
+}
 assert.equal(cinematic.dataset.beat, "5");
 assert.match(cinematicNodes.next.textContent, /Enter the Control Room/);
 cinematicNodes.next.listeners.click();
@@ -314,7 +318,9 @@ document.querySelector = selector => {
   if (selector === "[data-fsm-instances]") return groupRoot;
   return originalQuerySelector(selector);
 };
-vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: false }) } }, { filename: "fsm-api-experience.js" });
+prefersReducedMotion = true;
+vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: prefersReducedMotion }) } }, { filename: "fsm-api-experience.js" });
+assert.ok(!cinematicClasses.has("is-beat-changing"), "reduced-motion preference must suppress cinematic scene animation");
 const groupClick = selector => {
   const callback = groupElements[selector].listeners.click;
   assert.equal(typeof callback, "function", "missing group click handler: " + selector);
