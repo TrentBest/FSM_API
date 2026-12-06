@@ -212,4 +212,61 @@
     if (initial) selectStation(initial.dataset.stationTarget, false);
   }
 
+
+  // Repository-specific five-beat cinematic. It is user-paced, silent, skippable, and replayable.
+  const cinematic = document.querySelector("[data-fsm-cinematic]");
+  if (cinematic) {
+    const beats = [
+      {name:"01 / 05 · ARRIVAL",title:"Behavior is a journey through states.",caption:"A finite state machine gives a system a defined set of states and the rules that govern how it moves between them."},
+      {name:"02 / 05 · PURPOSE",title:"Make change explicit. Make it observable.",caption:"FSM_API provides the state-machine primitives and lifecycle semantics that let applications coordinate behavior deliberately instead of hiding it in scattered conditionals."},
+      {name:"03 / 05 · COMPOSITION",title:"One definition. Many independent lives.",caption:"A shared definition can describe behavior while each machine instance owns its own state and context. The host decides when processing advances."},
+      {name:"04 / 05 · PROOF",title:"A tick is a boundary you can inspect.",caption:"In the Control Room, request a change, pulse the host, inspect lifecycle order, compare a direct override, and advance independent instances. These browser stations are labelled teaching models; source and regression tests remain the implementation evidence."},
+      {name:"05 / 05 · HANDOFF",title:"Take the controls.",caption:"Enter the Behavior Control Room. Explore lifecycle processing, direct transitions, independent instances, and the evidence hatch—then continue to GUI to see how behavior can become a human-facing instrument."}
+    ];
+    const progress = cinematic.querySelector("[data-cinematic-progress]");
+    const heading = cinematic.querySelector("[data-cinematic-heading]");
+    const caption = cinematic.querySelector("[data-cinematic-caption]");
+    const next = cinematic.querySelector("[data-cinematic-next]");
+    const skip = cinematic.querySelector("[data-cinematic-skip]");
+    const replay = document.querySelector("[data-cinematic-replay]");
+    const arrival = document.querySelector(".fsm-arrival");
+    const trust = document.querySelector(".fsm-trust-rail");
+    const stations = document.querySelector(".fsm-station-rail");
+    const chamber = document.querySelector(".fsm-chamber");
+    const departure = document.querySelector(".fsm-departure");
+    let index = 0;
+    function showBeat() {
+      const beat = beats[index];
+      progress.textContent = beat.name;
+      heading.textContent = beat.title;
+      caption.textContent = beat.caption;
+      next.textContent = index === beats.length - 1 ? "Enter the Control Room" : "Continue the story";
+      cinematic.classList.remove("is-beat-changing");
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        void cinematic.offsetWidth;
+        cinematic.classList.add("is-beat-changing");
+      }
+    }
+    function enterExperience() {
+      cinematic.hidden = true;
+      replay.hidden = false;
+      [arrival,trust,stations,chamber,departure].forEach(node => { if (node) node.hidden = false; });
+      if (stations) stations.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
+      if (stations) stations.querySelector("button")?.focus({preventScroll:true});
+    }
+    function replayExperience() {
+      index = 0;
+      [arrival,trust,stations,chamber,departure].forEach(node => { if (node) node.hidden = true; });
+      cinematic.hidden = false;
+      replay.hidden = true;
+      showBeat();
+      next.focus();
+    }
+    next.addEventListener("click", () => { if (index === beats.length - 1) enterExperience(); else { index += 1; showBeat(); } });
+    skip.addEventListener("click", enterExperience);
+    replay.addEventListener("click", replayExperience);
+    [arrival,trust,stations,chamber,departure].forEach(node => { if (node) node.hidden = true; });
+    showBeat();
+  }
+
 })();
