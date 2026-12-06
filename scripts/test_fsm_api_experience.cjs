@@ -311,7 +311,7 @@ const stylesheetPath = "Documentation/Experience/fsm-api-pages-lab.css";
 assert.ok(landingPage.includes('<link rel="stylesheet" href="' + stylesheetPath + '">'), "landing page must declare its experience stylesheet");
 assert.ok(fs.existsSync(stylesheetPath), "landing page stylesheet must exist: " + stylesheetPath);
 const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
-assert.ok(landingPage.includes("<h1>The Behavior Control Room</h1>"), "landing page should present the State Foundry identity");
+assert.ok(landingPage.includes("<h1>The Behavior Control Room</h1>"), "landing page should present the Behavior Control Room identity");
 assert.match(landingPage, /FSM_API · Behavior Control Room/, "landing page should retain the technical destination identity");
 assert.ok(landingPage.includes('href="build.json"'), "landing page should expose exact artifact provenance");
 for (const trustLabel of ["ARTIFACT IDENTITY", "VALIDATION", "PUBLICATION BOUNDARY", "Pages artifact ≠ NuGet release"]) {
@@ -321,4 +321,4 @@ for (const selector of [".fsm-foundry", ".fsm-arrival", ".fsm-station-rail", ".f
   assert.ok(stylesheet.includes(selector), "landing page stylesheet is missing required scene selector: " + selector);
 }
 assert.ok(landingPage.includes('<script defer src="Documentation/Experience/fsm-api-experience.js"></script>'), "landing page must load the tested experience controller");
-console.log("PASS: landing page references an existing stylesheet with all required State Foundry scene styles and the tested controller.");
+console.log("PASS: landing page references an existing stylesheet with all required Behavior Control Room scene styles and the tested controller.");
