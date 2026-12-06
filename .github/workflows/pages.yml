@@ -143,10 +143,39 @@ jobs:
         with:
           path: _site
 
+  sith-publication-gate:
+    name: Verify exact Sith branch inventory before publication
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require exactly development and master
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          actual_file="$(mktemp)"
+          expected_file="$(mktemp)"
+          trap 'rm -f "$actual_file" "$expected_file"' EXIT
+          gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u > "$actual_file"
+          printf '%s\n' development master > "$expected_file"
+          if ! diff -u "$expected_file" "$actual_file"; then
+            echo "::error::Sith publication gate requires exactly development and master."
+            exit 1
+          fi
+          {
+            echo "## Sith publication gate"
+            echo "- Live branch inventory: exactly `development` and `master`."
+            echo "- Publication is authorized only after this gate and the Pages build both succeed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Publish through CiAi after explicit approval
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
-    needs: build
+    needs: [build, sith-publication-gate]
     permissions:
       pages: write
       id-token: write
