@@ -48,7 +48,7 @@ Documentation/evidence checkpoint: [`a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`](
 - [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior, workflow contract, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload passed. Deployment was skipped.
 - The latest documentation-only follow-up was committed as [`edcf06fa1c93034ea65b5994b10d91d2579fe662`](https://github.com/TrentBest/FSM_API/commit/edcf06fa1c93034ea65b5994b10d91d2579fe662). Its .NET, Pages, and Sith push workflows were queued/pending when this brief was authored; do not transfer the prior exact-head pass to that later revision.
 
-The live branch inventory has 33 refs rather than the required `development` + `master`. The manual Pages publication gate therefore fails closed. No branch deletion is performed by this experience workflow.
+The live branch inventory has 34 refs rather than the required `development` + `master`. The manual Pages publication gate therefore fails closed. No branch deletion is performed by this experience workflow.
 
 ## Publication and visitor trust
 
@@ -65,3 +65,20 @@ The Pages workflow permits artifact validation on PRs and development pushes. De
 - [FSM_API 2.0 public API contract](../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md)
 - [FSM_API API traceability inventory](../API_TRACEABILITY_2.0.0.md)
 - [FSM_API current evidence ledger](../FSM_API_2.0.0_EVIDENCE.md)
+
+
+## Branch inventory checkpoint — 2026-12-06
+
+A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 23 branches referenced by open PRs, and **9 surplus branches with no open PR head reference**. The nine owner-review/deletion candidates are:
+
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/integer-backed-runtime`
+- `fix/context-validity-execution-gate`
+
+These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
