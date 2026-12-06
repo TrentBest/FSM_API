@@ -241,3 +241,14 @@ A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `mast
 - `fix/context-validity-execution-gate`
 
 These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
+
+
+## Latest integrated exact-head validation — 2026-12-06 (supersedes earlier pending and a81fa checkpoint)
+
+**Exact development head:** [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92).
+
+- [.NET #47701931086](https://github.com/TrentBest/FSM_API/actions/runs/47701931086) passed: six configured target frameworks compiled; .NET 10 suite **505/505**, 0 warnings/errors. Package artifacts were generated/uploaded; NuGet publication skipped.
+- [Pages #47701931366](https://github.com/TrentBest/FSM_API/actions/runs/47701931366) passed, including browser behavior, contract, source-link, DocFX, provenance, Jazz Hands, and artifact checks. DocFX reports **zero `InvalidFileLink` warnings**. Artifact SHA-256: `05bfc48bd058e8acf77661d2145272bb49d0d00b54cd74924ab283115f169a2a`. Deployment skipped.
+- [Sith #47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed its read-only policy evaluation. The live branch count is **34**, not the required two; no branches were deleted.
+
+The Control Room/cinematic are integrated on `development`; PRs #53/#54 remain open/draft records. The experience remains unverified/unpublished. Parity, diagnostics, identity, performance, complete API traceability, and branch governance remain open. No merge, deployment, release, package publication, `master` update, credential change, or branch deletion occurred.
