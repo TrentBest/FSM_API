@@ -456,3 +456,44 @@ This section supersedes the earlier provisional dispositions for PRs #40 and #41
 - The historical PRs #40 and #41 remain open as traceable source records. Their old branches are not deletion-ready until PRs #55/#56 are reviewed and accepted, and exact current refs/PR references are refreshed.
 - **PR #42 — integer definition re-registration:** fresh comparison against current development is now **138 ahead / 37 behind**, with a 27-file divergent footprint across string and integer runtimes, public facades, tick/mutation behavior, tests, docs, and a Pages workflow containing a deployment job. Do not merge wholesale. The array-capacity and scheduler-parity slices have been separated into #55 and #56. The remaining definition-replacement/tick-boundary work (queued registrations, re-entrancy, handle moves, and lifecycle finalization) needs a deliberate contract review and a fresh decomposition. PR #42 remains open/draft.
 - No runtime changes were made directly to development by this follow-up; the only development change is this reconciliation record. No PR was merged/closed, no branch was deleted, no NuGet package was published, no Pages deployment occurred, and master was not changed.
+
+
+### Live ref inventory refresh — 2026-12-06 (after PR #55/#56)
+
+A fresh GitHub branches API read after the new selective-port branches were created returned **31 refs**: 2 canonical policy refs (`development`, `master`) and **29 surplus refs**. The surplus names are recorded exactly as returned:
+
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages`
+- `experience/fsm-api-cinematic-arrival`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/integer-backed-runtime`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-development`
+
+The two new active selective-port branches are `fix/integer-backed-array-capacity-boundary` (PR #55) and `test/integer-scheduler-parity-development` (PR #56). The `experience/fsm-api-cinematic-arrival` branch is also present and requires reconciliation against the StoryBuilder-coordinated Pages work; it is not assumed superseded or deletion-ready.
+
+The branches endpoint reports `protected:false` for 31/31 refs, including `development` and `master`. A repository rulesets read returned an empty list. This is a concrete warning: no GitHub rulesets are currently visible through that endpoint, and the API branch-protection flags do not indicate protection. Do not infer effective branch safety from workflow policy alone. Review repository settings/permissions and establish appropriate protections before relying on GitHub to prevent direct writes to the canonical refs.
+
+**Disposition:** 29 noncanonical refs remain; no deletion batch is ready from this count alone. Reconcile PR references, exact heads, and retained work before presenting the owner with a deletion list. No branch was deleted or modified by this inventory read.
