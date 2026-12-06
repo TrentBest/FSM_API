@@ -28,7 +28,7 @@ These statements describe the current contract and identified candidate work; th
 ### Current development base
 
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
-- The integrated .NET run [#47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
+- The integrated .NET run [#47696380774](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47696381070](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47696380713](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
 - The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
@@ -123,7 +123,7 @@ Surplus refs, retained for owner-controlled reconciliation:
 
 No branch was deleted, merged, or rewritten during this assessment. A fresh open-PR inventory found **22 open pull requests** whose head branches must be preserved while those PRs remain open: #18, #20, #22, #23, #25, #39, #40, #41, #42, #43, #44, #46, #48, #49, #51, #52, #53, #54, #55, #56, #57, and #58. PR #54 is stacked on #53; PR #43 is stacked on #42.
 
-The **9 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFSMDemo`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`, `feature/integer-backed-runtime`, and `fix/context-validity-execution-gate`. None is marked deletion-ready yet: compare results show unique commits or divergent source/doc content that must be reviewed before any owner deletion decision.
+The **9 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFSMDemo`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`, `feature/integer-backed-runtime`, and `fix/context-validity-execution-gate`.. Five are now ready for your manual deletion review (`HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`); four remain preserved for source review (`AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`). See the exact comparison table below.
 
 ## Release gates still open
 
@@ -167,7 +167,7 @@ The exact live branch inventory remains 33 refs: 2 canonical refs and 31 surplus
 
 ## Integrated development follow-up — 2026-12-06
 
-The source checkpoint above is the exact integrated implementation revision. The current evidence status is deliberately conservative:
+The source checkpoint above pins the integrated implementation; subsequent commits in this checkpoint are documentation and Pages-presentation updates only. The current evidence status is deliberately conservative:
 
 - The combined .NET run [#47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued.
 - The Pages artifact run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending.
@@ -178,3 +178,10 @@ The source checkpoint above is the exact integrated implementation revision. The
 The StoryBuilder destination register contains `fsm-api-behavior-laboratory` / **FSM_API — Behavior Control Room**. StoryBuilder has been notified that the source is now on development, while `canonicalRoute: null` and `readiness: unverified` remain correct until a separately authorized deployment and live-route observation.
 
 No merge to `master`, NuGet publication, release, Pages deployment, credential change, or branch deletion occurred.
+
+
+### Still-unintegrated runtime mutation slice
+
+The current `IntegerBacked.FSMRuntime` source has no tick-boundary pending-registration or pending-move queues, no integer `MoveInstance`, and no per-handle runtime operation scope. `Register` / `Unregister` still perform synchronous definition/instance teardown; callback-originated replacement can therefore invoke `OnExit` within the caller's update stack rather than at a documented tick boundary. Do not claim integer/string mutation parity or preserved handle identity on replacement.
+
+Draft [PR #42](https://github.com/TrentBest/FSM_API/pull/42) contains a broader candidate for tick-boundary replacement, handle-preserving rebinding, integer movement, and re-entrancy guards. It is substantially behind current development and also carries stale documentation/Pages workflow changes. It is a design/test source only; no wholesale merge is planned. The next implementation slice is to isolate and validate the integer runtime mutation contract on the current development base.

@@ -171,3 +171,18 @@ The current concise facade still has narrower integer mutation/group capabilitie
 The library builds across six configured target frameworks, but automated runtime tests execute on .NET 10 only. Reproducible equivalent-workload performance evidence, identity persistence/versioning, full API member traceability, and package compatibility remain open. The published NuGet package remains 1.0.13; no release or publication is authorized.
 
 The complete source/workflow snapshot and branch inventory are maintained in [FSM_API_2.0.0_EVIDENCE.md](FSM_API_2.0.0_EVIDENCE.md). This traceability update does not authorize merge to `master`, package publication, deployment, or branch deletion.
+
+
+## 8. Explicitly unintegrated integer runtime mutation contract — 2026-12-06
+
+The current source inventory confirms these capabilities are **not yet present** in `development`:
+
+- integer `MoveInstance(FSMHandleInt, targetFSMID)`;
+- deferred/pending definition registration and replacement at a tick boundary;
+- deferred integer handle moves and coalescing semantics;
+- per-handle runtime operation scope to reject nested scheduler/handle operations;
+- preservation of live handle identity/context during integer definition replacement.
+
+The current integer `Register` / `Unregister` operations synchronously remove instances and invoke lifecycle callbacks. The exact ordering and callback re-entrancy contract must be designed and regression-tested before these operations are described as tick-atomic.
+
+[Draft PR #42](https://github.com/TrentBest/FSM_API/pull/42) is the source candidate for these behaviors, but it is materially behind `development` and includes unrelated/stale Pages and documentation changes. Its code is not treated as integrated merely because its branch tests pass. The next port must be source-reviewed against the current branch and validated on the current .NET target matrix.
