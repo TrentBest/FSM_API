@@ -2,6 +2,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
+const landing = fs.readFileSync("index.md", "utf8");
+assert.match(landing, /class="fsm-live-badges"/, "cinematic first viewport must expose live validation badges");
+assert.match(landing, /github\/actions\/workflow\/status\/TrentBest\/FSM_API\/dotnet\.yml/, ".NET build/test badge must target the development workflow");
+assert.match(landing, /github\/actions\/workflow\/status\/TrentBest\/FSM_API\/pages\.yml/, "Pages artifact badge must target the development workflow");
+assert.match(landing, /Sith publication gate[^<]*exactly development \+ master/, "Sith must be described as an exact-branch publication gate");
+assert.doesNotMatch(landing, /sith-policy\.yml\?branch=/, "workflow completion must not be presented as Sith compliance");
+
 const listeners = new Map();
 const elements = {};
 for (const selector of ["[data-current]", "[data-requested]", "[data-tick]", "[data-log]", "[data-flip]", "[data-step]", "[data-reset]"]) {
