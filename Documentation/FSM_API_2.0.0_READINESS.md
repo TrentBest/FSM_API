@@ -224,3 +224,20 @@ The integer runtime still has a documented mutation-parity gap: the current `Int
 - The StoryBuilder destination remains `readiness: unverified` with `canonicalRoute: null`. Artifact validation does not authorize deployment or prove a live route.
 
 The integrated result is now green for the exact development head, but this does not close string/integer parity, diagnostics, identity, performance, documentation-completeness, or branch-governance gates. No weighted readiness percentage is asserted. No merge, deployment, release, package publication, `master` update, credential change, or branch deletion occurred.
+
+
+## Branch inventory checkpoint — 2026-12-06
+
+A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `master`, 23 branches referenced by open PRs, and **9 surplus branches with no open PR head reference**. The nine owner-review/deletion candidates are:
+
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/integer-backed-runtime`
+- `fix/context-validity-execution-gate`
+
+These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
