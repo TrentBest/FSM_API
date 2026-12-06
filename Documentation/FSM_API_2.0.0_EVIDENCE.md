@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Current Evidence Ledger
 
 **Assessment date:** 2026-12-06  
-**Source checkpoint:** `development` at [`a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`](https://github.com/TrentBest/FSM_API/commit/a81fa5203c998b69e449ae3dcc8dfd04b2ccc028) (documentation-only follow-up to implementation checkpoint `04aa16a4410c0d4a9974ca63676fca14c2c063eb`)  
+**Source checkpoint:** `development` at [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92) (documentation and source-link correction after implementation checkpoint `04aa16a4410c0d4a9974ca63676fca14c2c063eb`)  
 **Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
 
 ## Executive status
@@ -30,7 +30,7 @@ These statements describe the current contract and identified candidate work; th
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
 - Exact-head [.NET run #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully on `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`: all six configured target frameworks compiled; the .NET 10 suite passed **505/505**, with **0 warnings and 0 errors**. Package/DLL artifacts were uploaded; NuGet publication was skipped.
 - Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **34 refs** (31 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
-- The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
+- The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 34 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
 
@@ -214,3 +214,13 @@ A fresh GitHub branch/PR inventory now reports **34 refs**: `development`, `mast
 - `fix/context-validity-execution-gate`
 
 These are recommendations for owner-controlled cleanup, not deleted branches. The exact-two-branch publication gate remains closed until the repository contains only `development` and `master`. Open PR branches are deliberately excluded from this surplus list.
+
+## Latest exact-head validation — source-link correction integrated (2026-12-06)
+
+**Exact development head:** [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92).
+
+- [.NET workflow #47701931086](https://github.com/TrentBest/FSM_API/actions/runs/47701931086) passed: six configured target frameworks compiled; .NET 10 tests **505 passed, 0 failed, 0 skipped**; build **0 warnings, 0 errors**. NuGet/DLL artifacts were generated and uploaded; NuGet publication was skipped.
+- [Pages workflow #47701931366](https://github.com/TrentBest/FSM_API/actions/runs/47701931366) passed: browser behavior tests, workflow contract, source-link validation, DocFX, provenance, Jazz Hands, and artifact upload. The DocFX output contains **zero `InvalidFileLink` warnings**. Artifact size: 68,602,924 bytes; SHA-256 `05bfc48bd058e8acf77661d2145272bb49d0d00b54cd74924ab283115f169a2a`. Deployment was skipped.
+- [Sith inventory workflow #47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed its read-only evaluation. The repository has **34 refs**, so it remains non-compliant with the exact-two-branch rule. Nine surplus branches without an open PR head reference are listed in the branch inventory section; no branches were deleted.
+
+This exact-head validation supersedes the earlier `a81fa520...` checkpoint for the integrated development tree. It still does not establish complete string/integer parity, benchmark parity, package publication, Pages deployment, or a live public route.
