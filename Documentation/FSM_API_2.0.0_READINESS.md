@@ -183,7 +183,7 @@ The [current evidence ledger](FSM_API_2.0.0_EVIDENCE.md) supersedes the older br
 - Draft PR #57 validates the integer array-capacity boundary on a branch based directly on that head: 500/500 .NET 10 tests, 0 warnings, 0 errors; package and Pages artifacts were generated, with publication/deployment skipped.
 - Draft PR #58 validates the focused scheduler parity port on a branch based directly on that head: 499/499 .NET 10 tests, 0 warnings, 0 errors.
 - Draft PRs #53/#54 validate the Behavior Control Room and five-beat cinematic Pages artifacts; deployment was skipped.
-- The live branch inventory is now 34 refs: `development`, `master`, and 32 surplus refs. No branch has been deleted. The current Sith Policy workflow reports non-compliance as an informational warning during development; the publication gate remains separately strict.
+- The live branch inventory is now 33 refs: `development`, `master`, and 31 surplus refs. A separate open-PR inventory found 22 PR head branches and 9 surplus refs without an open PR reference. No branch has been deleted. The current Sith Policy workflow reports non-compliance as an informational warning during development; the publication gate remains separately strict.
 - The package version remains 1.0.13 and the six configured target frameworks remain unchanged. Runtime tests execute on .NET 10 only.
 - No merge, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
 
