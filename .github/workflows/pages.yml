@@ -19,7 +19,7 @@ on:
       - ".github/workflows/pages.yml"
   pull_request:
     # Also validate the cinematic PR stacked on the Control Room foundation.
-    branches: [development, experience/control-room-pages]
+    branches: [development, 'experience/**']
     paths:
       - "README.md"
       - "index.md"
