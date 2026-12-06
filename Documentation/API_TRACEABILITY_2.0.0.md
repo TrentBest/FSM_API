@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Public API Traceability
 
 **Status:** Initial source-backed inventory; not a parity sign-off.  
-**Reviewed:** 2026-11-27  
+**Reviewed:** 2026-12-06  
 **Branch:** `development`
 
 This document maps the concise `FSM_API.FsmApi` consumer facade to the authoritative string-backed implementation, the independent integer-backed runtime, and the available verification/documentation evidence. It is intentionally explicit about gaps. A public method existing is not proof of behavioral parity.
@@ -130,3 +130,16 @@ The test project currently targets `net10.0` only. The library build matrix targ
 - [2.0 readiness](FSM_API_2.0.0_READINESS.md)
 
 This inventory should be expanded whenever a public member, runtime capability, test, example, or visual changes. Completion requires evidence, not merely a filled table.
+
+
+## 7. Current-head and candidate evidence update — 2026-12-06
+
+**Current development source checkpoint:** `bb399a81b8bac9149b70deb6b2615e6df384b255`. The exact current source member map above remains the development-base inventory; subsequent PR work is deliberately distinguished below.
+
+- [PR #57](https://github.com/TrentBest/FSM_API/pull/57) adds the direct-array maximum index contract, bounded capacity growth, and over-limit/sparse/max-index tests. It is a draft based directly on the current development checkpoint, not yet part of this branch. Its exact-head .NET run [#47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) passed 500/500 .NET 10 tests with 0 warnings/errors. Codecov reports 71.43% patch coverage with four changed lines not fully covered; retain that as an explicit review item rather than equating a green test run with complete patch coverage.
+- [PR #58](https://github.com/TrentBest/FSM_API/pull/58) adds three focused scheduler parity tests for process-rate cadence, processing-group isolation, and independent per-definition counters. It is a separate draft candidate based directly on the same development checkpoint. Its exact-head .NET run [#47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) passed 499/499 tests with 0 warnings/errors; Codecov reports all modified and coverable lines covered.
+- These PR test totals are candidate-branch results. They must not be added to or reported as the test count on the unmodified development base.
+- The source/API contract still records incomplete parity: integer mutation/group capabilities are narrower, explicit transition and pause/resume APIs are not common surfaces, and error counter ownership/reset/threshold-cleanup behavior differs.
+- Current Pages visitor work is tracked separately in PRs #53/#54. Browser demonstrations are teaching fixtures; their validated artifacts do not prove the .NET runtime executes in-browser and do not imply deployment.
+
+The complete current evidence, branch inventory, and release gates are in [FSM_API_2.0.0_EVIDENCE.md](FSM_API_2.0.0_EVIDENCE.md). This update does not change runtime implementation or authorize merging/publication.
