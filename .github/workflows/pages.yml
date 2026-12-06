@@ -12,9 +12,14 @@ on:
       - "FSM_API/**/*.csproj"
       - "api/**"
       - "scripts/validate_doc_links.py"
+      - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/validate_pages_workflow.py"
+      - "scripts/stamp_pages_jazz_hands.py"
+      - "scripts/tests/**"
       - ".github/workflows/pages.yml"
   pull_request:
-    branches: [development]
+    # Also validate the cinematic PR stacked on the Control Room foundation.
+    branches: [development, 'experience/**']
     paths:
       - "README.md"
       - "index.md"
@@ -24,11 +29,15 @@ on:
       - "FSM_API/**/*.csproj"
       - "api/**"
       - "scripts/validate_doc_links.py"
+      - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/validate_pages_workflow.py"
+      - "scripts/stamp_pages_jazz_hands.py"
+      - "scripts/tests/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Explicitly authorize publication of this Pages artifact"
+        description: "Authorize publication of the validated Pages artifact"
         required: true
         default: false
         type: boolean
@@ -38,18 +47,32 @@ permissions:
 
 concurrency:
   group: fsm-api-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Generate and validate DocFX site
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - name: Check out development
-        uses: actions/checkout@v7
+      - name: Check out FSM_API source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate Pages deployment contract
+        run: python3 scripts/validate_pages_workflow.py
+
+      - name: Validate interactive experience JavaScript
+        run: node --check Documentation/Experience/fsm-api-experience.js
+
+      - name: Test interactive experience behavior
+        run: node scripts/test_fsm_api_experience.cjs
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -62,56 +85,69 @@ jobs:
       - name: Generate the FSM_API documentation site
         run: docfx build
 
-      - name: Verify generated reference site
+      - name: Add exact build provenance to the Pages artifact
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
         run: |
           set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          record = {
+              "schema": "fsm-api.pages-build.v1",
+              "repository": os.environ["REPOSITORY"],
+              "sourceRef": os.environ["SOURCE_REF"],
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "headRef": os.environ["HEAD_REF"],
+              "headSha": os.environ["HEAD_SHA"],
+              "baseRef": os.environ["BASE_REF"] or None,
+              "baseSha": os.environ["BASE_SHA"] or None,
+              "workflow": os.environ["WORKFLOW"],
+              "runId": os.environ["RUN_ID"],
+              "runAttempt": int(os.environ["RUN_ATTEMPT"]),
+              "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
+              "siteGenerator": "DocFX",
+              "siteRoot": "_site"
+          }
+          Path("_site/build.json").write_text(
+              json.dumps(record, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          PY
+          touch _site/.nojekyll
           test -s _site/index.html
           test -s _site/sitemap.xml
-          html_count="$(find _site -type f -name '*.html' | wc -l)"
-          test "$html_count" -gt 1
-          echo "PASS: DocFX generated the FSM_API landing page, documentation pages, and sitemap ($html_count HTML files)."
-          echo "DocFX processed the API metadata during the build; generated API reference pages are included in the HTML output."
+          test -s _site/build.json
+          grep -F 'fsm-api.pages-build.v1' _site/build.json
+
+      - name: Test Jazz Hands artifact stamping
+        run: python3 -m unittest discover -s scripts/tests -v
 
       - name: Stamp Jazz Hands onto every published HTML page
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path("_site")
-          style = """<style id="singularity-jazz-hands-style">#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}</style>"""
-          mark = '<a id="singularity-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
-          pages = list(root.rglob("*.html"))
-          if not pages:
-              raise SystemExit(f"No HTML pages found under {root}")
-          for page in pages:
-              html = page.read_text(encoding="utf-8")
-              if 'id="singularity-jazz-hands"' in html:
-                  continue
-              if "</head>" not in html or "</body>" not in html:
-                  # DocFX emits toc.html as a navigation fragment, not a standalone page.
-                  if page.name == "toc.html":
-                      print(f"Skipping DocFX navigation fragment: {page}")
-                      continue
-                  raise SystemExit(f"Cannot stamp Jazz Hands into malformed page: {page}")
-              html = html.replace("</head>", style + chr(10) + "</head>", 1)
-              html = html.replace("</body>", mark + chr(10) + "</body>", 1)
-              page.write_text(html, encoding="utf-8")
-          stamped = sum('id="singularity-jazz-hands"' in p.read_text(encoding="utf-8") for p in pages)
-          if stamped < 2:
-              raise SystemExit(f"Expected multiple stamped standalone pages; found {stamped}")
-          print(f"Jazz Hands verified on {stamped} standalone published HTML page(s) out of {len(pages)} HTML files.")
-          PY
+        run: python3 scripts/stamp_pages_jazz_hands.py --root _site
 
       - name: Upload validated Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # pinned commit SHA
         with:
           path: _site
 
   deploy:
-    name: Publish through CiAi
+    name: Publish through CiAi after explicit approval
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
     needs: build
     permissions:
       pages: write
       id-token: write
-    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@5083c452b555d7645dd0c8ab01d76008026da436
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf

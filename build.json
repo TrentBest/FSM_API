@@ -1,0 +1,5 @@
+{
+  "schema": "fsm-api.pages-build.v1",
+  "status": "template-not-build-evidence",
+  "note": "This source placeholder exists so DocFX can resolve the build identity link. The FSM_API Pages workflow replaces it with exact source, workflow, run, and artifact provenance before upload."
+}
