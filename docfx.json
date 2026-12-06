@@ -44,6 +44,13 @@
     ],
     "resource": [
       {
+        "src": ".",
+        "dest": ".",
+        "files": [
+          "build.json"
+        ]
+      },
+      {
         "src": "Documentation",
         "dest": "Documentation",
         "files": [
