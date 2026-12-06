@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Current Evidence Ledger
 
 **Assessment date:** 2026-12-06  
-**Source checkpoint:** `development` at [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb)  
+**Source checkpoint:** `development` at [`a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`](https://github.com/TrentBest/FSM_API/commit/a81fa5203c998b69e449ae3dcc8dfd04b2ccc028) (documentation-only follow-up to implementation checkpoint `04aa16a4410c0d4a9974ca63676fca14c2c063eb`)  
 **Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
 
 ## Executive status
@@ -28,7 +28,8 @@ These statements describe the current contract and identified candidate work; th
 ### Current development base
 
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
-- The integrated .NET run [#47696380774](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47696507612](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47696507333](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
+- Exact-head [.NET run #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550) completed successfully on `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`: all six configured target frameworks compiled; the .NET 10 suite passed **505/505**, with **0 warnings and 0 errors**. Package/DLL artifacts were uploaded; NuGet publication was skipped.
+- Exact-head [Pages run #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961) completed successfully on the same SHA. Workflow-contract validation, browser-experience JavaScript checks, behavior tests, source-link validation, DocFX generation, exact provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is 68,598,129 bytes with SHA-256 `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. Sith inventory evaluation [#47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed; the live repository inventory remains **33 refs** (31 surplus beyond `development` + `master`). The deployment and NuGet publication jobs were skipped. This is an artifact/build validation, not a deployment or release.
 - The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
@@ -185,3 +186,14 @@ No merge to `master`, NuGet publication, release, Pages deployment, credential c
 The current `IntegerBacked.FSMRuntime` source has no tick-boundary pending-registration or pending-move queues, no integer `MoveInstance`, and no per-handle runtime operation scope. `Register` / `Unregister` still perform synchronous definition/instance teardown; callback-originated replacement can therefore invoke `OnExit` within the caller's update stack rather than at a documented tick boundary. Do not claim integer/string mutation parity or preserved handle identity on replacement.
 
 Draft [PR #42](https://github.com/TrentBest/FSM_API/pull/42) contains a broader candidate for tick-boundary replacement, handle-preserving rebinding, integer movement, and re-entrancy guards. It is substantially behind current development and also carries stale documentation/Pages workflow changes. It is a design/test source only; no wholesale merge is planned. The next implementation slice is to isolate and validate the integer runtime mutation contract on the current development base.
+
+
+## Latest exact-head validation — 2026-12-06
+
+The documentation-only source checkpoint `a81fa5203c998b69e449ae3dcc8dfd04b2ccc028` is now validated as follows:
+
+- [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550): six configured target frameworks compiled; .NET 10 tests **505 passed, 0 failed, 0 skipped**; build **0 warnings, 0 errors**. Package and DLL artifacts were uploaded, but NuGet publication was skipped. The project/package metadata remains `1.0.13`; this is not a release.
+- [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior and workflow-contract checks, source-link validation, DocFX generation, exact build provenance, Jazz Hands stamping tests, and `github-pages` artifact upload all passed. Artifact SHA-256: `7cc1a16548e68bde3e1060d7adf40784c3757f07c68bf3fd5d7dea0914b57d0b`. The deployment job was skipped.
+- [Sith workflow #47696571413](https://github.com/TrentBest/FSM_API/actions/runs/47696571413) completed its inventory evaluation. The live repository still has 33 refs; the exact-two-branch publication condition is not met. No branch was deleted.
+
+The Control Room and cinematic are integrated on `development`; PRs #53/#54 remain open/draft review records, not merged PRs. The browser stations remain illustrative teaching models, not execution of the .NET runtime or benchmark evidence. The StoryBuilder destination remains unverified with no canonical route until a separately authorized deployment and live-route observation. No merge, deployment, release, NuGet publication, `master` update, credential change, or branch deletion occurred.
