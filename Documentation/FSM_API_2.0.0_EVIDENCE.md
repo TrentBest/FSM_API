@@ -30,7 +30,7 @@ These statements describe the current contract and identified candidate work; th
 - Current `development` HEAD at assessment: `bb399a81b8bac9149b70deb6b2615e6df384b255`.
 - Its latest commit is documentation-only: “docs: refresh stacked cinematic branch comparison”.
 - The exact-head status endpoint reports a successful Codecov patch status (“coverage not affected”); it does **not** provide a full .NET build/test run for this exact commit.
-- The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development: it reports a warning for a non-compliant inventory but does not fail the build. The separate NuGet publication gate requires exactly `development` and `master` and a manual dispatch from `master`.
+- The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development: it reports a warning for a non-compliant inventory but does not fail the build. The separate NuGet publication gate requires exactly `development` and `master` and a manual dispatch from `master`.
 
 ### Integer capacity safety — draft PR #57
 
@@ -82,7 +82,7 @@ The CI solution build compiles the configured target frameworks, while the autom
 
 ## Live branch inventory — 2026-12-06
 
-GitHub returned **34 branches**: the two canonical refs plus **32 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
+GitHub returned **33 branches**: the two canonical refs plus **31 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
 
 Canonical refs:
 - `development` — `bb399a81b8bac9149b70deb6b2615e6df384b255`
@@ -122,7 +122,9 @@ Surplus refs, retained for owner-controlled reconciliation:
 - `test/integer-scheduler-parity-development`
 - `master` and `development` are excluded from this surplus list.
 
-No branch was deleted, merged, or rewritten during this assessment. The four branches attached to open PRs #53, #54, #57, and #58 are active integration candidates and must not be treated as cleanup candidates. The remaining refs still need exact ancestry/unique-content review before a deletion-ready list can be issued.
+No branch was deleted, merged, or rewritten during this assessment. A fresh open-PR inventory found **22 open pull requests** whose head branches must be preserved while those PRs remain open: #18, #20, #22, #23, #25, #39, #40, #41, #42, #43, #44, #46, #48, #49, #51, #52, #53, #54, #55, #56, #57, and #58. PR #54 is stacked on #53; PR #43 is stacked on #42.
+
+The **9 surplus refs without an open PR head** are: `AddingUnitTests`, `HireMeFSMDemo`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`, `feature/integer-backed-runtime`, and `fix/context-validity-execution-gate`. None is marked deletion-ready yet: compare results show unique commits or divergent source/doc content that must be reviewed before any owner deletion decision.
 
 ## Release gates still open
 
