@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Current Evidence Ledger
 
 **Assessment date:** 2026-12-06  
-**Source checkpoint:** `development` at [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec)  
+**Source checkpoint:** `development` at [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb)  
 **Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
 
 ## Executive status
@@ -27,8 +27,8 @@ These statements describe the current contract and identified candidate work; th
 
 ### Current development base
 
-- Implementation checkpoint: `development` at `33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
-- The integrated .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued, the Pages artifact run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending, and the Sith evaluator [#47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) is pending. No integrated green result is claimed.
+- Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
+- The integrated .NET run [#47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
 - The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57
@@ -84,7 +84,7 @@ The CI solution build compiles the configured target frameworks, while the autom
 GitHub returned **33 branches**: the two canonical refs plus **31 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
 
 Canonical refs:
-- `development` — `bb399a81b8bac9149b70deb6b2615e6df384b255`
+- `development` — `04aa16a4410c0d4a9974ca63676fca14c2c063eb`
 - `master` — `b7f7f978e51309f7d5f4f1b7c87f971aab064752`
 
 Surplus refs, retained for owner-controlled reconciliation:
@@ -169,9 +169,9 @@ The exact live branch inventory remains 33 refs: 2 canonical refs and 31 surplus
 
 The source checkpoint above is the exact integrated implementation revision. The current evidence status is deliberately conservative:
 
-- The combined .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued.
-- The Pages artifact run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending.
-- The Sith evaluator run [#47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) is pending.
+- The combined .NET run [#47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued.
+- The Pages artifact run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending.
+- The Sith evaluator run [#47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending.
 - Earlier 500/500 and 499/499 test totals belong to the separate PR #57 and #58 candidate heads; they are not combined development results.
 - The Pages deployment job is not dispatched. If dispatched with `deploy: true`, its live Sith gate would reject the current 33-ref inventory.
 
