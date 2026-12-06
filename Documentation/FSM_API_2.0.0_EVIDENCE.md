@@ -1,0 +1,139 @@
+# FSM_API 2.0.0 — Current Evidence Ledger
+
+**Assessment date:** 2026-12-06  
+**Source checkpoint:** `development` at [`bb399a81b8bac9149b70deb6b2615e6df384b255`](https://github.com/TrentBest/FSM_API/commit/bb399a81b8bac9149b70deb6b2615e6df384b255)  
+**Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
+
+## Executive status
+
+There is **no current weighted readiness percentage**. The former 42% figure was a pre-migration estimate dated 2026-11-13. Its workstream percentages were not recalculated against the current API, integer runtime, test suite, documentation, or branch inventory. The README now labels that number historical rather than presenting it as current progress.
+
+FSM_API 2.0 has a defined public facade and two runtime representations, but the release contract is not complete. The key remaining engineering proof is observable string/integer parity, including lifecycle, scheduling, mutation, error behavior, and identity. Performance and release-governance evidence are also incomplete.
+
+## Current implementation contract
+
+The current public contract is documented in [FSM_API_2.0.0_PUBLIC_API_CONTRACT.md](FSM_API_2.0.0_PUBLIC_API_CONTRACT.md), with member-level mapping in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md).
+
+- `FsmApi` is the 2.0 development entry-point type. The established `TheSingularityWorkshop.FSM_API` namespace and concise `FSM_API.FsmApi` facade are retained; the repository and NuGet package ID are unchanged.
+- The facade exposes Create, Interact, Transfer, and Error modules. The established namespace uses `Interaction`; the concise namespace uses `Interact`.
+- String-backed and integer-backed execution are separate runtime representations with independent registries/identity. Definition conversion is explicit through Transfer; it is not live-instance migration.
+- The concise facade does **not** expose complete parity: the contract records missing integer equivalents for several string-only mutation/group operations, no general explicit-transition request, and no pause/resume surface. Error-counter ownership, reset scope, and threshold-cleanup scheduling also differ.
+- The integer runtime uses direct-indexed arrays. The maximum supported array index and bounded growth correction are present in draft PR #57, **not yet in the `development` base**.
+- Three scheduler parity tests are present in draft PR #58, **not yet in the `development` base**. They cover rates -1, 0, and 2; processing-group isolation; and independent counters for rates 2 and 3.
+
+These statements describe the current contract and identified candidate work; they do not imply full parity or release readiness.
+
+## Exact revision and CI evidence
+
+### Current development base
+
+- Current `development` HEAD at assessment: `bb399a81b8bac9149b70deb6b2615e6df384b255`.
+- Its latest commit is documentation-only: “docs: refresh stacked cinematic branch comparison”.
+- The exact-head status endpoint reports a successful Codecov patch status (“coverage not affected”); it does **not** provide a full .NET build/test run for this exact commit.
+- The latest live branch listing contains 34 branches. The standalone Sith Policy workflow is informational during development: it reports a warning for a non-compliant inventory but does not fail the build. The separate NuGet publication gate requires exactly `development` and `master` and a manual dispatch from `master`.
+
+### Integer capacity safety — draft PR #57
+
+[PR #57](https://github.com/TrentBest/FSM_API/pull/57) is based directly on the current development SHA above. It:
+- defines the supported direct-indexed FSM/state ID range as `0..1,048,575`;
+- rejects over-limit IDs before calculating `ID + 1`;
+- clamps capacity doubling to the supported maximum;
+- adds boundary, sparse-ID, and `int.MaxValue` regression tests.
+
+Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) and [Pages artifact run #47689450341](https://github.com/TrentBest/FSM_API/actions/runs/47689450341). The .NET workflow completed successfully: all configured library target frameworks built, the .NET 10 test suite reported **500 passed, 0 failed, 0 skipped**, and the build reported **0 warnings and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped. The Pages artifact validated successfully; its deployment job was skipped. PR #57 remains draft/open and is not part of `development` until explicitly integrated.
+
+### Scheduler parity — draft PR #58
+
+[PR #58](https://github.com/TrentBest/FSM_API/pull/58) is a separate selective test port based directly on the same current development SHA. Exact-head [.NET run #47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) completed successfully with **499 passed, 0 failed, 0 skipped** and **0 warnings / 0 errors**. This is test evidence for the candidate branch, not proof that all scheduler semantics are at parity. PR #58 remains draft/open.
+
+### Behavior Control Room and cinematic arrival — draft PRs #53/#54
+
+- [PR #53 — Behavior Control Room](https://github.com/TrentBest/FSM_API/pull/53) adds browser teaching models for lifecycle, forced transition, shared definitions/instances, and evidence inspection.
+- [PR #54 — cinematic arrival](https://github.com/TrentBest/FSM_API/pull/54) adds a five-beat, user-paced, silent, caption-complete, skippable/replayable arrival with reduced-motion support.
+
+The exact-head .NET and Pages runs for PR #53 passed ([.NET #47625150813](https://github.com/TrentBest/FSM_API/actions/runs/47625150813), [Pages #47625151075](https://github.com/TrentBest/FSM_API/actions/runs/47625151075)); the stacked PR #54 Pages run also passed ([#47628215089](https://github.com/TrentBest/FSM_API/actions/runs/47628215089)). Artifact generation is verified; the deployment jobs were skipped. The browser demonstrations are explicitly teaching models, **not** the C# runtime executing in the browser, not benchmark evidence, and not proof of a live deployed route. Both PRs remain draft/open.
+
+## Target frameworks and package boundary
+
+The library project currently targets:
+
+`net10.0;net6.0;netcoreapp3.1;netstandard2.1;netstandard2.0;net47`
+
+The CI solution build compiles the configured target frameworks, while the automated NUnit suite runs only on `net10.0`. Therefore:
+- compile compatibility is exercised across the configured target matrix by the solution build;
+- runtime behavior is currently tested on .NET 10 only;
+- older target frameworks must not be described as independently runtime-tested or as receiving current vendor servicing;
+- the project package version remains `1.0.13`; this is the development project metadata, not authorization to publish the 2.0 API as 1.0.13 or to publish any package.
+
+## Workstream assessment
+
+| Workstream | Evidence-backed status | Remaining proof |
+|---|---|---|
+| Create / public facade | Core entry point and module facades are implemented and documented | Full public member-to-source/test/example traceability; compatibility and identity edge cases |
+| Interact / lifecycle | String and integer runtimes expose meaningful lifecycle and scheduling behavior | Equivalent observable traces for every supported operation; missing facade equivalents or explicit documented differences |
+| Transfer | Explicit definition compile/decompile bridge and deterministic mapping tests exist | Persisted/reconstructed identity contract, versioning, and broader invalid-definition behavior |
+| Error / diagnostics | Shared threshold configuration and representation-specific counters exist | Resolve/document counter ownership, reset scope, cleanup timing, exception + invalidation interactions, and parity |
+| Integer storage safety | Bounded direct-array capacity correction is validated on draft PR #57 | Integrate only after review; test memory/resource behavior at sparse and maximum IDs |
+| Scheduler | Focused parity tests validated on draft PR #58 | Broader cadence, ordering, group mutation, re-entrancy, and cross-runtime trace matrix |
+| Framework compatibility | All configured target frameworks are included in the solution build | Runtime test lanes beyond .NET 10 if the support claim requires them |
+| Performance | No current equivalent, reproducible benchmark suite is accepted as 2.0 release evidence | Matched workloads, environment, warm-up, allocation/throughput/latency reporting, reproducible baseline |
+| Documentation / learning | Public contract, traceability inventory, theory, user guides, diagrams, DocFX and Pages artifact pipelines exist | Full API-member audit; examples compile; docs reflect current source; learning path and visuals are checked against tests |
+| Branch / release governance | Manual publication gates exist; branch inventory is observable | Reconcile candidate/history branches to exactly `development` + `master`; review branch protections; owner approval for any publication |
+
+## Live branch inventory — 2026-12-06
+
+GitHub returned **34 branches**: the two canonical refs plus **32 surplus refs**. The branch endpoint reported `protected: false` for every returned ref, including `development` and `master`. A prior rulesets read returned no visible repository rulesets. Treat this as a branch-safety concern: do not assume the canonical refs are protected merely because workflows contain policy checks.
+
+Canonical refs:
+- `development` — `bb399a81b8bac9149b70deb6b2615e6df384b255`
+- `master` — `b7f7f978e51309f7d5f4f1b7c87f971aab064752`
+
+Surplus refs, retained for owner-controlled reconciliation:
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages` — draft PR #53
+- `experience/fsm-api-cinematic-arrival` — draft PR #54, stacked on #53
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/integer-backed-runtime`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-array-capacity-current` — draft PR #57
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-current` — draft PR #58
+- `test/integer-scheduler-parity-development`
+- `master` and `development` are excluded from this surplus list.
+
+No branch was deleted, merged, or rewritten during this assessment. The four branches attached to open PRs #53, #54, #57, and #58 are active integration candidates and must not be treated as cleanup candidates. The remaining refs still need exact ancestry/unique-content review before a deletion-ready list can be issued.
+
+## Release gates still open
+
+1. Complete source-backed string/integer feature inventory and equivalent observable trace matrix.
+2. Resolve or explicitly preserve the known Error/diagnostic semantic differences.
+3. Complete deterministic identity, reverse mapping, persistence, and versioning decisions.
+4. Produce reproducible equivalent performance evidence; do not claim speedups from historical measurements without a matched current workload.
+5. Complete the public API/member documentation audit and compile examples against the intended 2.0 surface.
+6. Reconcile branches and establish appropriate protection for canonical refs.
+7. Obtain explicit owner approval before merge to `master`, release, NuGet publication, or Pages deployment.
+
+## Authority and safety
+
+This ledger is an evidence snapshot, not a release candidate declaration. PRs #53, #54, #57, and #58 remain draft. No merge, `master` update, NuGet publication, Pages deployment, secret/credential change, or branch deletion is authorized or performed by this document.
