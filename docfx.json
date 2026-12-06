@@ -45,12 +45,21 @@
     "resource": [
       {
         "src": "Documentation",
+        "dest": "Documentation",
         "files": [
           "**/*.svg",
           "**/*.png",
           "**/*.jpg",
           "**/*.jpeg",
           "**/*.gif"
+        ]
+      },
+      {
+        "src": "Documentation/Experience",
+        "dest": "Documentation/Experience",
+        "files": [
+          "**/*.css",
+          "**/*.js"
         ]
       }
     ]
