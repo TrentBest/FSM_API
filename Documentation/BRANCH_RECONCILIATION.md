@@ -501,7 +501,7 @@ The branches endpoint reports `protected:false` for 31/31 refs, including `devel
 
 ## Live ref inventory refresh — 2026-12-06 (after PRs #57/#58)
 
-A fresh GitHub branches API read returned **34 refs**: `development`, `master`, and **32 surplus refs**. The exact live list is recorded below. This supersedes the earlier 31-ref snapshot in this ledger.
+A fresh GitHub branches API read returned **33 refs**: `development`, `master`, and **31 surplus refs**. The exact live list is recorded below. This supersedes the earlier 31-ref snapshot in this ledger.
 
 | Ref | Current disposition |
 |---|---|
@@ -548,4 +548,4 @@ Exact live inventory:
 - `test/integer-scheduler-parity-current`
 - `test/integer-scheduler-parity-development`
 
-GitHub's branch endpoint reports `protected: false` for all 34 refs. The most recent rulesets read found no visible rulesets. This should be corrected through repository governance before treating branch names/workflows as sufficient protection. Branch cleanup remains owner-controlled; no branch was deleted or rewritten in this refresh.
+GitHub's branch endpoint reports `protected: false` for all 33 refs. The most recent rulesets read found no visible rulesets. This should be corrected through repository governance before treating branch names/workflows as sufficient protection. Branch cleanup remains owner-controlled; no branch was deleted or rewritten in this refresh.
