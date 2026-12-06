@@ -389,3 +389,55 @@ The active integer-runtime candidate remains [PR #42](https://github.com/TrentBe
 Exact-head [.NET run #1109](https://github.com/TrentBest/FSM_API/actions/runs/45571547836) passed all configured library target-framework builds and **558 .NET 10 tests**, with 0 failures, 0 skipped, 0 warnings, and 0 errors. Documentation generation passed; NuGet artifact generation passed; publication was skipped. Exact-head [Pages PR run #27](https://github.com/TrentBest/FSM_API/actions/runs/45571548166) built and uploaded the Pages artifact, while deployment was skipped as expected for a PR. The optional GUI.SVG checkout was skipped because the generator project is not present on this candidate snapshot.
 
 The candidate modifies both string and integer runtime scheduling/lifecycle code, facades, diagnostics, and extensive tests. **Keep PR #42 draft and do not merge wholesale.** The candidate is now 33 commits behind development, so its old green run is not validation of a reconciled candidate. Reconcile the intervening development commits and rerun full validation before deciding what to integrate. No candidate runtime code was ported in this review. No merge, publication, deployment, or branch deletion was performed.
+
+## Live repository audit — 2026-12-06
+
+**Live inventory:** GitHub returns 28 branches: development and master plus 26 surplus branches. There are 17 open PRs and nine branches without an associated open PR: AddingUnitTests, HireMeFSMDemo, RefactoringToHashBacking, WindowsFormsEditor, feature/fsm-api-2.0-next, feature/fsm-api-2.0-registry, feature/fsm-api-2.0-work, feature/integer-backed-runtime, and fix/context-validity-execution-gate. All 28 branch records currently report protected=false, including development and master; verify repository rulesets/branch protection before treating the enduring refs as protected.
+
+**Comparison baseline:** development = 9da616b7f896cbae74ea419a61359254e082c423. Ahead/behind counts are ancestry counts, not measures of retained value.
+
+### Branches without an open PR
+
+| Branch | Ahead / behind | Changed files | Current disposition |
+|---|---:|---:|---|
+| AddingUnitTests | 2 / 865 | 5 | Do not delete yet. Current diff includes interaction/internal/runtime and state-test files; older ledger notes that some distinct state assertions were ported, but this live diff has not been fully reconciled against current tests. |
+| HireMeFSMDemo | 1 / 970 | 1 | Likely retire candidate, not deletion-ready. Workflow-only delta; prior owner direction says demo is no longer needed. Confirm the exact workflow edit is superseded. |
+| RefactoringToHashBacking | 2 / 761 | 7 | Historical design; review before retirement. Still changes six runtime files plus workflow. Do not restore the old hash-backing implementation wholesale. |
+| WindowsFormsEditor | 2 / 958 | 16 | Likely retire candidate after archive decision. Separate WinForms application/source/resources; prior owner direction says editor is no longer needed. |
+| feature/fsm-api-2.0-next | 24 / 761 | 64 | Duplicate lineage; no canonical choice yet. |
+| feature/fsm-api-2.0-registry | 24 / 761 | 64 | Duplicate lineage; no canonical choice yet. |
+| feature/fsm-api-2.0-work | 24 / 761 | 64 | Duplicate lineage; no canonical choice yet. |
+| feature/integer-backed-runtime | 1 / 759 | 2 | Historical registry/version experiment. Prior source audit found the older dictionary-backed registry scaffold was later withdrawn; preserve rationale, not scaffold. |
+| fix/context-validity-execution-gate | 17 / 266 | 4 | Do not delete yet. Four changed files include runtime execution/validity paths and regression tests. Direct blob comparison confirms all four differ from development; semantic review is required. |
+
+### Sibling 2.0 branch verification
+
+The three feature/fsm-api-2.0-{next,registry,work} branches each compare as 24 ahead / 761 behind development with the same 64-file footprint. Pairwise compares show each pair diverges by one commit in each direction and report only .github/workflows/dotnet.yml as changed. Their branch-specific difference is the independently committed workflow file; the shared implementation footprint is duplicated. Compare the workflow variants against current development before choosing any historical reference. No branch is nominated for deletion in this audit.
+
+### Open PR disposition refresh
+
+| PR | Branch | Ahead / behind development | Disposition |
+|---:|---|---:|---|
+| #53 | experience/control-room-pages | 28 / 0 | Keep as active Pages integration candidate. Exact-head validation is recorded in the PR; draft remains intentional. No merge or deployment. |
+| #52 | fix/pages-jazz-hands-docfx-fragment | 4 / 8 | Superseded candidate. Its stamper correction and tests have been ported into #53. Keep historical PR open until owner review; do not merge separately. |
+| #51 | feature/fsm-api-pages-lab | 74 / 12 | Selective-port source, not wholesale merge. Visitor experience selectively ported into #53; runtime/GUI.SVG and unrelated docs were not. |
+| #49 | feature/fsm-api-evidence-experience | 264 / 16 | Do not merge wholesale. Large divergent 2.0/runtime/docs/visual change set; reconcile only source-verified material. |
+| #48 | chore/quiet-test-xml-doc-warnings | 2 / 29 | Its only file, Tests/FSM_API.Tests.csproj, was ported to development and validated by exact-head workflow #1247 (494 passed, 0 failed, 0 skipped; 0 build warnings/errors). Deletion candidate after checking PR references. |
+| #46 | feature/fsm-api-pages-experience | 8 / 35 | Supersession review needed. Four experience/DocFX files overlap newer #53; compare distinct behavior before retirement. |
+| #44 | fix/sith-policy-fail-closed | 2 / 35 | Policy review required. One workflow file changes; inspect whether fail-closed behavior is already represented on development. Do not weaken policy or merge blindly. |
+| #43 | docs/fsm-api-theory-and-living-svg | 225 / 35 | Do not merge wholesale. Base is integer-reregistration rather than development; combines runtime, theory, visual generator, workflow, and tests. |
+| #42 | fix/integer-definition-reregistration | 138 / 35 | Retain for selective runtime review. Substantial integer lifecycle/scheduler changes and tests; old green CI is not validation against current development. Keep draft. |
+| #41 | test/integer-scheduler-parity | 2 / 41 | Test candidate. One parity-test file remains unique; inspect assertions against current runtime before porting or retirement. |
+| #40 | fix/integer-array-capacity-boundary | 8 / 45 | Runtime correctness candidate. Three files include integer runtime/capacity behavior and tests; review against current implementation. |
+| #39 | feature/net10-validation-lane | 2 / 45 | CI/test configuration review. Two workflow/project files; verify whether current .NET 10 lane supersedes branch. |
+| #25 | benchmark-contract-docs | 1 / 375 | Likely superseded. One benchmark-contract document; confirm current development contains authoritative contract before retirement. |
+| #23 | fix/manual-any-state-evaluation | 15 / 463 | Historical behavioral candidate. Review unique Any-State tests/behavior against current code; do not merge wholesale. |
+| #22 | docs/readme-standard | 4 / 715 | Likely superseded after content check. README/readiness/workflow edits are old; confirm current docs retain useful contract. |
+| #20 | docs/benchmarking | 3 / 754 | Likely superseded after evidence check. Preserve methodology, but do not reassert historical performance numbers as current 2.0 evidence. |
+| #18 | feature/fsm-api-2.0 | 93 / 761 | Do not merge wholesale. Historical broad 2.0 implementation; current development contains later adaptations/fixes, but this remains a distinct large runtime/test lineage. |
+
+### Current decision
+
+**Not ready for batch branch deletion.** Priority reviews are integer runtime candidates (#42, #40, #41), context-validity gate, Sith fail-closed policy (#44), and overlapping 2.0/docs branches (#49, #43, #18). Small historical branches (#48, #25, #22, #20, #52) appear likely superseded, but exact content and PR/branch references must be reconciled before a final owner deletion list.
+
+This audit changes documentation only. It does not merge or close PRs, rebase/force-push branches, delete refs, publish NuGet, release packages, deploy Pages, or modify master.
