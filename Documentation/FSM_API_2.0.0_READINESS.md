@@ -179,7 +179,7 @@ The candidate changes both the string-backed and integer-backed schedulers/handl
 
 The [current evidence ledger](FSM_API_2.0.0_EVIDENCE.md) supersedes the older branch-count, test-count, and Pages statements above for the current development checkpoint. Those dated review entries are retained as history; do not interpret them as the latest status.
 
-- Current `development` HEAD: [`bb399a81b8bac9149b70deb6b2615e6df384b255`](https://github.com/TrentBest/FSM_API/commit/bb399a81b8bac9149b70deb6b2615e6df384b255). Its latest change is documentation-only; the exact-head status read shows Codecov patch success, not a full .NET workflow.
+- Historical checkpoint for the prior assessment: [`bb399a81b8bac9149b70deb6b2615e6df384b255`](https://github.com/TrentBest/FSM_API/commit/bb399a81b8bac9149b70deb6b2615e6df384b255). It is superseded by the integrated implementation checkpoint below.
 - Draft PR #57 validates the integer array-capacity boundary on a branch based directly on that head: 500/500 .NET 10 tests, 0 warnings, 0 errors; package and Pages artifacts were generated, with publication/deployment skipped.
 - Draft PR #58 validates the focused scheduler parity port on a branch based directly on that head: 499/499 .NET 10 tests, 0 warnings, 0 errors.
 - Draft PRs #53/#54 validate the Behavior Control Room and five-beat cinematic Pages artifacts; deployment was skipped.
@@ -192,7 +192,7 @@ The 2.0 parity, diagnostics, identity, performance, documentation-completeness, 
 
 ## Integrated implementation update — 2026-12-06
 
-**Implementation checkpoint:** [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec).
+**Implementation checkpoint:** [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb).
 
 The current `development` source now includes:
 - Bounded integer-backed FSM/state array IDs (`0..1,048,575`), overflow-safe capacity growth, and boundary/sparse-ID tests selectively ported from PR #57.
@@ -202,9 +202,9 @@ The current `development` source now includes:
 The PRs remain open/draft as review records; no PR was merged. Their exact-head test totals (500/500 for #57 and 499/499 for #58) remain candidate evidence, not the integrated development result.
 
 Integrated validation at this checkpoint:
-- [.NET #47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) — queued.
-- [Pages #47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) — pending.
-- [Sith #47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) — pending.
+- [.NET #47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) — queued.
+- [Pages #47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) — pending.
+- [Sith #47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) — pending.
 
 The Pages deployment job requires a manual dispatch with `deploy: true`, a successful artifact build, and a live exact-two-branch check. The current 33-ref inventory fails that publication gate. No Pages deployment or live-route claim is made.
 
