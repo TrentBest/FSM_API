@@ -25,7 +25,7 @@ title: FSM_API — Behavior Control Room
       <div class="fsm-live-badges" aria-label="Live repository validation signals">
         <a href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml"><img src="https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/dotnet.yml?branch=development&amp;label=.NET%20build%20%26%20tests&amp;logo=github" alt=".NET build and test workflow status"></a>
         <a href="https://github.com/TrentBest/FSM_API/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/pages.yml?branch=development&amp;label=Pages%20artifact&amp;logo=github" alt="Pages artifact workflow status"></a>
-        <a href="https://github.com/TrentBest/FSM_API/actions/workflows/sith-policy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TrentBest/FSM_API/sith-policy.yml?branch=development&amp;label=Sith%20policy&amp;logo=github" alt="Sith policy workflow status"></a>
+        <a class="fsm-live-policy-note" href="Documentation/BRANCH_RECONCILIATION.md">Sith publication gate · exactly development + master ↗</a>
       </div>
     </div>
   </section>
