@@ -40,7 +40,7 @@ These statements describe the current contract and identified candidate work; th
 - clamps capacity doubling to the supported maximum;
 - adds boundary, sparse-ID, and `int.MaxValue` regression tests.
 
-Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) and [Pages artifact run #47689450341](https://github.com/TrentBest/FSM_API/actions/runs/47689450341). The .NET workflow completed successfully: all configured library target frameworks built, the .NET 10 test suite reported **500 passed, 0 failed, 0 skipped**, and the build reported **0 warnings and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped. The Pages artifact validated successfully; its deployment job was skipped. PR #57 remains draft/open and is not part of `development` until explicitly integrated.
+Exact-head evidence: [.NET run #47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) and [Pages artifact run #47689450341](https://github.com/TrentBest/FSM_API/actions/runs/47689450341). The .NET workflow completed successfully: all configured library target frameworks built, the .NET 10 test suite reported **500 passed, 0 failed, 0 skipped**, and the build reported **0 warnings and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped. Codecov reports **71.43% patch coverage**, with four changed lines not fully covered across the integer FSM/runtime files; this remains a review item even though the tests and build pass. The Pages artifact validated successfully; its deployment job was skipped. PR #57 remains draft/open and is not part of `development` until explicitly integrated.
 
 ### Scheduler parity — draft PR #58
 
