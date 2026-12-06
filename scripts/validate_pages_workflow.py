@@ -36,9 +36,9 @@ checks = {
         workflow,
     ),
     "Sith publication gate runs only on explicit manual dispatch": re.search(
-        r"(?m)^    if: github\\.event_name == 'workflow_dispatch' "
-        r"&& github\\.ref == 'refs/heads/development' "
-        r"&& inputs\\.deploy == true$",
+        r"(?m)^    if: github\.event_name == 'workflow_dispatch' "
+        r"&& github\.ref == 'refs/heads/development' "
+        r"&& inputs\.deploy == true$",
         workflow,
     ),
     "Sith publication gate queries the live branch inventory and fails closed": all(
@@ -51,7 +51,7 @@ checks = {
         )
     ),
     "deployment requires both the Pages build and Sith publication gate": re.search(
-        r"(?m)^    needs: \\[build, sith-publication-gate\\]$",
+        r"(?m)^    needs: \[build, sith-publication-gate\]$",
         workflow,
     ),
     "deployment is gated to explicit manual dispatch on development": re.search(
