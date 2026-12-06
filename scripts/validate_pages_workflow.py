@@ -7,6 +7,7 @@ import sys
 
 workflow_path = Path(".github/workflows/pages.yml")
 workflow = workflow_path.read_text(encoding="utf-8")
+stamper = Path("scripts/stamp_pages_jazz_hands.py").read_text(encoding="utf-8")
 
 checks = {
     "push builds are scoped to development": re.search(
@@ -29,6 +30,7 @@ checks = {
         r".*?^          path: _site$",
         workflow,
     ),
+    "Jazz Hands signature links to the canonical StoryBuilder Pages experience": 'href="https://trentbest.github.io/StoryBuilder/"' in stamper,
     "Jazz Hands stamping uses the tested artifact stamper": re.search(
         r"(?m)^      - name: Stamp Jazz Hands onto every published HTML page\n        run: python3 scripts/stamp_pages_jazz_hands\.py --root _site$",
         workflow,
