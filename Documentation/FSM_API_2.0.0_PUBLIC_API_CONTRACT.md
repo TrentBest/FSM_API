@@ -80,6 +80,16 @@ Parity evidence must compare observable traces/results, including:
 - Enter, Update, Exit ordering;
 - manual, event-driven, and scheduled execution;
 - process rates and processing groups;
+
+### Process-rate cadence
+
+`ProcessRate` counts host-driven update calls in the definition's processing group; it is not wall-clock time:
+
+- `-1`: process on every update of that processing group.
+- `0`: do not process on automatic group updates; use manual/event-driven execution.
+- Positive `N`: process on every `N`th update call for that group (`2` runs on every second group update; `3` on every third).
+
+Each definition maintains an independent cadence counter. Updating another processing group does not consume this definition's cadence. The regression suite compares `-1`, `0`, `2`, and independent `2`/`3` counters across string and integer execution.
 - invalidation, suspension, resumption, and explicit destruction;
 - mutation during callbacks and deferred operations;
 - errors, exceptions, thresholds, and diagnostics;
