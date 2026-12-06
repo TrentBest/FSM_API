@@ -229,6 +229,7 @@
     const next = cinematic.querySelector("[data-cinematic-next]");
     const skip = cinematic.querySelector("[data-cinematic-skip]");
     const replay = document.querySelector("[data-cinematic-replay]");
+    if (!progress || !heading || !caption || !next || !skip || !replay) return;
     const arrival = document.querySelector(".fsm-arrival");
     const trust = document.querySelector(".fsm-trust-rail");
     const stations = document.querySelector(".fsm-station-rail");
