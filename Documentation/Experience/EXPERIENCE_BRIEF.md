@@ -1,0 +1,67 @@
+# FSM_API Repository Experience Brief
+
+**Visitor identity:** FSM_API — Behavior Control Room  
+**Owning repository:** [TrentBest/FSM_API](https://github.com/TrentBest/FSM_API)  
+**Coordinator:** [StoryBuilder](https://github.com/TrentBest/StoryBuilder)  
+**Status:** In progress; integrated source and exact-head artifact evidence exist, but the public destination is not deployed.
+
+## Domain and purpose
+
+FSM_API is the Workshop's deterministic behavior engine. It defines finite-state behavior separately from the objects whose behavior it controls, creates independent machine instances bound to caller-owned contexts, and advances them only when the host invokes the scheduler.
+
+The visitor experience should teach four related concepts without pretending that the browser is executing the C# library:
+
+1. **Lifecycle** — context validity, host-driven ticks, process rates, and ordered lifecycle phases.
+2. **Transition authority** — guarded condition evaluation versus direct/forced transition behavior.
+3. **Independent instances** — one shared definition can govern multiple independent machine instances and contexts.
+4. **Evidence and boundaries** — source, regression tests, exact workflow provenance, package/release boundaries, and known parity gaps.
+
+The five-beat arrival introduces purpose, ownership, composition, proof, and handoff. It is silent by default, caption-complete, user-paced, skippable/replayable, keyboard accessible, and reduced-motion aware.
+
+## Ownership
+
+- **FSM_API** owns finite-state semantics, runtime implementation, public API, regression tests, technical documentation, local instrument content, and exact-source evidence.
+- **StoryBuilder** owns shared visitor grammar, Workshop narrative continuity, destination registry, and route-readiness projection.
+- **GUI** owns reusable semantic human-facing interaction and presentation; a visual link is navigation, not proof of a runtime/package dependency.
+- **Performance Laboratory** owns measured benchmark claims. FSM_API's browser teaching stations are not performance evidence.
+
+## Evidence classification
+
+| Surface | Classification | Boundary |
+|---|---|---|
+| C# FSM_API library and public facade | Implemented | Source and API contract are authoritative |
+| .NET 10 regression suite | Verified at exact source revision | Current integrated checkpoint passed 505/505; configured target frameworks compile, but runtime tests run on .NET 10 only |
+| Behavior Control Room browser stations | Implemented teaching models | They do not load or execute the .NET assembly in the browser |
+| Cinematic arrival | Implemented | Five captioned beats, skip/replay, focus handoff, reduced motion; no autoplay audio |
+| Pages artifact | Verified at exact source revision | Build/artifact upload is not a deployment or live-route observation |
+| NuGet package | Existing published 1.x boundary | Project metadata remains 1.0.13; artifact generation does not authorize publication |
+| String/integer runtime parity | Partial / open | Differences in mutation, diagnostics, lifecycle and scheduler surfaces remain documented gates |
+| Performance claims | Not established by this Pages experience | Use separately controlled benchmarks and preserve historical measurements' context |
+
+## Current exact evidence
+
+Implementation checkpoint: [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb).
+
+Documentation/evidence checkpoint: [`a81fa5203c998b69e449ae3dcc8dfd04b2ccc028`](https://github.com/TrentBest/FSM_API/commit/a81fa5203c998b69e449ae3dcc8dfd04b2ccc028).
+
+- [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550): six configured target frameworks compiled; .NET 10 tests 505 passed, 0 failed, 0 skipped; 0 warnings/errors. NuGet and DLL artifacts were generated/uploaded; publication was skipped.
+- [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior, workflow contract, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload passed. Deployment was skipped.
+- The latest documentation-only follow-up was committed as [`edcf06fa1c93034ea65b5994b10d91d2579fe662`](https://github.com/TrentBest/FSM_API/commit/edcf06fa1c93034ea65b5994b10d91d2579fe662). Its .NET, Pages, and Sith push workflows were queued/pending when this brief was authored; do not transfer the prior exact-head pass to that later revision.
+
+The live branch inventory has 33 refs rather than the required `development` + `master`. The manual Pages publication gate therefore fails closed. No branch deletion is performed by this experience workflow.
+
+## Publication and visitor trust
+
+StoryBuilder's destination record must retain `canonicalRoute: null` and `readiness: unverified` until the owner explicitly authorizes deployment and a live route is observed. A green build or uploaded artifact is not publication. The browser stations are explanatory models, not runtime execution, benchmark evidence, or proof of a live route.
+
+The Pages workflow permits artifact validation on PRs and development pushes. Deployment is a separate manual dispatch on `development` with `deploy: true`, and it additionally requires a successful artifact plus an exact-two-branch Sith check. No deployment, NuGet publication, release, `master` update, credential change, or branch deletion is authorized by this brief.
+
+## Coordination links
+
+- [StoryBuilder shared Pages experience contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md)
+- [StoryBuilder destination register](https://github.com/TrentBest/StoryBuilder/blob/development/site/destinations.json)
+- [StoryBuilder repository experience roster](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_EXPERIENCE_ROSTER.md)
+- [StoryBuilder coordination issue #26](https://github.com/TrentBest/StoryBuilder/issues/26)
+- [FSM_API 2.0 public API contract](../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md)
+- [FSM_API API traceability inventory](../API_TRACEABILITY_2.0.0.md)
+- [FSM_API current evidence ledger](../FSM_API_2.0.0_EVIDENCE.md)
