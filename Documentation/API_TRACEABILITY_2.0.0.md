@@ -82,9 +82,10 @@ The integer runtime is independent: it owns its own registry and integer identit
 The following test areas were confirmed by opening their source files during this review. These are evidence anchors, not a claim that every row above is fully covered:
 
 - `Tests/IntegerBacked/IntegerRuntimeSurfaceTests.cs` — integer facade build/register/create/update surface.
-- `Tests/IntegerBacked/IntegerParityTests.cs` — lifecycle timing, Any-State priority/callback trace, invalid-context gate, force-transition/reset semantics, sparse IDs, and timer parity.
+- `Tests/IntegerBacked/IntegerParityTests.cs` — lifecycle timing, Any-State priority/callback trace, invalid-context gate, force-transition/reset semantics, sparse IDs, timer parity, scheduler cadence, processing-group isolation, and independent per-definition counters.
 - `Tests/IntegerBacked/FSMCompiler_Tests.cs` — conversion/compiler validation, deterministic mapping, callback/transition preservation, read-only maps, and decompile failure cases.
 - `Tests/IntegerBacked/FSMRuntime_Tests.cs` and `FSMRuntime_LifecycleEdgeCase_Tests.cs` — integer callback failure reporting, shared threshold use, and deferred teardown behavior.
+- `Tests/IntegerBacked/FSMRuntime_Contract_Tests.cs` — bounded direct-array capacity, over-limit ID rejection, sparse-ID preservation, and maximum supported state/definition IDs.
 - `Tests/Interaction/FSM_API_Interaction_AddTransition_Tests.cs` — normal transition addition plus Any-State registration/execution and endpoint replacement regressions.
 - `Tests/Interaction/FSM_API_Interaction_RemoveTransition_Tests.cs` — Any-State removal regression.
 - `Tests/FsmApiFacadeTests.cs` — concise facade overloads, conversion round-trip, and integer facade execution.
@@ -124,6 +125,8 @@ The test project currently targets `net10.0` only. The library build matrix targ
 - [String-backed Interaction](../FSM_API/FSM_API.Interaction.cs)
 - [Integer-backed facade](../FSM_API/IntegerBacked/FsmApi.cs)
 - [Integer-backed builder](../FSM_API/IntegerBacked/FSMBuilderInt.cs)
+- [Integer-backed FSM identity and state storage](../FSM_API/IntegerBacked/FSM.cs)
+- [Integer-backed runtime registry and scheduling](../FSM_API/IntegerBacked/FSMRuntime.cs)
 - [Theory learning path](User%20Guide/Theory/README.md)
 - [Tick boundary theory](User%20Guide/Theory/06_Tick_Boundaries_And_Registry_Ownership.md)
 - [2.0 public API contract](FSM_API_2.0.0_PUBLIC_API_CONTRACT.md)
@@ -132,14 +135,39 @@ The test project currently targets `net10.0` only. The library build matrix targ
 This inventory should be expanded whenever a public member, runtime capability, test, example, or visual changes. Completion requires evidence, not merely a filled table.
 
 
-## 7. Current-head and candidate evidence update — 2026-12-06
+## 7. Current-head integration and validation evidence — 2026-12-06
 
-**Current development source checkpoint:** `bb399a81b8bac9149b70deb6b2615e6df384b255`. The exact current source member map above remains the development-base inventory; subsequent PR work is deliberately distinguished below.
+**Source checkpoint:** [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec).
 
-- [PR #57](https://github.com/TrentBest/FSM_API/pull/57) adds the direct-array maximum index contract, bounded capacity growth, and over-limit/sparse/max-index tests. It is a draft based directly on the current development checkpoint, not yet part of this branch. Its exact-head .NET run [#47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) passed 500/500 .NET 10 tests with 0 warnings/errors. Codecov reports 71.43% patch coverage with four changed lines not fully covered; retain that as an explicit review item rather than equating a green test run with complete patch coverage.
-- [PR #58](https://github.com/TrentBest/FSM_API/pull/58) adds three focused scheduler parity tests for process-rate cadence, processing-group isolation, and independent per-definition counters. It is a separate draft candidate based directly on the same development checkpoint. Its exact-head .NET run [#47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) passed 499/499 tests with 0 warnings/errors; Codecov reports all modified and coverable lines covered.
-- These PR test totals are candidate-branch results. They must not be added to or reported as the test count on the unmodified development base.
-- The source/API contract still records incomplete parity: integer mutation/group capabilities are narrower, explicit transition and pause/resume APIs are not common surfaces, and error counter ownership/reset/threshold-cleanup behavior differs.
-- Current Pages visitor work is tracked separately in PRs #53/#54. Browser demonstrations are teaching fixtures; their validated artifacts do not prove the .NET runtime executes in-browser and do not imply deployment.
+### Integer runtime safety and scheduler evidence now on development
 
-The complete current evidence, branch inventory, and release gates are in [FSM_API_2.0.0_EVIDENCE.md](FSM_API_2.0.0_EVIDENCE.md). This update does not change runtime implementation or authorize merging/publication.
+The focused changes from draft PRs #57 and #58 have been selectively ported to `development`; the PRs remain open/draft as review records and were not merged.
+
+- Integer FSM/state IDs are now bounded to `0..1,048,575` through `FSM.MaximumSupportedArrayIndex`. The runtime rejects over-limit IDs before capacity growth and clamps direct-array expansion to the supported maximum. Sparse IDs within the range remain supported.
+- `Tests/IntegerBacked/FSMRuntime_Contract_Tests.cs` now covers over-limit state/definition IDs, `int.MaxValue`, sparse IDs, and the maximum supported IDs.
+- `Tests/IntegerBacked/IntegerParityTests.cs` now includes cadence tests for process rates `-1`, `0`, and `2`, processing-group isolation, and independent per-definition counters for rates `2` and `3`.
+- The public API contract now states the array bound and resource-safety rationale.
+
+Original exact-head candidate evidence remains useful but is not the integrated development result: PR #57's .NET run [#47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) passed 500/500 tests with 0 warnings/errors; its Codecov patch coverage was 71.43%, with four changed lines not fully covered. PR #58's .NET run [#47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) passed 499/499 with 0 warnings/errors. These totals are separate candidate-branch results and must not be added together.
+
+The integrated development .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued at this checkpoint. No combined test total or green integrated-build claim is made until it completes.
+
+### Behavior Control Room and cinematic now on development
+
+The validated Control Room and five-beat cinematic source from PRs #53/#54 has also been selectively ported to `development`:
+
+- Four browser teaching stations: Lifecycle, Override, Shared Definition, and Evidence Hatch.
+- Five user-paced cinematic beats with captions, skip/replay, focus handoff, and reduced-motion support.
+- Browser demonstrations are explicitly teaching models, not the .NET runtime executing in the browser and not benchmark evidence.
+- Pages artifact provenance records exact source/head/base/run identity; the Jazz Hands stamper has unit tests and links to the canonical StoryBuilder Pages route.
+- The Pages workflow validates development and stacked `experience/**` PRs, pins external Actions/CiAi, and never cancels an in-progress Pages build.
+
+The current Pages run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending at this checkpoint. Deployment is not performed. A manual dispatch with `deploy: true` must pass both the Pages build and a live Sith gate requiring exactly `development` and `master`; the live branch inventory currently contains 33 refs, so publication fails closed.
+
+### Remaining domain gaps
+
+The current concise facade still has narrower integer mutation/group capabilities, no common general explicit-transition or pause/resume surface, and representation-specific error-counter ownership/reset/cleanup behavior. These are documented differences and release gates, not implied parity.
+
+The library builds across six configured target frameworks, but automated runtime tests execute on .NET 10 only. Reproducible equivalent-workload performance evidence, identity persistence/versioning, full API member traceability, and package compatibility remain open. The published NuGet package remains 1.0.13; no release or publication is authorized.
+
+The complete source/workflow snapshot and branch inventory are maintained in [FSM_API_2.0.0_EVIDENCE.md](FSM_API_2.0.0_EVIDENCE.md). This traceability update does not authorize merge to `master`, package publication, deployment, or branch deletion.
