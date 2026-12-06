@@ -91,8 +91,59 @@ for (const button of stationButtons) {
   if (button.dataset.stationTarget === "lifecycle") button.classList.toggle("is-selected", true);
 }
 const stationRail = { querySelectorAll(selector) { assert.equal(selector, "[data-station-target]"); return stationButtons; } };
+let prefersReducedMotion = false;
+const cinematicNodes = {
+  progress: { textContent: "" },
+  heading: { textContent: "" },
+  caption: { textContent: "" },
+  next: { textContent: "", listeners: {}, focused: false, addEventListener(name, callback) { this.listeners[name] = callback; }, focus() { this.focused = true; } },
+  skip: { listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } }
+};
+const makeSceneNode = () => ({
+  hidden: false,
+  listeners: {},
+  focused: false,
+  addEventListener(name, callback) { this.listeners[name] = callback; },
+  scrollIntoView() {},
+  focus() { this.focused = true; },
+  querySelector(selector) { return selector === "button" ? stationButtons[0] : null; }
+});
+const sceneNodes = {
+  ".fsm-arrival": makeSceneNode(),
+  ".fsm-trust-rail": makeSceneNode(),
+  ".fsm-station-rail": stationRail,
+  ".fsm-chamber": makeSceneNode(),
+  ".fsm-departure": makeSceneNode()
+};
+const cinematicClasses = new Set();
+const cinematic = {
+  hidden: false,
+  dataset: {},
+  classList: {
+    add(name) { cinematicClasses.add(name); },
+    remove(name) { cinematicClasses.delete(name); }
+  },
+  querySelector(selector) {
+    const map = {
+      "[data-cinematic-progress]": cinematicNodes.progress,
+      "[data-cinematic-heading]": cinematicNodes.heading,
+      "[data-cinematic-caption]": cinematicNodes.caption,
+      "[data-cinematic-next]": cinematicNodes.next,
+      "[data-cinematic-skip]": cinematicNodes.skip
+    };
+    assert.ok(map[selector], "unexpected cinematic selector: " + selector);
+    return map[selector];
+  }
+};
+const replay = { hidden: true, listeners: {}, addEventListener(name, callback) { this.listeners[name] = callback; } };
+let lastScrollBehavior = null;
+stationRail.scrollIntoView = options => { lastScrollBehavior = options?.behavior; };
+stationRail.querySelector = selector => selector === "button" ? stationButtons[0] : null;
 const document = {
   querySelector(selector) {
+    if (selector === "[data-fsm-cinematic]") return cinematic;
+    if (selector === "[data-cinematic-replay]") return replay;
+    if (sceneNodes[selector]) return sceneNodes[selector];
     if (selector === "[data-fsm-demo]") return root;
     if (selector === "[data-fsm-force-demo]") return forceRoot;
     if (selector === "[data-fsm-instances]") return null;
@@ -106,7 +157,35 @@ const document = {
 };
 
 const source = fs.readFileSync("Documentation/Experience/fsm-api-experience.js", "utf8");
-vm.runInNewContext(source, { document }, { filename: "fsm-api-experience.js" });
+vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: prefersReducedMotion }) } }, { filename: "fsm-api-experience.js" });
+
+// Verify the repository-specific cinematic: all five beats, skip, replay, and focus handoff.
+assert.equal(cinematic.hidden, false, "cinematic should be the initial arrival surface");
+assert.equal(cinematic.dataset.beat, "1");
+assert.match(cinematicNodes.progress.textContent, /01 \/ 05/);
+assert.match(cinematicNodes.heading.textContent, /journey through states/);
+assert.ok(sceneNodes[".fsm-arrival"].hidden, "Control Room content must remain behind the opening");
+for (let beat = 2; beat <= 5; beat += 1) {
+  cinematicNodes.next.listeners.click();
+  assert.ok(cinematicNodes.caption.textContent.length > 40, "each cinematic beat must carry a complete caption");
+}
+assert.equal(cinematic.dataset.beat, "5");
+assert.match(cinematicNodes.next.textContent, /Enter the Control Room/);
+cinematicNodes.next.listeners.click();
+assert.equal(cinematic.hidden, true, "final beat should enter the Control Room");
+assert.equal(replay.hidden, false, "replay should become available after entry");
+assert.ok(Object.values(sceneNodes).every(node => !node.hidden), "entry should reveal the destination");
+assert.equal(stationButtons[0].focused, true, "entry should focus the first station");
+assert.equal(lastScrollBehavior, "smooth", "normal-motion entry should use smooth scrolling");
+replay.listeners.click();
+assert.equal(cinematic.hidden, false, "replay should restore the cinematic");
+assert.equal(replay.hidden, true, "replay control should hide during the opening");
+assert.ok(Object.values(sceneNodes).every(node => node.hidden), "replay should conceal the destination");
+assert.equal(cinematicNodes.next.focused, true, "replay should focus the next cinematic control");
+cinematicNodes.skip.listeners.click();
+assert.equal(cinematic.hidden, true, "skip should enter the destination immediately");
+assert.equal(replay.hidden, false, "skip should preserve replay access");
+console.log("PASS: five-beat cinematic, skip, replay, reduced-motion-aware entry, and focus handoff.");
 
 const click = selector => {
   const callback = elements[selector].listeners.click;
@@ -241,7 +320,12 @@ document.querySelector = selector => {
   if (selector === "[data-fsm-instances]") return groupRoot;
   return originalQuerySelector(selector);
 };
-vm.runInNewContext(source, { document }, { filename: "fsm-api-experience.js" });
+prefersReducedMotion = true;
+lastScrollBehavior = null;
+vm.runInNewContext(source, { document, window: { matchMedia: () => ({ matches: prefersReducedMotion }) } }, { filename: "fsm-api-experience.js" });
+assert.ok(!cinematicClasses.has("is-beat-changing"), "reduced-motion preference must suppress cinematic scene animation");
+cinematicNodes.skip.listeners.click();
+assert.equal(lastScrollBehavior, "auto", "reduced-motion entry must avoid smooth scrolling");
 const groupClick = selector => {
   const callback = groupElements[selector].listeners.click;
   assert.equal(typeof callback, "function", "missing group click handler: " + selector);

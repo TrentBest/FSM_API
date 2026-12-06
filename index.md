@@ -5,6 +5,27 @@ title: FSM_API — Behavior Control Room
 <link rel="stylesheet" href="Documentation/Experience/fsm-api-pages-lab.css">
 
 <div class="fsm-experience fsm-foundry" data-fsm-foundry>
+  <section class="fsm-cinematic" data-fsm-cinematic aria-labelledby="fsm-cinematic-title">
+    <div class="fsm-cinematic-stage" aria-hidden="true">
+      <div class="fsm-cinematic-orbit orbit-one"></div><div class="fsm-cinematic-orbit orbit-two"></div>
+      <div class="fsm-cinematic-core"><span>FSM</span><i></i></div>
+      <div class="fsm-cinematic-node node-off">OFF</div><div class="fsm-cinematic-node node-on">ON</div>
+      <div class="fsm-cinematic-pulse"></div>
+    </div>
+    <div class="fsm-cinematic-copy">
+      <div class="fsm-kicker">Workshop arrival · Systems wing</div>
+      <div class="fsm-cinematic-progress" data-cinematic-progress>01 / 05 · ARRIVAL</div>
+      <h1 id="fsm-cinematic-title" data-cinematic-heading>Behavior is a journey through states.</h1>
+      <p data-cinematic-caption aria-live="polite">A finite state machine gives a system a defined set of states and the rules that govern how it moves between them.</p>
+      <div class="fsm-cinematic-controls">
+        <button class="primary" type="button" data-cinematic-next>Continue the story</button>
+        <button type="button" data-cinematic-skip>Skip · Enter Control Room</button>
+      </div>
+      <p class="fsm-cinematic-sound-note">Silent cinematic · captions carry the full story · no autoplay audio</p>
+    </div>
+  </section>
+  <button class="fsm-cinematic-replay" type="button" data-cinematic-replay hidden>Replay the arrival sequence ↺</button>
+
   <header class="fsm-arrival">
     <div class="fsm-kicker">The Singularity Workshop · Systems Wing</div>
     <div class="fsm-arrival-mark" aria-hidden="true">FSM</div>
