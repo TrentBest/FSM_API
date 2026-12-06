@@ -254,3 +254,31 @@ body:has(.fsm-foundry) .fsm-foundry {
   border-left: 0;
   border-radius: 0;
 }
+
+/* Repository-owned cinematic arrival: five concise beats, user-paced and skippable. */
+.fsm-cinematic { position:relative; display:grid; grid-template-columns:minmax(220px,.9fr) minmax(0,1.1fr); align-items:center; gap:clamp(1.2rem,4vw,4rem); min-height:min(78vh,760px); padding:clamp(1.2rem,5vw,4rem); overflow:hidden; border:1px solid rgba(89,216,237,.24); border-radius:22px; background:radial-gradient(ellipse at 20% 50%,rgba(29,93,126,.28),transparent 58%),linear-gradient(135deg,rgba(4,15,28,.98),rgba(10,29,46,.92)); }
+.fsm-cinematic[hidden],.fsm-cinematic-replay[hidden] { display:none!important; }
+.fsm-cinematic-stage { position:relative; width:min(100%,440px); aspect-ratio:1; margin:auto; display:grid; place-items:center; }
+.fsm-cinematic-orbit { position:absolute; inset:12%; border:1px solid rgba(89,216,237,.28); border-radius:50%; transform:rotate(-24deg) scaleX(.72); }
+.fsm-cinematic-orbit.orbit-two { inset:23%; border-color:rgba(255,191,105,.35); transform:rotate(58deg) scaleX(.72); }
+.fsm-cinematic-core { position:relative; z-index:2; display:grid; place-items:center; width:31%; aspect-ratio:1; border:1px solid var(--fsm-cyan); border-radius:28%; color:#fff; font-size:clamp(1.3rem,4vw,2.5rem); font-weight:900; letter-spacing:.12em; background:radial-gradient(circle,rgba(38,108,139,.55),rgba(3,14,26,.96)); box-shadow:0 0 70px rgba(89,216,237,.22),inset 0 0 30px rgba(89,216,237,.16); }
+.fsm-cinematic-core i { position:absolute; width:12px; height:12px; border-radius:50%; background:var(--fsm-cyan); box-shadow:0 0 22px var(--fsm-cyan); }
+.fsm-cinematic-node { position:absolute; z-index:3; padding:.55rem .85rem; border:1px solid var(--fsm-line); border-radius:9px; color:#fff; background:#102a40; font-size:.75rem; font-weight:850; letter-spacing:.12em; }
+.fsm-cinematic-node.node-off { left:3%; top:22%; border-color:rgba(89,216,237,.5); }
+.fsm-cinematic-node.node-on { right:3%; bottom:22%; border-color:rgba(255,191,105,.55); }
+.fsm-cinematic-pulse { position:absolute; width:12%; aspect-ratio:1; border:2px solid var(--fsm-amber); border-radius:50%; box-shadow:0 0 28px rgba(255,191,105,.5); animation:fsm-cinematic-pulse 3.4s ease-in-out infinite; }
+.fsm-cinematic-copy { position:relative; z-index:2; max-width:650px; }
+.fsm-cinematic-progress { margin:.8rem 0 1.1rem; color:var(--fsm-amber); font-size:.72rem; font-weight:850; letter-spacing:.15em; }
+.fsm-cinematic-copy h1 { margin:0 0 1rem; color:#fff; font-size:clamp(2rem,5vw,4.3rem); line-height:1.04; letter-spacing:-.05em; }
+.fsm-cinematic-copy p { color:#c0d3e2; font-size:clamp(1rem,1.6vw,1.2rem); line-height:1.65; }
+.fsm-cinematic-controls { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1.6rem; }
+.fsm-cinematic-controls button,.fsm-cinematic-replay { min-height:46px; padding:.7rem 1rem; border:1px solid var(--fsm-line); border-radius:999px; color:var(--fsm-text); background:#1b344d; font:inherit; font-weight:750; cursor:pointer; }
+.fsm-cinematic-controls button.primary { color:#07111f; background:var(--fsm-cyan); border-color:var(--fsm-cyan); }
+.fsm-cinematic-controls button:focus-visible,.fsm-cinematic-replay:focus-visible { outline:3px solid var(--fsm-amber); outline-offset:4px; }
+.fsm-cinematic-sound-note { margin-top:1rem!important; color:var(--fsm-muted)!important; font-size:.75rem!important; }
+.fsm-cinematic-replay { display:block; margin:1rem auto; }
+.fsm-cinematic.is-beat-changing .fsm-cinematic-stage { animation:fsm-cinematic-cut .5s ease both; }
+@keyframes fsm-cinematic-pulse { 0%,100% { transform:scale(.8); opacity:.5; } 50% { transform:scale(2.4); opacity:1; } }
+@keyframes fsm-cinematic-cut { from { opacity:.45; transform:scale(.96) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
+@media(max-width:760px) { .fsm-cinematic { grid-template-columns:1fr; min-height:auto; } .fsm-cinematic-stage { width:min(76vw,300px); } .fsm-cinematic-copy { text-align:center; margin:auto; } .fsm-cinematic-controls { justify-content:center; } }
+@media(prefers-reduced-motion:reduce) { .fsm-cinematic *,.fsm-cinematic *::before,.fsm-cinematic *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
