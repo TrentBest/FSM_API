@@ -28,7 +28,7 @@ These statements describe the current contract and identified candidate work; th
 ### Current development base
 
 - Implementation checkpoint: `development` at `04aa16a4410c0d4a9974ca63676fca14c2c063eb`; this includes the integer capacity/scheduler ports and the Behavior Control Room/cinematic Pages source.
-- The integrated .NET run [#47696380774](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47696381070](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47696380713](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
+- The integrated .NET run [#47696380774](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued, the Pages artifact run [#47696507612](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending, and the Sith evaluator [#47696507333](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) is pending. No integrated green result is claimed.
 - The latest live branch listing contains 33 branches. The standalone Sith Policy workflow is informational during development. Pages publication is separately gated to a manual dispatch on `development` with `deploy: true`, a successful artifact build, and a live branch query that requires exactly `development` and `master`. The live inventory currently has 33 refs, so that gate fails closed.
 
 ### Integer capacity safety — draft PR #57

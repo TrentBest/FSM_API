@@ -202,10 +202,13 @@ The current `development` source now includes:
 The PRs remain open/draft as review records; no PR was merged. Their exact-head test totals (500/500 for #57 and 499/499 for #58) remain candidate evidence, not the integrated development result.
 
 Integrated validation at this checkpoint:
-- [.NET #47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) — queued.
-- [Pages #47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) — pending.
-- [Sith #47695918716](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) — pending.
+- [.NET #47696380774](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) — queued.
+- [Pages #47696507612](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) — pending.
+- [Sith #47696507333](https://github.com/TrentBest/FSM_API/actions/runs/47695918716) — pending.
 
 The Pages deployment job requires a manual dispatch with `deploy: true`, a successful artifact build, and a live exact-two-branch check. The current 33-ref inventory fails that publication gate. No Pages deployment or live-route claim is made.
 
 The current 2.0 readiness remains **not scored**. The 42% figure remains a historical pre-migration snapshot; no replacement percentage is published until each workstream has source-backed scope, test mapping, exact-revision validation, and a documented weighting basis.
+
+
+The integer runtime still has a documented mutation-parity gap: the current `IntegerBacked.FSMRuntime` has no tick-boundary pending-registration/move queue, no integer `MoveInstance`, and no per-handle runtime operation scope. Definition replacement/unregistration remains synchronous and can invoke lifecycle callbacks on the caller's stack. Draft PR #42 is a broad, stale candidate for these semantics; it is not integrated or merge-ready.
