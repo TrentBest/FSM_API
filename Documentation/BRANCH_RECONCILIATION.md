@@ -441,3 +441,7 @@ The three feature/fsm-api-2.0-{next,registry,work} branches each compare as 24 a
 **Not ready for batch branch deletion.** Priority reviews are integer runtime candidates (#42, #40, #41), context-validity gate, Sith fail-closed policy (#44), and overlapping 2.0/docs branches (#49, #43, #18). Small historical branches (#48, #25, #22, #20, #52) appear likely superseded, but exact content and PR/branch references must be reconciled before a final owner deletion list.
 
 This audit changes documentation only. It does not merge or close PRs, rebase/force-push branches, delete refs, publish NuGet, release packages, deploy Pages, or modify master.
+
+### PR #44 policy-scope clarification — 2026-12-06
+
+Compared .github/workflows/sith-policy.yml on development (blob 6341f7e4de319ecaf640023885e29dae1d65c644) with fix/sith-policy-fail-closed (blob ad0d2434fa5379bbdf8854290f39e2596d49c270). PR #44 adds API stderr capture/diagnostics and makes an UNVERIFIED branch inventory fail the workflow. It does **not** make NON-COMPLIANT branch count fail the workflow: extra branches still produce an informational warning, preserving the ability to clean up branches incrementally. This is a narrow fail-closed-on-unknown correction, not strict enforcement of the two-branch count. The current development workflow still has the older behavior and PR #44 is 2 ahead / 35 behind; decide whether to port this narrow correction after reviewing it against current workflow behavior. No workflow change was made in this audit.
