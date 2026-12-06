@@ -137,7 +137,7 @@ This inventory should be expanded whenever a public member, runtime capability, 
 
 ## 7. Current-head integration and validation evidence — 2026-12-06
 
-**Source checkpoint:** [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec).
+**Source checkpoint:** [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb).
 
 ### Integer runtime safety and scheduler evidence now on development
 
@@ -150,7 +150,7 @@ The focused changes from draft PRs #57 and #58 have been selectively ported to `
 
 Original exact-head candidate evidence remains useful but is not the integrated development result: PR #57's .NET run [#47689450165](https://github.com/TrentBest/FSM_API/actions/runs/47689450165) passed 500/500 tests with 0 warnings/errors; its Codecov patch coverage was 71.43%, with four changed lines not fully covered. PR #58's .NET run [#47689379296](https://github.com/TrentBest/FSM_API/actions/runs/47689379296) passed 499/499 with 0 warnings/errors. These totals are separate candidate-branch results and must not be added together.
 
-The integrated development .NET run [#47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) is queued at this checkpoint. No combined test total or green integrated-build claim is made until it completes.
+The integrated development .NET run [#47695918896](https://github.com/TrentBest/FSM_API/actions/runs/47695918896) is queued at this checkpoint. No combined test total or green integrated-build claim is made until it completes.
 
 ### Behavior Control Room and cinematic now on development
 
@@ -162,7 +162,7 @@ The validated Control Room and five-beat cinematic source from PRs #53/#54 has a
 - Pages artifact provenance records exact source/head/base/run identity; the Jazz Hands stamper has unit tests and links to the canonical StoryBuilder Pages route.
 - The Pages workflow validates development and stacked `experience/**` PRs, pins external Actions/CiAi, and never cancels an in-progress Pages build.
 
-The current Pages run [#47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) is pending at this checkpoint. Deployment is not performed. A manual dispatch with `deploy: true` must pass both the Pages build and a live Sith gate requiring exactly `development` and `master`; the live branch inventory currently contains 33 refs, so publication fails closed.
+The current Pages run [#47695919206](https://github.com/TrentBest/FSM_API/actions/runs/47695919206) is pending at this checkpoint. Deployment is not performed. A manual dispatch with `deploy: true` must pass both the Pages build and a live Sith gate requiring exactly `development` and `master`; the live branch inventory currently contains 33 refs, so publication fails closed.
 
 ### Remaining domain gaps
 
