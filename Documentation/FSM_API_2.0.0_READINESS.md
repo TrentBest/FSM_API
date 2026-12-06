@@ -188,3 +188,24 @@ The [current evidence ledger](FSM_API_2.0.0_EVIDENCE.md) supersedes the older br
 - No merge, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
 
 The 2.0 parity, diagnostics, identity, performance, documentation-completeness, and branch-governance gates remain open. No current weighted readiness percentage is asserted.
+
+
+## Integrated implementation update — 2026-12-06
+
+**Implementation checkpoint:** [`33ba5f5a70d55ebbec60e626bb1a03c8a3717fec`](https://github.com/TrentBest/FSM_API/commit/33ba5f5a70d55ebbec60e626bb1a03c8a3717fec).
+
+The current `development` source now includes:
+- Bounded integer-backed FSM/state array IDs (`0..1,048,575`), overflow-safe capacity growth, and boundary/sparse-ID tests selectively ported from PR #57.
+- Process-rate cadence, processing-group isolation, and independent scheduler-counter parity tests selectively ported from PR #58.
+- The Behavior Control Room, five-beat cinematic, four browser teaching stations, exact Pages artifact provenance, Jazz Hands stamper/tests, and the manual-only Pages workflow with a live Sith publication gate, selectively ported from PRs #53/#54.
+
+The PRs remain open/draft as review records; no PR was merged. Their exact-head test totals (500/500 for #57 and 499/499 for #58) remain candidate evidence, not the integrated development result.
+
+Integrated validation at this checkpoint:
+- [.NET #47695297628](https://github.com/TrentBest/FSM_API/actions/runs/47695297628) — queued.
+- [Pages #47695298064](https://github.com/TrentBest/FSM_API/actions/runs/47695298064) — pending.
+- [Sith #47695297639](https://github.com/TrentBest/FSM_API/actions/runs/47695297639) — pending.
+
+The Pages deployment job requires a manual dispatch with `deploy: true`, a successful artifact build, and a live exact-two-branch check. The current 33-ref inventory fails that publication gate. No Pages deployment or live-route claim is made.
+
+The current 2.0 readiness remains **not scored**. The 42% figure remains a historical pre-migration snapshot; no replacement percentage is published until each workstream has source-backed scope, test mapping, exact-revision validation, and a documented weighting basis.
