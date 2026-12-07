@@ -650,3 +650,96 @@ Preserve all **22 open-PR head branches** for now. In particular, PR #54 is stac
 **Recommended owner action:** manually review the six candidates above. If all six are deleted, the branch count falls from **34 to 28** (still 26 above the two-branch target). The four retained unreferenced refs and 22 PR-head refs then form the next reconciliation queue.
 
 No branches were deleted, rewritten, merged, or retargeted by this audit. No PR was closed, no package was published, no Pages deployment occurred, and master was not changed. The Sith gate remains unsatisfied until GitHub reports exactly development and master.
+
+## Superseding live branch audit — 2026-12-07
+
+This section supersedes earlier branch-count and surplus-count statements above. A fresh branch search returned **34 distinct refs**. A fresh open-PR search returned **22 open PRs**, and fetching each PR confirmed **22 distinct head branches**. Therefore the current inventory is exactly **2 canonical refs + 22 protected open-PR heads + 10 unreferenced surplus refs**.
+
+### Exact live branch inventory
+
+```text
+AddingUnitTests
+HireMeFSMDemo
+RefactoringToHashBacking
+WindowsFormsEditor
+benchmark-contract-docs
+chore/quiet-test-xml-doc-warnings
+development
+docs/benchmarking
+docs/fsm-api-theory-and-living-svg
+docs/readme-standard
+experience/control-room-pages
+experience/fsm-api-cinematic-arrival
+feature/fsm-api-2.0-next
+feature/fsm-api-2.0-registry
+feature/fsm-api-2.0-work
+feature/fsm-api-2.0
+feature/fsm-api-evidence-experience
+feature/fsm-api-pages-experience
+feature/fsm-api-pages-lab
+feature/integer-backed-runtime
+feature/net10-validation-lane
+fix/context-validity-execution-gate
+fix/docfx-static-assets-and-source-links
+fix/integer-array-capacity-boundary
+fix/integer-array-capacity-current
+fix/integer-backed-array-capacity-boundary
+fix/integer-definition-reregistration
+fix/manual-any-state-evaluation
+fix/pages-jazz-hands-docfx-fragment
+fix/sith-policy-fail-closed
+master
+test/integer-scheduler-parity
+test/integer-scheduler-parity-current
+test/integer-scheduler-parity-development
+```
+
+### Protected open-PR head branches
+
+The 22 open PR head refs are:
+
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg` (PR #43 is stacked on PR #42)
+- `docs/readme-standard`
+- `experience/control-room-pages` (PR #53)
+- `experience/fsm-api-cinematic-arrival` (PR #54 is stacked on PR #53)
+- `feature/fsm-api-2.0` (PR #18)
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/net10-validation-lane`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-array-capacity-current`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration` (PR #42)
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-current`
+- `test/integer-scheduler-parity-development`
+
+These branches are protected from cleanup while their PRs remain open. A selectively ported change does not make its source PR branch disposable.
+
+### Ten refs with no open PR head
+
+| Branch | Fresh comparison / review | Recommendation |
+|---|---|---|
+| `HireMeFSMDemo` | 1 commit ahead / 1,062 behind; only the historical .NET workflow differs from development. | **Manual deletion candidate** — workflow-only delta is superseded by the current .NET 10 and artifact/publication gates. |
+| `feature/integer-backed-runtime` | 1 ahead / 851 behind; only project metadata and `Tests/IncrementalVersionTests.cs` differ. Its metadata targets .NET 8 and changes package version, while development is on the .NET 10 migration path. | **Manual deletion candidate** — stale project/test metadata; no distinct runtime implementation. |
+| `feature/fsm-api-2.0-next` | Compared with `feature/fsm-api-2.0`: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs. | **Manual deletion candidate** — duplicate workflow-only sibling. |
+| `feature/fsm-api-2.0-registry` | Same pairwise result as `feature/fsm-api-2.0-next`: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs. | **Manual deletion candidate** — duplicate workflow-only sibling. |
+| `feature/fsm-api-2.0-work` | Same pairwise result as the other two 2.0 siblings: 1 ahead / 70 behind; only `.github/workflows/dotnet.yml` differs. | **Manual deletion candidate** — duplicate workflow-only sibling. |
+| `fix/docfx-static-assets-and-source-links` | 1 ahead / 26 behind; only `Documentation/API_TRACEABILITY_2.0.0.md` differs. Its CreateInstance evidence is older and omits current caller-owned validity coverage. | **Manual deletion candidate** — superseded documentation-only snapshot. |
+| `AddingUnitTests` | 2 ahead / 957 behind; five changed files include interaction/internal API and state tests. | Retain for source/test review; do not delete based only on age. |
+| `RefactoringToHashBacking` | 2 ahead / 853 behind; seven changed files include core runtime and context abstractions. | Retain for design archaeology until its unique changes are explicitly dispositioned. |
+| `WindowsFormsEditor` | 2 ahead / 1,050 behind; 16 changed files include a separate Windows Forms editor project and resources. | Retain until the owner decides whether that separate tool's source should be archived or retired. |
+| `fix/context-validity-execution-gate` | 17 ahead / 358 behind; four changed files include runtime and regression tests. | Retain for explicit behavior/test reconciliation against current caller-owned validity semantics. |
+
+The three `feature/fsm-api-2.0-*` siblings are independently compared with the protected `feature/fsm-api-2.0` PR head; each contains only the same one-commit workflow-file delta. They are not open PR heads themselves.
+
+### Cleanup impact and guardrails
+
+Manual review of the six deletion candidates above could reduce the count from **34 to 28**. That is a useful first batch, not completion: four additional unreferenced branches remain for source review, and 22 PR-head branches remain protected. No branch has been deleted, rewritten, merged, or retargeted by this audit. The owner remains responsible for manual deletion. The Sith policy must continue to fail closed until the live branch API reports exactly `development` and `master`.
