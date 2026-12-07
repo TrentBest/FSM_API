@@ -24,6 +24,7 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
         private readonly List<int> _pendingUnregisterIDs = new List<int>();
         private readonly Queue<Action> _pendingMutations = new Queue<Action>();
         private bool _isUpdating;
+        private FSMHandleInt _activeHandle;
         private int _nextHandleID;
 
         /// <summary>
@@ -45,6 +46,10 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
             if (_isUpdating)
             {
+                if (_activeHandle != null && _activeHandle.FSM_ID == definition.FSM_ID)
+                {
+                    _activeHandle.IsPendingDestruction = true;
+                }
                 _pendingMutations.Enqueue(() => RegisterNow(definition, processingGroupID));
                 return;
             }
@@ -101,6 +106,10 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
             if (_isUpdating)
             {
+                if (ReferenceEquals(_activeHandle, handle))
+                {
+                    handle.IsPendingDestruction = true;
+                }
                 _pendingMutations.Enqueue(() => RemoveInstanceNow(handle));
                 return true;
             }
@@ -145,6 +154,10 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
             if (_isUpdating)
             {
+                if (_activeHandle != null && _activeHandle.FSM_ID == fsmID)
+                {
+                    _activeHandle.IsPendingDestruction = true;
+                }
                 _pendingMutations.Enqueue(() => UnregisterNow(fsmID));
                 return true;
             }
@@ -280,7 +293,15 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                     continue;
                 }
 
-                handle.Update();
+                _activeHandle = handle;
+                try
+                {
+                    handle.Update();
+                }
+                finally
+                {
+                    _activeHandle = null;
+                }
             }
         }
 
