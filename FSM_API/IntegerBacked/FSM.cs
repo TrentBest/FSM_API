@@ -565,6 +565,10 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
             try
             {
+                if (owner != null)
+                {
+                    owner.HasExitedCurrentState = false;
+                }
                 toState.Enter(context);
             }
             catch (Exception ex)
