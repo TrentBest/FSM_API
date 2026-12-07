@@ -28,8 +28,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         {
             var stringTrace = new List<string>();
             var integerTrace = new List<string>();
-            var stringContext = new LifecycleContext(stringTrace);
-            var integerContext = new LifecycleContext(integerTrace);
+            var stringContext = new LifecycleContext(stringTrace) { IsValid = false };
+            var integerContext = new LifecycleContext(integerTrace) { IsValid = false };
 
             var stringDefinition = new StringFsm { Name = "StringLifecycleParity" };
             stringDefinition.AddState(new TheSingularityWorkshop.FSM_API.FSMState(
@@ -146,10 +146,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
             var stringHandle = new StringFsmHandle(stringDefinition, stringContext);
             var integerHandle = new IntegerFsmHandle(integerDefinition, integerContext);
-            // Handle construction initializes context validity. Suspend both handles
-            // afterward so this test exercises the invalid-context execution gate.
-            stringContext.IsValid = false;
-            integerContext.IsValid = false;
+            // Both handles are constructed around an already-invalid caller-owned
+            // context. Construction must preserve that gate in both representations.
             integerHandle.Initialize();
             stringHandle.Update();
             integerHandle.Update();
