@@ -164,6 +164,7 @@ namespace TheSingularityWorkshop.FSM_API
 
         // Prevent teardown from invoking Exit recursively when an Exit callback destroys its own definition.
         private bool _isExecutingExitCallback;
+        internal bool HasExitedCurrentState { get; private set; }
 
         /// <summary>
         /// Tracks whether the current state's entry action has run for this handle.
@@ -255,6 +256,7 @@ namespace TheSingularityWorkshop.FSM_API
                     var currentState = Definition.GetState(CurrentState);
                     if (currentState != null)
                     {
+                        HasExitedCurrentState = false;
                         currentState.Enter(Context);
                         // An Enter callback may destroy this definition and its handle.
                         // Teardown owns the final lifecycle state; do not continue this update.
@@ -382,6 +384,8 @@ namespace TheSingularityWorkshop.FSM_API
             finally
             {
                 _isExecutingExitCallback = false;
+                HasExitedCurrentState = true;
+                HasEnteredCurrentState = false;
             }
         }
 
@@ -413,7 +417,7 @@ namespace TheSingularityWorkshop.FSM_API
                 // If the state object is found, call its Exit method.
                 // This handles cases where an instance's state might be
                 // a stale string name for a state that no longer exists in the definition.
-                if (currentStateObject != null && !_isExecutingExitCallback)
+                if (currentStateObject != null && !_isExecutingExitCallback && !HasExitedCurrentState)
                 {
                     ExitState(currentStateObject);
                 }
