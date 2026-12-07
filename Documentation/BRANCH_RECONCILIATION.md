@@ -615,3 +615,38 @@ A new GitHub branches API read returned **34 refs**: `development`, `master`, an
 - `fix/integer-array-capacity-boundary` is included once in the live set; the list above contains 34 distinct refs.
 
 The five prior manual deletion-review candidates remain unchanged in their rationale, but the remaining surplus refs must not be treated as deletion candidates without checking their current PR references and unique content. Preserve all open-PR head branches. No branch was deleted, rewritten, or merged by this refresh.
+
+
+## Live branch cleanup audit — 2026-12-06 (34 refs)
+
+A fresh live GitHub branch search returned **34 refs**: the two canonical branches (development, master) plus **32 noncanonical refs**. A fresh open-PR search returned **22 open PRs**, matching the 22 PR-head branches recorded in the preceding owner audit. The remaining **10 noncanonical refs have no open PR head** and are split below.
+
+### Six refs ready for owner manual-deletion review
+
+These six have no open PR head and their current unique delta has been checked against the live development branch or the canonical 2.0 source branch. This is a recommendation for Trent's manual review, not an instruction to delete automatically.
+
+| Branch | Fresh evidence | Recommendation |
+|---|---|---|
+| HireMeFSMDemo | 1 unique commit; compare against development reports only .github/workflows/dotnet.yml (2 additions / 2 deletions). The historical workflow predates the current .NET 10, artifact-only, owner-gated publication flow. | **Manual deletion candidate** — the workflow delta is superseded; no application/runtime source is unique. |
+| feature/integer-backed-runtime | 1 unique commit; only FSM_API/FSM_API.csproj and Tests/IncrementalVersionTests.cs differ. The project changes the target framework back to .NET 8, changes package version 1.0.13 to 1.0.15, claims thread-safe deferred execution, and claims automatic destruction for invalid contexts. Current development has .NET 10 and preserves caller-owned context validity. | **Manual deletion candidate** — stale metadata and a self-referential version-marker test; no unique runtime implementation remains. |
+| feature/fsm-api-2.0-next | Pairwise compare against feature/fsm-api-2.0: 1 commit unique, 70 behind, only .github/workflows/dotnet.yml differs. | **Manual deletion candidate** — duplicate workflow-only sibling; PR #18 uses feature/fsm-api-2.0. |
+| feature/fsm-api-2.0-registry | Same pairwise result: 1 commit unique, 70 behind, only .github/workflows/dotnet.yml differs. | **Manual deletion candidate** — duplicate workflow-only sibling; no distinct registry implementation is represented by this branch. |
+| feature/fsm-api-2.0-work | Same pairwise result: 1 commit unique, 70 behind, only .github/workflows/dotnet.yml differs. | **Manual deletion candidate** — duplicate workflow-only sibling; no distinct workstream is represented by this branch. |
+| fix/docfx-static-assets-and-source-links | 1 commit unique; only Documentation/API_TRACEABILITY_2.0.0.md differs (7 additions / 7 deletions). Direct file comparison shows its two CreateInstance evidence rows are older and omit the current caller-owned validity preservation tests; current development also contains later traceability/evidence sections absent from this branch. | **Manual deletion candidate** — superseded documentation-only snapshot; no open PR head. |
+
+### Four unreferenced refs retained for further reconciliation
+
+| Branch | Current compare with development | Why it stays |
+|---|---:|---|
+| AddingUnitTests | 2 ahead / 955 behind | Distinct runtime/interaction/internal and state-test changes; inspect exact assertions before retirement. |
+| RefactoringToHashBacking | 2 ahead / 851 behind | Distinct historical runtime-source changes; preserve design evidence until reviewed. |
+| WindowsFormsEditor | 2 ahead / 1,048 behind | Separate Windows Forms application and resources; decide whether to archive/preserve its source before retirement. |
+| fix/context-validity-execution-gate | 17 ahead / 356 behind | Distinct context-validity runtime and regression-test changes; reconcile against the caller-owned validity fix now on development. |
+
+### Protected work and current count
+
+Preserve all **22 open-PR head branches** for now. In particular, PR #54 is stacked on #53; PR #43 is stacked on #42; and the historical/current port pairs (#40/#55, #41/#56, #55/#57, #56/#58) must remain traceable until their review disposition is explicit. Do not infer that an open PR's source branch is disposable because selected commits were ported elsewhere.
+
+**Recommended owner action:** manually review the six candidates above. If all six are deleted, the branch count falls from **34 to 28** (still 26 above the two-branch target). The four retained unreferenced refs and 22 PR-head refs then form the next reconciliation queue.
+
+No branches were deleted, rewritten, merged, or retargeted by this audit. No PR was closed, no package was published, no Pages deployment occurred, and master was not changed. The Sith gate remains unsatisfied until GitHub reports exactly development and master.
