@@ -424,6 +424,8 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
                 if (owner != null && (owner.IsDestroyed || owner.IsPendingDestruction))
                 {
+                    // Exit has already been invoked; deferred teardown must not invoke it twice.
+                    owner.HasEnteredCurrentState = false;
                     return currentID;
                 }
                 if (!context.IsValid)
@@ -534,6 +536,9 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
             if (owner != null && (owner.IsDestroyed || owner.IsPendingDestruction))
             {
+                // The source Exit callback has already run. If it requested teardown,
+                // do not let end-of-tick destruction invoke that same Exit callback again.
+                owner.HasEnteredCurrentState = false;
                 return false;
             }
 
