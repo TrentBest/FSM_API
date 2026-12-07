@@ -1,6 +1,6 @@
 # FSM_API 2.0.0 — Development Readiness
 
-**Last reviewed:** 2026-12-06  
+**Last reviewed:** 2026-12-07  
 **Branch:** `development`
 
 ## Public API migration
@@ -266,3 +266,17 @@ The exact development source checkpoint has advanced to `73e6b6c20a98d7357c1abda
 - Draft PR #42 is 140 commits ahead and 106 commits behind current `development`; its source is not a current-base patch and must not be merged wholesale.
 
 The overall readiness remains **not scored**. The 2.0 parity, diagnostics, identity/persistence, performance, documentation-completeness, and branch-governance gates remain open. Pages readiness remains unverified until an explicitly authorized deployment and live-route observation. No publication or deployment is authorized by this status.
+
+
+## Review update — 2026-12-07
+
+The evidence ledger's 2026-12-07 section supersedes earlier validation and branch-count snapshots in this document.
+
+- Current `development` HEAD: [`aaf39789bbbe55b9cd1707404baec5139d9cc309`](https://github.com/TrentBest/FSM_API/commit/aaf39789bbbe55b9cd1707404baec5139d9cc309).
+- Exact-HEAD .NET workflow [#47720477073](https://github.com/TrentBest/FSM_API/actions/runs/47720477073) passed its .NET 10 build/test, package-artifact, and documentation jobs. NuGet publication was skipped; no test count is asserted here.
+- Pages artifact validation [#47720427383](https://github.com/TrentBest/FSM_API/actions/runs/47720427383) passed on the immediate parent commit `64522d312c9faae2851fea8166698f7a2a82483b`, not the current HEAD. The final HEAD change is test-only and is outside the Pages workflow's path filters. No Pages deployment occurred.
+- Sith inventory evaluation [#47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) executed successfully, but the live inventory is 33 refs and therefore remains **NON-COMPLIANT** with the exact-two-branch rule. Workflow success must not be represented as Sith compliance.
+- PR #42 remains open/draft and diverged from development (140 commits ahead, 118 behind). Review its tick-boundary and movement semantics as isolated candidates; do not merge or port it wholesale.
+- No branch deletion, merge to `master`, deployment, release, or NuGet publication was performed.
+
+**Readiness remains not scored and not release-ready.** The next parity work should resolve error-counter ownership/reset/cleanup semantics across both runtimes, then build equivalent behavioral tests before treating the representations as interchangeable.
