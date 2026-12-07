@@ -367,3 +367,15 @@ Handle-preserving replacement, integer instance movement, full string/integer AP
 The current live branch inventory remains 28 refs, not the required exact development/master pair. Sith evaluation for the latest source is pending. Readiness remains not scored and not release-ready. Package version remains 1.0.13.
 
 No merge to master, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Superseding callback-boundary validation — 2026-12-07
+
+Current validated source: [85e88fcacbe830150175df9aa7be322c58248f90](https://github.com/TrentBest/FSM_API/commit/85e88fcacbe830150175df9aa7be322c58248f90).
+
+- Exact-head .NET [#47946762339](https://github.com/TrentBest/FSM_API/actions/runs/47946762339): 516/516 tests passed; 0 failures, 0 skipped; all target frameworks built with 0 warnings and 0 errors; DocFX generation passed.
+- Exact-head Pages artifact validation [#47946763076](https://github.com/TrentBest/FSM_API/actions/runs/47946763076) passed. No Pages deployment was performed.
+- Exact-head Sith evaluator [#47946762402](https://github.com/TrentBest/FSM_API/actions/runs/47946762402) passed, but direct branch inventory remains 28 refs, not exactly development and master. Do not infer branch compliance from the evaluator's success badge; the live inventory is the governing evidence.
+- Package artifact generation succeeded; NuGet publication was skipped. Version remains 1.0.13.
+
+This resolves the callback mutation-boundary validation gate for the current slice. It does not close handle-preserving replacement, integer instance movement, complete string/integer diagnostic parity, or performance evidence. Readiness remains not scored and not release-ready; no merge to master, release, publication, deployment, credential change, PR closure, or branch deletion occurred.
