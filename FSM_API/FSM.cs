@@ -754,6 +754,9 @@ namespace TheSingularityWorkshop.FSM_API
             {
                 owner.CurrentState = to;
                 owner.HasEnteredCurrentState = false;
+                // The source state's Exit has completed. The target now owns the
+                // lifecycle slot, so teardown from its Enter callback must Exit it.
+                owner.HasExitedCurrentState = false;
             }
 
             try
