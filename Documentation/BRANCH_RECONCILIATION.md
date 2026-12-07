@@ -778,3 +778,30 @@ These are PR-closure recommendations, not executed actions. No PR was closed, me
 
 The current four unpaired historical refs remain `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`. All other open-PR branches remain preserved. The exact-two-branch Sith gate remains closed at 28 refs.
 
+## Runtime and CI PR-family reconciliation — 2026-12-07
+
+The following source/patch comparisons were performed against the live open PRs and current `development`. These findings extend the supersession review above; they do not authorize automatic PR closure or branch deletion.
+
+### Integer capacity and scheduler parity families
+
+| PR | Branch | Exact patch comparison | Disposition |
+|---|---|---|---|
+| #40 | `fix/integer-array-capacity-boundary` | Its capacity-boundary tests are identical to #55. Its runtime safety changes are the same bounded-array correction; the only textual difference from #55 is a blank line in the FSM source patch. | Superseded by #57; closure candidate after owner approval. |
+| #55 | `fix/integer-backed-array-capacity-boundary` | The three source/test patches are identical to #57: `FSM.cs`, `FSMRuntime.cs`, and `FSMRuntime_Contract_Tests.cs`. | Superseded by the current-development port #57; closure candidate after owner approval. |
+| #57 | `fix/integer-array-capacity-current` | Current-development port of the bounded identity range, pre-allocation validation, clamped capacity growth, and regression tests; its source/test patches match #55. The implementation and contract are already present on development. | Keep as the current review/reference record for the integrated safety correction. |
+| #41 | `test/integer-scheduler-parity` | Its three scheduler tests are the same as #56/#58; the patch difference from #56 is a blank-line/context-only difference. | Superseded by #58; closure candidate after owner approval. |
+| #56 | `test/integer-scheduler-parity-development` | Its `IntegerParityTests.cs` patch is identical to #58. | Superseded by the current-development port #58; closure candidate after owner approval. |
+| #58 | `test/integer-scheduler-parity-current` | Current-development port of process-rate cadence, processing-group isolation, and independent per-definition counter tests. Its patch matches #56 and the tests are already present on development. | Keep as the current review/reference record for the integrated parity tests. |
+
+The current development source includes the integer maximum supported array index and bounded capacity growth, and its parity test file includes the three scheduler tests. Do not merge any of these historical branches wholesale.
+
+### Fail-closed Sith policy distinction
+
+PR [#44](https://github.com/TrentBest/FSM_API/pull/44), branch `fix/sith-policy-fail-closed`, is **not** superseded by current development. Its one-file patch captures GitHub CLI stderr/exit status and makes an `UNVERIFIED` inventory fail the workflow. The current `.github/workflows/sith-policy.yml` still leaves a failed inventory at `UNVERIFIED` and ends with a warning rather than a failing exit. Preserve #44 for source review; do not include it in the deletion-candidate batch.
+
+### Owner decision batch
+
+The reviewed superseded candidates now comprise **seven PRs**: #39, #40, #41, #48, #52, #55, and #56. Closing these PRs would remove their open-PR protection from the corresponding head refs, after which Trent can manually delete those refs if desired. Keep #42/#43, #44, #53/#54, #57/#58, and all other unreviewed PRs open until their distinct work is dispositioned.
+
+No PR was closed, merged, or retargeted. No branch was deleted or rewritten. The live inventory remains 28 refs / 22 open PRs at the time of this review.
+
