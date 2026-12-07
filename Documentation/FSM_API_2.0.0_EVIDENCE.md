@@ -351,3 +351,17 @@ Still open: handle-preserving replacement/rebind, integer instance movement (whi
 The latest StoryBuilder handoff is recorded at [95d037cbaee21a6d6d62516d47ae5f9f204ceee5](https://github.com/TrentBest/StoryBuilder/commit/95d037cbaee21a6d6d62516d47ae5f9f204ceee5) and roster update [94905bac5f711fa1289d8374cd2b8f2210addfd2](https://github.com/TrentBest/StoryBuilder/commit/94905bac5f711fa1289d8374cd2b8f2210addfd2). The Behavior Control Room remains canonicalRoute null, readiness unverified. StoryBuilder's latest exact-head workflows are pending; its last completed checkpoint had Pages and .NET passing, with Sith failing because feature/surps-storybuilder-pages remains alongside development and master.
 
 No merge, release, NuGet publication, Pages deployment, master update, credential change, PR closure, or branch deletion occurred.
+
+
+## Superseding exact-head validation — 2026-12-07
+
+The callback mutation-boundary correction is now validated at [85e88fcacbe830150175df9aa7be322c58248f90](https://github.com/TrentBest/FSM_API/commit/85e88fcacbe830150175df9aa7be322c58248f90).
+
+- Exact-head .NET run [#47946762339](https://github.com/TrentBest/FSM_API/actions/runs/47946762339) passed all 516 tests (0 failed, 516 passed, 0 skipped). All configured target frameworks built successfully with 0 warnings and 0 errors; DocFX documentation generation also passed.
+- The immediately preceding run [#47946425174](https://github.com/TrentBest/FSM_API/actions/runs/47946425174) exposed the remaining forced-transition lifecycle case: target Enter could destroy its definition after source Exit, but the target-entry path had not reset the completed-exit marker. The regression expected the target Exit exactly once and observed zero.
+- [aa42a011b0f619367ee79db33fe4f0c2d82fa877](https://github.com/TrentBest/FSM_API/commit/aa42a011b0f619367ee79db33fe4f0c2d82fa877) added exit-marker tracking to the integer-backed handle, including deferred teardown protection. [85e88fc](https://github.com/TrentBest/FSM_API/commit/85e88fcacbe830150175df9aa7be322c58248f90) resets the string-backed handle's marker when a forced transition commits the target before calling target Enter.
+- Exact-head Pages artifact validation [#47946763076](https://github.com/TrentBest/FSM_API/actions/runs/47946763076) passed contract checks, browser behavior, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload. This is not a deployment.
+- Exact-head Sith Policy [#47946762402](https://github.com/TrentBest/FSM_API/actions/runs/47946762402) passed its configured evaluator. The separate live branch inventory still contains 28 refs, so the required exact development/master pair remains unmet; no branch was deleted.
+- NuGet package artifact generation succeeded in the .NET workflow; publication was skipped. Package version remains 1.0.13.
+
+The Control Room remains canonicalRoute null and readiness unverified. Open domain gaps remain handle-preserving replacement/rebind, integer instance movement with an explicit identity/compatibility contract, full string/integer diagnostic parity, and reproducible equivalent-workload performance evidence. No merge to master, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
