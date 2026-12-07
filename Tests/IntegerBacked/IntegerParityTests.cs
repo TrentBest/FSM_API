@@ -28,8 +28,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         {
             var stringTrace = new List<string>();
             var integerTrace = new List<string>();
-            var stringContext = new LifecycleContext(stringTrace) { IsValid = false };
-            var integerContext = new LifecycleContext(integerTrace) { IsValid = false };
+            var stringContext = new LifecycleContext(stringTrace);
+            var integerContext = new LifecycleContext(integerTrace);
 
             var stringDefinition = new StringFsm { Name = "StringLifecycleParity" };
             stringDefinition.AddState(new TheSingularityWorkshop.FSM_API.FSMState(
@@ -133,8 +133,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         {
             var stringTrace = new List<string>();
             var integerTrace = new List<string>();
-            var stringContext = new LifecycleContext(stringTrace);
-            var integerContext = new LifecycleContext(integerTrace);
+            var stringContext = new LifecycleContext(stringTrace) { IsValid = false };
+            var integerContext = new LifecycleContext(integerTrace) { IsValid = false };
 
             var stringDefinition = new StringFsm { Name = "StringInvalidContextParity" };
             stringDefinition.AddState(new TheSingularityWorkshop.FSM_API.FSMState(
