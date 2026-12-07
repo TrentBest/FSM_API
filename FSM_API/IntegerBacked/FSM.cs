@@ -476,6 +476,8 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
                 if (owner != null && (owner.IsDestroyed || owner.IsPendingDestruction))
                 {
+                    // Exit has already been invoked; deferred teardown must not invoke it twice.
+                    owner.HasEnteredCurrentState = false;
                     return currentID;
                 }
                 if (!context.IsValid)
