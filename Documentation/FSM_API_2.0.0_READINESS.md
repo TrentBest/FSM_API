@@ -300,3 +300,17 @@ The current development head is [`5a01f2db3a34cbf90fbba236d9206787219eff37`](htt
 The integer runtime remains independently implemented but is not yet at full operational parity with the string runtime. In particular, definition registration/replacement currently mutates the registry immediately and removes existing handles; tick-atomic replacement and a fuller integer interaction surface remain open. Draft PR #42 is based on an older development revision and must not be merged or ported wholesale. Isolate any desired behavior onto current development and require exact-head regression validation.
 
 The public package version remains `1.0.13`; this development readiness record is not publication authorization. The Pages artifact is not a deployment. StoryBuilder must retain the FSM_API destination as unverified with no canonical route until an owner-authorized deployment and live-route observation occur.
+
+## Current-development readiness correction — 2026-12-07
+
+Current implementation checkpoint: [`2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0`](https://github.com/TrentBest/FSM_API/commit/2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0).
+
+- [.NET #47726621137](https://github.com/TrentBest/FSM_API/actions/runs/47726621137) passed the exact-head build/test/package workflow; publication skipped.
+- [Pages #47726621651](https://github.com/TrentBest/FSM_API/actions/runs/47726621651) passed exact-head artifact validation and upload; deployment skipped.
+- [Sith #47726621179](https://github.com/TrentBest/FSM_API/actions/runs/47726621179) completed inventory evaluation, but the 34-ref inventory is not compliant with the exact `development` + `master` rule.
+- A documentation-only refresh at `c53f2cf` subsequently passed exact-head .NET #47745561305 and Pages #47745561702; its publication/deployment steps were skipped.
+- The latest branch audit is recorded in [BRANCH_RECONCILIATION.md](BRANCH_RECONCILIATION.md): 34 refs = 2 canonical + 22 open-PR heads + 10 unreferenced. Six unreferenced branches are candidates for owner manual-deletion review; four are retained for source review. No branch was deleted.
+
+PR #42 remains open/draft and now compares 140 commits ahead / 125 behind development. It is not a safe wholesale integration candidate. Its integer handle constructor resets caller-owned context validity and its update path wraps callback exceptions, both contrary to current development contracts. Any future selective port must preserve caller-supplied validity and original exception identity, and separately validate deferred replacement, handle-preserving rebind, integer movement, and re-entrancy behavior.
+
+**Readiness remains not scored and not release-ready.** Integer mutation parity, complete facade/domain traceability, reproducible equivalent-workload performance evidence, identity persistence/versioning, and consumer compatibility remain open. The five-beat Control Room is a validated artifact, not a deployed public route. StoryBuilder must retain `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and live-route observation. Package version remains 1.0.13. No merge to master, NuGet publication, release, deployment, secret change, or branch deletion occurred.
