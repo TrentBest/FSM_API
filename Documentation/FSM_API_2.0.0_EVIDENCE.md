@@ -325,3 +325,29 @@ The package metadata remains 1.0.13. No merge, master update, release, NuGet pub
 - The FSM_API destination remains **Behavior Control Room**, `canonicalRoute: null`, `readiness: unverified`. The browser stations are teaching models, not .NET runtime execution or benchmark evidence.
 
 Package metadata remains 1.0.13. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Callback mutation-boundary implementation — 2026-12-07
+
+The integer runtime now has an initial callback-safe structural mutation boundary on development:
+
+- [b32178f1d3d695c07b76be332a6232b504bd6a1c](https://github.com/TrentBest/FSM_API/commit/b32178f1d3d695c07b76be332a6232b504bd6a1c) introduced FIFO end-of-tick mutation processing for registration/replacement, unregistration, and instance removal, plus focused replacement/unregister regression tests.
+- [f14309a334a70f1653a15ac708e91c5a140d589c](https://github.com/TrentBest/FSM_API/commit/f14309a334a70f1653a15ac708e91c5a140d589c) added active-handle cancellation so a callback-requested structural change stops the current handle's remaining step while sibling handles selected at tick start can finish.
+- [eaf0b353fd17027ce9cd51eea77a5684007fc20f](https://github.com/TrentBest/FSM_API/commit/eaf0b353fd17027ce9cd51eea77a5684007fc20f) and [afd713b9c23960cb97c65cfe398998c587c3ad77](https://github.com/TrentBest/FSM_API/commit/afd713b9c23960cb97c65cfe398998c587c3ad77) addressed duplicate Exit callbacks when unregistration is requested from transition Exit callbacks.
+- [9d1082b0e5112a3c342337d43b7bf9263db730f7](https://github.com/TrentBest/FSM_API/commit/9d1082b0e5112a3c342337d43b7bf9263db730f7), [b12bf75bb490f96f25776f4442a17cd014c4480f](https://github.com/TrentBest/FSM_API/commit/b12bf75bb490f96f25776f4442a17cd014c4480f), and [42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6](https://github.com/TrentBest/FSM_API/commit/42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6) track the lifecycle exit marker and reset it when a target state is entered.
+- [963d72a7b39e8433e1ca9938563932e8a3a20099](https://github.com/TrentBest/FSM_API/commit/963d72a7b39e8433e1ca9938563932e8a3a20099) adds a regression test proving nested UpdateAll on the same runtime is rejected instead of recursively stepping.
+
+Validation history is deliberately explicit:
+- .NET run [#47938433077](https://github.com/TrentBest/FSM_API/actions/runs/47938433077) on b32178f built cleanly but exposed two lifecycle regressions (513 passed, 2 failed, 0 skipped).
+- .NET run [#47938689011](https://github.com/TrentBest/FSM_API/actions/runs/47938689011) on f14309a built cleanly but exposed one duplicate-Exit regression (514 passed, 1 failed, 0 skipped).
+- The exit-marker correction is included in the later commits. Exact-head .NET run [#47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641) for 963d72a is queued; the correction is not yet validated by that run.
+- Pages validation [#47939237351](https://github.com/TrentBest/FSM_API/actions/runs/47939237351) passed at source commit 42a5f166 for contract checks, interactive JavaScript syntax/behavior, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload. The later 963d72a commit adds only a test file change. CiAi deployment was skipped.
+- Sith evaluation [#47939331713](https://github.com/TrentBest/FSM_API/actions/runs/47939331713) is pending. The last direct branch inventory remains 28 refs; exact development + master compliance is not met.
+
+The active-handle cancellation and deferred registry teardown are distinct: the currently executing handle is marked pending immediately, but structural registry changes are drained FIFO after the tick snapshot has completed. The exit marker prevents a transition Exit callback that requested teardown from being invoked again during deferred destruction.
+
+Still open: handle-preserving replacement/rebind, integer instance movement (which needs a defined identity/compatibility contract), complete string/integer interaction and diagnostic parity, and reproducible equivalent-workload performance evidence. PR #42 remains a divergent design donor, not a wholesale integration candidate.
+
+The latest StoryBuilder handoff is recorded at [95d037cbaee21a6d6d62516d47ae5f9f204ceee5](https://github.com/TrentBest/StoryBuilder/commit/95d037cbaee21a6d6d62516d47ae5f9f204ceee5) and roster update [94905bac5f711fa1289d8374cd2b8f2210addfd2](https://github.com/TrentBest/StoryBuilder/commit/94905bac5f711fa1289d8374cd2b8f2210addfd2). The Behavior Control Room remains canonicalRoute null, readiness unverified. StoryBuilder's latest exact-head workflows are pending; its last completed checkpoint had Pages and .NET passing, with Sith failing because feature/surps-storybuilder-pages remains alongside development and master.
+
+No merge, release, NuGet publication, Pages deployment, master update, credential change, PR closure, or branch deletion occurred.
