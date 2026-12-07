@@ -352,3 +352,18 @@ Current development HEAD is [`b842d00c1e3ea29487693eff5d864b55f0cd7476`](https:/
 - Integer error accounting now has focused characterization tests, but full diagnostic parity remains open. More importantly, integer definition replacement/unregistration remain synchronous; tick-boundary replacement, handle-preserving rebind, integer movement, and re-entrancy guards are not integrated. PR #42 remains a stale divergent donor, not safe to merge wholesale.
 
 **Readiness remains not scored and not release-ready.** Package version remains 1.0.13. StoryBuilder must retain the FSM_API destination as `canonicalRoute: null` and `readiness: unverified` until an owner-authorized deployment and independent live-route observation. No merge, release, NuGet publication, deployment, secret change, PR closure, or branch deletion occurred.
+
+
+## Callback mutation-boundary work — 2026-12-07
+
+The integer runtime now contains an initial callback-safe mutation contract: callback-requested registration/replacement, unregistration, and instance removal are queued FIFO until the end-of-tick boundary; the active callback handle is marked pending immediately; sibling handles in the tick-start snapshot can finish; nested updates are rejected; and Exit callbacks are tracked to prevent duplicate teardown.
+
+Implementation and test commits culminate at [963d72a7b39e8433e1ca9938563932e8a3a20099](https://github.com/TrentBest/FSM_API/commit/963d72a7b39e8433e1ca9938563932e8a3a20099). Validation is still pending: exact-head .NET run [#47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641) is queued. Earlier attempts failed on two specific lifecycle cases and then one duplicate-Exit case; the subsequent fixes are included in the current source, but must not be called green until the queued run completes.
+
+Pages contract, browser behavior, source-link, DocFX, provenance, Jazz Hands, and artifact-upload checks passed at the immediately preceding code commit [42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6](https://github.com/TrentBest/FSM_API/commit/42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6) in [#47939237351](https://github.com/TrentBest/FSM_API/actions/runs/47939237351). No deployment occurred.
+
+Handle-preserving replacement, integer instance movement, full string/integer API and diagnostic parity, and reproducible equivalent-workload performance evidence remain open. The integer move operation requires a defined destination-identity and compatibility contract; the string-backed MoveInstance semantics are not assumed to transfer directly.
+
+The current live branch inventory remains 28 refs, not the required exact development/master pair. Sith evaluation for the latest source is pending. Readiness remains not scored and not release-ready. Package version remains 1.0.13.
+
+No merge to master, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
