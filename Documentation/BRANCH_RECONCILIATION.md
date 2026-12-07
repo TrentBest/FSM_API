@@ -572,3 +572,45 @@ The live inventory has 22 distinct open-PR head branches and 9 surplus refs with
 - `fix/context-validity-execution-gate` — unique context-validity runtime/test changes.
 
 These are owner-facing dispositions only. No branch has been deleted, rewritten, or merged. The five recommendations above do not authorize automatic cleanup.
+
+
+## Live inventory refresh — 2026-12-06 (34 refs; supersedes 33-ref snapshot)
+
+A new GitHub branches API read returned **34 refs**: `development`, `master`, and 32 surplus refs. The exact live names are:
+
+- `AddingUnitTests`
+- `HireMeFSMDemo`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `development`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages`
+- `experience/fsm-api-cinematic-arrival`
+- `feature/fsm-api-2.0-next`
+- `feature/fsm-api-2.0-registry`
+- `feature/fsm-api-2.0-work`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/integer-backed-runtime`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-array-capacity-current`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `master`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-current`
+- `test/integer-scheduler-parity-development`
+- `fix/integer-array-capacity-boundary` is included once in the live set; the list above contains 34 distinct refs.
+
+The five prior manual deletion-review candidates remain unchanged in their rationale, but the remaining surplus refs must not be treated as deletion candidates without checking their current PR references and unique content. Preserve all open-PR head branches. No branch was deleted, rewritten, or merged by this refresh.
