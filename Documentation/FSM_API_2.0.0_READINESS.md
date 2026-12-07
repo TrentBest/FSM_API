@@ -253,3 +253,16 @@ These are recommendations for owner-controlled cleanup, not deleted branches. Th
 - [Sith #47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed its read-only policy evaluation. The live branch count is **34**, not the required two; no branches were deleted.
 
 The Control Room/cinematic are integrated on `development`; PRs #53/#54 remain open/draft records. The experience remains unverified/unpublished. Parity, diagnostics, identity, performance, complete API traceability, and branch governance remain open. No merge, deployment, release, package publication, `master` update, credential change, or branch deletion occurred.
+
+
+## Live checkpoint refresh — 2026-12-06
+
+The exact development source checkpoint has advanced to `73e6b6c20a98d7357c1abdaf82ca6b312f7dd208`; the subsequent changes through `779ff2975a248ad96431b9a295b86c3d141b8a8d` are documentation/evidence corrections only.
+
+- [.NET run #47702907979](https://github.com/TrentBest/FSM_API/actions/runs/47702907979): passed; **505/505** .NET 10 tests, 0 warnings, 0 errors; all configured library target frameworks compiled.
+- [Pages run #47702908174](https://github.com/TrentBest/FSM_API/actions/runs/47702908174): site generation and validation passed; artifact uploaded; deployment skipped.
+- [Sith run #47702907891](https://github.com/TrentBest/FSM_API/actions/runs/47702907891): policy evaluation passed, but exact-two-branch compliance is not met. Live inventory: 34 refs (32 surplus).
+- Current integer runtime still lacks integer `MoveInstance`, tick-boundary registration/replacement queues, handle-preserving replacement, and per-handle operation scopes. Definition replacement/unregistration is synchronous and may invoke Exit callbacks on the caller's stack.
+- Draft PR #42 is 140 commits ahead and 106 commits behind current `development`; its source is not a current-base patch and must not be merged wholesale.
+
+The overall readiness remains **not scored**. The 2.0 parity, diagnostics, identity/persistence, performance, documentation-completeness, and branch-governance gates remain open. Pages readiness remains unverified until an explicitly authorized deployment and live-route observation. No publication or deployment is authorized by this status.
