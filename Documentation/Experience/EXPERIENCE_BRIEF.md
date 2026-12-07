@@ -162,3 +162,27 @@ The Control Room and five-beat cinematic are integrated source. Browser stations
 
 No PR was closed, no branch was deleted by this work, no merge to `master`, NuGet publication, release, deployment, or credential change occurred.
 
+## Superseding implementation and coordination checkpoint — 2026-12-07
+
+This section supersedes the earlier experience brief checkpoint above. Historical entries remain as dated evidence; use the latest source/test and workflow checkpoints below for current status.
+
+**Latest development documentation checkpoint:** [`71f4a6e6cbddb1968dbc90df9674200e48a18f45`](https://github.com/TrentBest/FSM_API/commit/71f4a6e6cbddb1968dbc90df9674200e48a18f45). Its exact-head .NET and Sith workflows are queued/pending at the time of this update. The most recent validated code/test checkpoint is [`4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5`](https://github.com/TrentBest/FSM_API/commit/4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5).
+
+### Runtime, test, and policy changes
+
+- The .NET 10 build/test job [#47758362223](https://github.com/TrentBest/FSM_API/actions/runs/47758362223) passed **513/513 tests**, with 0 failed, 0 skipped, 0 build warnings, and 0 build errors. NuGet artifact generation succeeded; publication was skipped.
+- Added `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs` and updated [API traceability](../API_TRACEABILITY_2.0.0.md), [public API contract](../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md), and [readiness](../FSM_API_2.0.0_READINESS.md). The new tests characterize runtime-local counters, snapshot getters, cumulative thresholds, deferred direct-call cleanup, guard diagnostics, reset/initialization entry failures, and teardown Exit failures. This is not a declaration of complete string/integer error parity; [issue #61](https://github.com/TrentBest/FSM_API/issues/61) remains open.
+- Selectively integrated PR #44's fail-closed Sith inventory handling in [`cbf1f557`](https://github.com/TrentBest/FSM_API/commit/cbf1f55705a546e7348c1792a6ec44209e9b63d8). Current development now fails the Sith check when branch inventory retrieval is `UNVERIFIED`; known `NON-COMPLIANT` inventory remains a development warning, and publication remains gated. The current workflow file is byte-identical to PR #44's file.
+- Updated [branch reconciliation](../BRANCH_RECONCILIATION.md) with nine evidence-backed PR closure candidates: #23, #39, #40, #41, #44, #48, #52, #55, and #56. Closing those PRs would reduce open PRs from 22 to 13; if the owner then manually deletes their nine head refs, branch count would fall from 28 to 19. These are projections only. No PR was closed and no branch was deleted.
+
+### StoryBuilder coordination
+
+StoryBuilder's shared FSM_API destination register and repository experience roster now reference the current FSM_API evidence and branch gate. The latest StoryBuilder source head containing those updates is [`263184c0`](https://github.com/TrentBest/StoryBuilder/commit/263184c0f10223767bbb3b9ca6e005895813cd6e).
+
+- StoryBuilder Pages [#47757872270](https://github.com/TrentBest/StoryBuilder/actions/runs/47757872270) passed static experience assembly, destination/roster validation, and artifact upload. Deployment and the canonical-branch publication gate were skipped.
+- StoryBuilder .NET [#47757872395](https://github.com/TrentBest/StoryBuilder/actions/runs/47757872395) passed domain core, FSM_API/MicroBundle/FSM_COS/persistence adapters, Story Forge, console quickstart, interactive WebDemo, and associated unit/browser tests.
+- StoryBuilder's live branch inventory remains three refs: `development`, `master`, and `feature/surps-storybuilder-pages`. Its destination remains unverified for live publication.
+- FSM_API's destination remains **FSM_API — Behavior Control Room**, with `canonicalRoute: null` and `readiness: unverified`. Browser stations are teaching models, not .NET runtime execution or benchmark evidence.
+
+The current FSM_API branch inventory remains **28 refs / 22 open PRs**. The exact `development` + `master` Sith condition is not met. No release, NuGet publication, Pages deployment, merge to `master`, PR closure, or branch deletion occurred.
+
