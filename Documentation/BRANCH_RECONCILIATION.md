@@ -483,6 +483,7 @@ A fresh GitHub branches API read after the new selective-port branches were crea
 - `feature/integer-backed-runtime`
 - `feature/net10-validation-lane`
 - `fix/context-validity-execution-gate`
+- `fix/docfx-static-assets-and-source-links`
 - `fix/integer-array-capacity-boundary`
 - `fix/integer-backed-array-capacity-boundary`
 - `fix/integer-definition-reregistration`
