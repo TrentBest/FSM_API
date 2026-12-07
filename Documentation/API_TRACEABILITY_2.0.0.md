@@ -246,3 +246,15 @@ The integer runtime now distinguishes immediate logical cancellation from deferr
 Regression coverage is in Tests/IntegerBacked/FSMRuntime_MutationBoundary_Tests.cs and Tests/IntegerBacked/FSMRuntime_LifecycleEdgeCase_Tests.cs. Exact-head validation for the latest implementation/test commit is pending in [.NET run #47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641). Earlier attempts exposed and drove corrections for active-handle cancellation and duplicate Exit behavior; do not claim the new boundary validated until the latest run passes.
 
 Integer instance movement and handle-preserving replacement remain unspecified/unimplemented. The string API's MoveInstance contract must not be assumed to transfer directly: integer definition IDs are global direct indexes, so a compatible destination identity and definition-compatibility rule must be specified before exposing an integer move operation.
+
+
+### Exact-head mutation-boundary validation — 2026-12-07
+
+The implementation/test source is [85e88fcacbe830150175df9aa7be322c58248f90](https://github.com/TrentBest/FSM_API/commit/85e88fcacbe830150175df9aa7be322c58248f90). Exact-head .NET [#47946762339](https://github.com/TrentBest/FSM_API/actions/runs/47946762339) passed 516/516 tests with zero failures or skips; all target frameworks built with zero warnings/errors. Pages artifact validation [#47946763076](https://github.com/TrentBest/FSM_API/actions/runs/47946763076) also passed. No deployment occurred.
+
+Lifecycle-marker details:
+- Integer-backed FSMHandle tracks whether its current state's Exit callback has completed. Its teardown skips a duplicate callback, and entering a new state resets the marker.
+- String-backed forced transitions now reset the marker after committing the target identity and before invoking target Enter. This is required because target Enter may request definition destruction; teardown must then Exit the target state, not skip it based on the source state's completed Exit.
+- Regression DestroyingDefinitionDuringForcedTargetEnterExitsTargetNotSourceAgain now passes as part of the exact 516-test suite.
+
+The callback mutation-boundary slice is validated. Handle-preserving replacement, integer movement semantics, complete diagnostic parity, and equivalent-workload performance evidence remain separate open requirements.
