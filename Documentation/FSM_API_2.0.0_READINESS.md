@@ -341,3 +341,14 @@ The traceability and public-contract documentation follow-up commits [`99a9a22`]
 
 No package version, package identity, NuGet publication, deployment, merge to `master`, or branch deletion is authorized by this checkpoint.
 
+## Exact-head readiness refresh — 2026-12-07
+
+Current development HEAD is [`b842d00c1e3ea29487693eff5d864b55f0cd7476`](https://github.com/TrentBest/FSM_API/commit/b842d00c1e3ea29487693eff5d864b55f0cd7476).
+
+- Exact-head .NET [#47758800796](https://github.com/TrentBest/FSM_API/actions/runs/47758800796) passed build/test/package and DocFX jobs; package artifacts were generated, publication skipped. The latest run summary does not expose a numeric test count. The preceding code/test checkpoint [#47758362223](https://github.com/TrentBest/FSM_API/actions/runs/47758362223) passed 513/513 tests, with zero failures/skips/warnings/errors.
+- Exact-head Pages [#47758801060](https://github.com/TrentBest/FSM_API/actions/runs/47758801060) passed contract, browser behavior, documentation, provenance, Jazz Hands, and artifact-upload checks. Deployment and the exact-two-branch publication gate were skipped.
+- Sith evaluator [#47758800772](https://github.com/TrentBest/FSM_API/actions/runs/47758800772) completed, but direct branch inventory remains 28 refs: two canonical refs, 22 open-PR heads, and four unpaired historical refs. The exact `development` + `master` policy remains non-compliant. No branch was deleted.
+- StoryBuilder exact-head Pages artifact and CiAi repository/progress contract checks passed [#47762461739](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461739), and its .NET/browser suite passed [#47762461797](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461797). Its Sith check failed [#47762461668](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461668) because `feature/surps-storybuilder-pages` remains. Deployment was skipped.
+- Integer error accounting now has focused characterization tests, but full diagnostic parity remains open. More importantly, integer definition replacement/unregistration remain synchronous; tick-boundary replacement, handle-preserving rebind, integer movement, and re-entrancy guards are not integrated. PR #42 remains a stale divergent donor, not safe to merge wholesale.
+
+**Readiness remains not scored and not release-ready.** Package version remains 1.0.13. StoryBuilder must retain the FSM_API destination as `canonicalRoute: null` and `readiness: unverified` until an owner-authorized deployment and independent live-route observation. No merge, release, NuGet publication, deployment, secret change, PR closure, or branch deletion occurred.
