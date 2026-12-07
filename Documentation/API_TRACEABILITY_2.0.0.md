@@ -46,9 +46,9 @@ The integer runtime is independent: it owns its own registry and integer identit
 | `Update(string)` | String | Host-driven tick; process-rate and callback-order tests |
 | `Update(int)` | Integer | Integer scheduler tests; compare observable trace with string runtime |
 | `UpdateAllIntegerBacked()` | Integer | Multi-group scheduling and eligibility tests |
-| `Unregister(int)` | Integer | Definition removal and instance teardown tests |
+| `Unregister(int)` | Integer | Synchronous outside updates; callback-originated calls mark the active handle pending and enqueue definition teardown for the FIFO end-of-tick boundary; lifecycle regression tests |
 | `Contains(int)` | Integer | Registration/re-registration boundary tests |
-| `MoveInstance(FSMHandle, string)` | String | Deferred-mutation boundary tests |
+| `MoveInstance(FSMHandle, string)` | String | Deferred-mutation boundary tests; no integer-backed equivalent is exposed yet |
 | `AddStateToFSM(...)` | String | Runtime modifier tests; duplicate-state/update semantics |
 | `AddTransition(...)` | String | `FSM_API.Interaction.AddTransition` delegates to `FSM.AddTransition`; supports the Any-State sentinel and replaces an existing transition with the same endpoints. Regression tests cover Any-State registration/execution and replacement. |
 | `DestroyFiniteStateMachine(string, string)` | String | Definition destruction and dependent-instance teardown |
@@ -231,3 +231,18 @@ The new suite verifies:
 
 These are observed current-development semantics, not a declaration of full string/integer parity. String counters remain static/global with live mutable getters and global reset; integer counters remain per-runtime with snapshot getters and per-handle/per-definition resets. Both use shared threshold settings, but their ownership and cleanup scheduling differ. The public contract and issue #61 retain these differences as explicit design decisions and release gates until the equivalent fault-injection matrix is complete.
 
+
+
+### Integer structural mutation boundary
+
+The integer runtime now distinguishes immediate logical cancellation from deferred structural mutation:
+
+- Registration/replacement, unregistration, and instance removal requested while the runtime is updating are enqueued FIFO and applied after the tick-start definition/handle snapshots have been processed.
+- The currently executing handle is marked pending immediately when its callback requests a matching definition replacement/unregistration or its own removal. This stops the remainder of that handle's current step without suppressing unrelated sibling handles selected at tick start.
+- The mutation queue remains active while teardown callbacks run; additional callback-originated structural requests are drained before the runtime returns to its externally mutable state.
+- Nested Update/UpdateAll calls on the same runtime are rejected.
+- The handle records whether the current state's Exit callback has already run, preventing deferred destruction from invoking the same Exit callback twice.
+
+Regression coverage is in Tests/IntegerBacked/FSMRuntime_MutationBoundary_Tests.cs and Tests/IntegerBacked/FSMRuntime_LifecycleEdgeCase_Tests.cs. Exact-head validation for the latest implementation/test commit is pending in [.NET run #47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641). Earlier attempts exposed and drove corrections for active-handle cancellation and duplicate Exit behavior; do not claim the new boundary validated until the latest run passes.
+
+Integer instance movement and handle-preserving replacement remain unspecified/unimplemented. The string API's MoveInstance contract must not be assumed to transfer directly: integer definition IDs are global direct indexes, so a compatible destination identity and definition-compatibility rule must be specified before exposing an integer move operation.
