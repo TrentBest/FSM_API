@@ -100,3 +100,15 @@ The current development head is [`5a01f2db3a34cbf90fbba236d9206787219eff37`](htt
 - The integer runtime is independently implemented, but definition replacement is still immediate rather than tick-atomic; the fuller mutation contract in draft PR #42 has not been integrated or validated against current development.
 
 The public destination remains unverified with `canonicalRoute: null`. A successful artifact build does not authorize or prove deployment. No Pages deployment, NuGet publication, release, `master` update, credential change, or branch deletion occurred.
+
+## Current-development evidence refresh — 2026-12-07
+
+Current source checkpoint: [`2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0`](https://github.com/TrentBest/FSM_API/commit/2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0).
+
+- [.NET #47726621137](https://github.com/TrentBest/FSM_API/actions/runs/47726621137): exact-head build/test/package workflow completed successfully. The .NET 10 build/test job, documentation generation, and artifact uploads passed. NuGet publication was skipped. This entry does not state a numeric test total because the run summary inspected for this refresh did not expose one.
+- [Pages #47726621651](https://github.com/TrentBest/FSM_API/actions/runs/47726621651): exact-head interactive behavior checks, documentation-link validation, DocFX generation, exact-source provenance stamping, Jazz Hands tests/stamping, and artifact upload passed. The Sith publication check and deployment jobs were skipped.
+- [Sith #47726621179](https://github.com/TrentBest/FSM_API/actions/runs/47726621179): the branch-inventory evaluation job completed successfully as an evaluation. Its success is not policy compliance: the live branch API still reports **34 refs**, not the required pair `development` + `master`.
+- The integer runtime's existing `_pendingRemovalHandles` and `_pendingUnregisterIDs` are error-threshold cleanup queues processed after an update. They do **not** make definition registration/replacement tick-deferred, do not preserve handles through replacement, and do not provide integer `MoveInstance`. `Register` still replaces synchronously and tears down existing instances. The broader contract proposed in draft [PR #42](https://github.com/TrentBest/FSM_API/pull/42) remains unintegrated; current comparison is 140 commits ahead / 125 behind and diverged. Do not transfer PR candidate test claims to current development.
+- The five-beat FSM_API arrival and Behavior Control Room remain validated Pages **artifact** content, not a live deployment. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and live-route observation.
+
+No deployment, NuGet publication, release, merge, `master` update, credential change, or branch deletion occurred.
