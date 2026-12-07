@@ -328,3 +328,16 @@ PR #42 remains open/draft and now compares 140 commits ahead / 125 behind develo
 - The Behavior Control Room remains a validated static Pages artifact, not a deployed route. StoryBuilder's destination must remain `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and live-route observation.
 
 The package metadata remains 1.0.13. No merge, master update, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
+
+## Error-accounting characterization checkpoint — 2026-12-07
+
+The integer runtime now has a focused error-accounting characterization suite at `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs`. The exact code/test checkpoint [`4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5`](https://github.com/TrentBest/FSM_API/commit/4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5) passed the .NET 10 build/test job [#47758362223](https://github.com/TrentBest/FSM_API/actions/runs/47758362223): **513 passed, 0 failed, 0 skipped**, 0 build warnings, 0 build errors. NuGet artifact generation succeeded; publication was skipped.
+
+The tests characterize runtime-local integer counters and snapshot getters, cumulative instance/definition thresholds, deferred cleanup after direct handle operations, diagnostic-only manual guard failures, reset/initialization entry failures, and teardown Exit failures. These tests do not declare full error-policy parity. The string runtime's static counters/live getter dictionaries/global reset remain different from integer per-runtime counters/snapshot getters/per-item reset methods.
+
+Current source-level differences are now described in the public API contract and traceability inventory. [Issue #61](https://github.com/TrentBest/FSM_API/issues/61) remains open for the deliberate contract decision and the full equivalent fault-injection matrix. In particular, direct integer `Initialize` entry failures currently propagate without instance accounting; reset target-entry failures are reported and propagated without entering the instance counter; manual guards and teardown Exit failures are diagnostic-only. Do not describe these as unified behavior until the selected contract is implemented and tested.
+
+The traceability and public-contract documentation follow-up commits [`99a9a22`](https://github.com/TrentBest/FSM_API/commit/99a9a221dd00a3aa3c3d98d32c86cce5530e34d1) and [`2097475`](https://github.com/TrentBest/FSM_API/commit/2097475d03dcfd830b01f475e616184f5f886099) are documentation-only follow-ups to the validated code/test checkpoint; their exact-head documentation validation is pending.
+
+No package version, package identity, NuGet publication, deployment, merge to `master`, or branch deletion is authorized by this checkpoint.
+
