@@ -805,3 +805,35 @@ The reviewed superseded candidates now comprise **seven PRs**: #39, #40, #41, #4
 
 No PR was closed, merged, or retargeted. No branch was deleted or rewritten. The live inventory remains 28 refs / 22 open PRs at the time of this review.
 
+## Subsequent integration and manual-transition PR review — 2026-12-07
+
+This section supersedes the earlier #44 preservation note above and extends the owner-decision batch. The live inventory remains **28 refs / 22 open PRs**.
+
+### PR #44 — fail-closed Sith inventory retrieval is now integrated
+
+The one-file correction from [PR #44](https://github.com/TrentBest/FSM_API/pull/44), branch `fix/sith-policy-fail-closed`, was selectively ported to development in [`cbf1f55`](https://github.com/TrentBest/FSM_API/commit/cbf1f55705a546e7348c1792a6ec44209e9b63d8). The current `.github/workflows/sith-policy.yml` and the PR branch file now have the same blob SHA. The integrated workflow captures GitHub CLI stderr/exit status and fails the check when the branch inventory is `UNVERIFIED`; a known `NON-COMPLIANT` inventory remains a warning during development, while the separate publication gate still requires the exact two-branch pair.
+
+The exact integration commit's .NET job [#47758171595](https://github.com/TrentBest/FSM_API/actions/runs/47758171595) passed. Its Sith run was superseded/cancelled by the following test commit; the new current-head Sith evaluation is tracked separately. The fix is present in development, so PR #44 is now a **closure candidate as integrated**, subject to owner approval.
+
+### PR #23 — manual Any-State evaluation is represented in current source/tests
+
+[PR #23](https://github.com/TrentBest/FSM_API/pull/23), branch `fix/manual-any-state-evaluation`, changes only `FSM_API/FSM.cs`, `FSM_API/FSMHandle.cs`, and `Tests/FSM_API_AnyStateTransition_Tests.cs`. Current development has the corresponding safety behavior: Any-State guards are evaluated before regular transitions; invalid targets are skipped; targets are revalidated after guard and Exit callbacks; failed guards are isolated so later candidates can be considered. The current Any-State test file includes all eight behavior tests introduced by #23 plus subsequent edge-case coverage.
+
+The files have since evolved, so this is a semantic/test-coverage reconciliation rather than a byte-identical patch comparison. No unique PR #23 behavior was identified as absent from development. PR #23 is a **closure candidate as superseded by current development**, subject to owner approval.
+
+### Updated owner-decision batch
+
+The evidence-backed PR closure candidates now total **nine**:
+
+- #23 — manual Any-State evaluation represented in current source/tests.
+- #39 — .NET 10 validation migration already represented in development.
+- #40 and #55 — integer capacity boundary fixes superseded by current-development port #57.
+- #41 and #56 — scheduler parity tests superseded by current-development port #58.
+- #44 — fail-closed Sith inventory retrieval selectively integrated into development.
+- #48 — test-project XML documentation cleanup already represented in development.
+- #52 — DocFX Jazz Hands fragment handling superseded by the newer Control Room PR #53.
+
+Keep #42/#43, #53/#54, #57/#58, and all unreviewed PRs open pending their separate source/review decisions. Closing the nine candidates would reduce open PRs from 22 to 13; after the owner manually deletes their nine head refs, the branch count would fall from 28 to 19. These are projections, not completed actions.
+
+No PR was closed, merged, or retargeted. No branch was deleted or rewritten.
+
