@@ -287,3 +287,16 @@ The evidence ledger's 2026-12-07 section supersedes earlier validation and branc
 The latest live branch inventory returned **34 refs** (32 surplus), not 33. Twenty-two surplus refs are open-PR heads and remain preserved. The ten non-PR branches are split into five candidates for owner-controlled deletion review (`HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`) and five to retain for source review (`AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `fix/context-validity-execution-gate`, `fix/docfx-static-assets-and-source-links`). No deletion occurred.
 
 The latest exact-HEAD Pages artifact [#47721305429](https://github.com/TrentBest/FSM_API/actions/runs/47721305429) passed on `a45cfb5fbec072289e7a9c78bb4c00dbabd7dcee`; deployment was skipped. The exact-HEAD .NET run [#47721305152](https://github.com/TrentBest/FSM_API/actions/runs/47721305152) was still in progress at this update. Sith evaluation completed, but its inventory outcome remains NON-COMPLIANT. See the evidence ledger for the complete timestamped source and workflow record.
+
+## Exact-head refresh — 2026-12-07
+
+The current development head is [`5a01f2db3a34cbf90fbba236d9206787219eff37`](https://github.com/TrentBest/FSM_API/commit/5a01f2db3a34cbf90fbba236d9206787219eff37). This supersedes the older validation and branch snapshots earlier in this document:
+
+- [.NET run #47721467245](https://github.com/TrentBest/FSM_API/actions/runs/47721467245): exact-head build/test/package job succeeded; configured target-framework build, test step, and artifact generation/upload succeeded. No numeric test total is asserted in this refresh because the run summary available to this review did not expose it. NuGet publication was skipped.
+- [Pages run #47721467661](https://github.com/TrentBest/FSM_API/actions/runs/47721467661): exact-head DocFX and Pages artifact validation succeeded. Deployment and the exact-two-branch publication check were skipped.
+- [Sith run #47721467390](https://github.com/TrentBest/FSM_API/actions/runs/47721467390): branch inventory evaluation completed; the live repository still has 34 branches and is non-compliant with the exact `development` + `master` policy.
+- Current branch breakdown: 34 total = 2 canonical refs + 22 open-PR head refs + 10 unpaired refs. No branches were deleted.
+
+The integer runtime remains independently implemented but is not yet at full operational parity with the string runtime. In particular, definition registration/replacement currently mutates the registry immediately and removes existing handles; tick-atomic replacement and a fuller integer interaction surface remain open. Draft PR #42 is based on an older development revision and must not be merged or ported wholesale. Isolate any desired behavior onto current development and require exact-head regression validation.
+
+The public package version remains `1.0.13`; this development readiness record is not publication authorization. The Pages artifact is not a deployment. StoryBuilder must retain the FSM_API destination as unverified with no canonical route until an owner-authorized deployment and live-route observation occur.
