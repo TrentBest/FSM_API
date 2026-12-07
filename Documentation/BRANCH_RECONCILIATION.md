@@ -837,3 +837,50 @@ Keep #42/#43, #53/#54, #57/#58, and all unreviewed PRs open pending their separa
 
 No PR was closed, merged, or retargeted. No branch was deleted or rewritten.
 
+
+
+## Superseding cleanup checkpoint — 2026-12-07
+
+The nine evidence-backed closure candidates were closed unmerged after owner authorization: [#23](https://github.com/TrentBest/FSM_API/pull/23), [#39](https://github.com/TrentBest/FSM_API/pull/39), [#40](https://github.com/TrentBest/FSM_API/pull/40), [#41](https://github.com/TrentBest/FSM_API/pull/41), [#44](https://github.com/TrentBest/FSM_API/pull/44), [#48](https://github.com/TrentBest/FSM_API/pull/48), [#52](https://github.com/TrentBest/FSM_API/pull/52), [#55](https://github.com/TrentBest/FSM_API/pull/55), and [#56](https://github.com/TrentBest/FSM_API/pull/56). Each closure has a rationale recorded in its PR conversation. None was merged.
+
+A fresh live GitHub read after closure reports **28 branches and 14 open pull requests**. The exact live branch refs are:
+
+- `AddingUnitTests`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `benchmark-contract-docs`
+- `chore/quiet-test-xml-doc-warnings`
+- `development`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages`
+- `experience/fsm-api-cinematic-arrival`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-array-capacity-current`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/integer-definition-reregistration`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `master`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-current`
+- `test/integer-scheduler-parity-development`
+
+The four historical unpaired refs remain `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`. The nine closed-PR head refs remain on the server; closing a PR did not delete them. Other open and historical refs remain preserved pending individual reconciliation.
+
+**Owner cleanup handoff:** the nine closed-PR head refs are now eligible for owner review/deletion where the branch names match those PR heads. Do not delete the four unpaired historical refs until their unique content has been salvaged or deliberately dispositioned. After any owner deletion batch, refresh the live API; do not assume the projected count. The exact `development` + `master` Sith rule remains unsatisfied.
+
+The exact FSM_API development checkpoint `b842d00c1e3ea29487693eff5d864b55f0cd7476` passed:
+- [Sith Policy #47758800772](https://github.com/TrentBest/FSM_API/actions/runs/47758800772) — completed successfully; reports the verified non-compliant inventory.
+- [.NET #47758800796](https://github.com/TrentBest/FSM_API/actions/runs/47758800796) — passed.
+- [Documentation Pages #47758801060](https://github.com/TrentBest/FSM_API/actions/runs/47758801060) — passed artifact validation and upload; deployment was not performed.
+
+No branch was deleted, no PR was merged, no release or NuGet publication occurred, and no Pages deployment was initiated.
