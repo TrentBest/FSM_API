@@ -126,3 +126,39 @@ No deployment, NuGet publication, release, merge, `master` update, credential ch
 - The Behavior Control Room remains a validated static Pages artifact, not a deployed route. StoryBuilder's destination must remain `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and live-route observation.
 
 The package metadata remains 1.0.13. No merge, master update, release, NuGet publication, Pages deployment, credential change, or branch deletion was performed.
+
+## Superseding evidence refresh — 2026-12-07
+
+This section supersedes the earlier 34-ref inventory and older exact-head checkpoints above. Historical entries are retained as dated evidence, not current status.
+
+**Current development source:** [`83ce7ac1109bfd9f4c655820aac1aec7c414f218`](https://github.com/TrentBest/FSM_API/commit/83ce7ac1109bfd9f4c655820aac1aec7c414f218). This is a documentation-only follow-up to the implementation checkpoint `ea20f90e7d4192644aaeb6e9f6752a58d249e871`.
+
+### Exact-head workflow evidence
+
+All three workflows completed successfully for the current `83ce7ac` source:
+
+- [.NET #47754528144](https://github.com/TrentBest/FSM_API/actions/runs/47754528144) — completed successfully. This documentation-only revision follows the validated .NET implementation checkpoint; the prior exact-head .NET run is [#47752285243](https://github.com/TrentBest/FSM_API/actions/runs/47752285243). NuGet publication was skipped.
+- [Pages #47754528543](https://github.com/TrentBest/FSM_API/actions/runs/47754528543) — completed successfully on the current documentation revision; artifact validation/upload is not deployment.
+- [Sith #47754528082](https://github.com/TrentBest/FSM_API/actions/runs/47754528082) — evaluator workflow completed successfully, but the evaluated inventory remains non-compliant.
+
+### Current branch and PR state
+
+A fresh live GitHub branch read returns **28 refs**: `development`, `master`, 22 open-PR head branches, and four unpaired historical branches:
+
+- `AddingUnitTests`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `fix/context-validity-execution-gate`
+
+The six refs previously recommended for manual deletion were manually removed by the repository owner. No script was run for that cleanup. The exact-two-branch Sith condition remains false, and the Pages manual publication gate must remain closed. Do not infer compliance from a successful evaluator workflow.
+
+The 22 open PRs remain open and their head branches remain preserved. PRs #39 and #48 are superseded candidates from the earlier review, but neither PR has been closed. PR #42 remains a large, divergent draft candidate and is not safe to merge or port wholesale. Its exact-head validation is evidence about that PR branch, not the current development implementation. The current integrated source does not yet claim tick-atomic integer definition replacement or integer handle movement.
+
+### Shared experience coordination
+
+StoryBuilder's current destination register already references this `83ce7ac` experience brief and the owner-cleanup evidence. The FSM_API destination remains **FSM_API — Behavior Control Room**, with `canonicalRoute: null` and `readiness: unverified`.
+
+The Control Room and five-beat cinematic are integrated source. Browser stations remain pedagogical models, not execution of the .NET runtime and not benchmark evidence. Artifact validation is not publication. The current Pages workflow still requires an explicit manual dispatch on `development`, `deploy: true`, a successful artifact, and an exact inventory containing only `development` and `master`.
+
+No PR was closed, no branch was deleted by this work, no merge to `master`, NuGet publication, release, deployment, or credential change occurred.
+
