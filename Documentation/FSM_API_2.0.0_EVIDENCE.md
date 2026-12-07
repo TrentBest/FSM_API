@@ -273,3 +273,27 @@ A subsequent live refresh found **34 branches** (32 surplus), not 33. Of the 32 
 This is a point-in-time inventory. No branch was deleted. The standalone Sith workflow completed its evaluation successfully, but its evaluated policy state is still NON-COMPLIANT because 34 is not exactly two.
 
 The latest exact-current-HEAD Pages artifact run is [#47721305429](https://github.com/TrentBest/FSM_API/actions/runs/47721305429) on `a45cfb5fbec072289e7a9c78bb4c00dbabd7dcee`; all Pages build, behavior, documentation, provenance, and artifact steps passed. It was not deployed. The exact-HEAD .NET run [#47721305152](https://github.com/TrentBest/FSM_API/actions/runs/47721305152) was still in progress at this inventory refresh.
+
+## Exact-head review — 2026-12-07
+
+**Current development SHA:** [`5a01f2db3a34cbf90fbba236d9206787219eff37`](https://github.com/TrentBest/FSM_API/commit/5a01f2db3a34cbf90fbba236d9206787219eff37). This is the current source of truth; older checkpoints above remain historical evidence only.
+
+Exact-SHA workflow evidence:
+
+- [.NET #47721467245](https://github.com/TrentBest/FSM_API/actions/runs/47721467245): `build_test_and_package` succeeded; the configured library target-framework build/test step, package artifact generation, and DLL/NuGet artifact uploads completed. The workflow's test step is green, but the run summary available to this review does not expose a trustworthy numeric test total, so no test count is asserted here. `publish_nuget` and the embedded Sith job were skipped.
+- [Pages #47721467661](https://github.com/TrentBest/FSM_API/actions/runs/47721467661): DocFX generation and exact-source artifact validation succeeded. The exact-two-branch verification and CiAi deployment jobs were skipped. This is an artifact result, not a deployment or live-route observation.
+- [Sith Policy #47721467390](https://github.com/TrentBest/FSM_API/actions/runs/47721467390): inventory evaluation completed successfully as a workflow. The live inventory remains **34 branches**; the exact-two-branch publication gate is still closed.
+
+The live inventory is 34 refs: `development`, `master`, 22 open-PR head branches, and 10 unpaired branches. No branch was deleted. The current open PR set includes several competing/historical candidates; their bases must be refreshed and compared against the current development head before any source is considered for integration.
+
+### Current integer-runtime boundary found by source inspection
+
+The integer runtime is a real independent implementation with direct-indexed definition/state storage, bounded IDs, independent handles, host-driven scheduling, processing groups, Any-State transitions, lifecycle callbacks, diagnostics, and compiler-based definition transfer. It is not yet a complete operational mirror of the string runtime.
+
+In particular, `IntegerBacked.FSMRuntime.Register` replaces a registered definition immediately and destroys its existing instances; the runtime does not yet provide the tick-atomic queued replacement contract proposed by draft PR #42. The current integer interaction facade also exposes a smaller set of operations than the canonical string interaction surface. These are implementation gaps, not merely documentation gaps.
+
+Draft PR #42 (`fix/integer-definition-reregistration`) is still based on an older development SHA and is not a safe wholesale integration candidate. Its useful replacement/mutation behavior must be isolated against the current implementation, with explicit regression tests for callback-originated registration, unregistration, handle movement, nested operations, and lifecycle callback ordering. No code from that stale branch is claimed as integrated by this review.
+
+### Release and experience boundary
+
+The Pages source is validated as an artifact only. StoryBuilder's FSM_API destination remains `canonicalRoute: null` and `readiness: unverified`. No deployment, NuGet publication, release, `master` update, secret/credential change, or branch deletion was performed or authorized by this evidence update.
