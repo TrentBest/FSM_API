@@ -193,3 +193,22 @@ The current integer `Register` / `Unregister` operations synchronously remove in
 A fresh comparison after the candidate branch advanced reports `fix/integer-definition-reregistration` at **140 commits ahead / 106 commits behind** current `development`, with 27 changed files relative to its merge base. The candidate includes both string and integer runtime changes, broad facade/handle changes, a Pages workflow, readiness/branch documentation, and several hundred lines of regression tests. This is not a focused current-base integer-only patch.
 
 Disposition remains: **do not merge wholesale**. Reconcile behavior against current source and port only narrowly reviewed runtime/test changes after adapting them to the current implementation. Keep current Pages workflow, evidence, branch policy, and development-only corrections. Any port must preserve existing development behavior and validate on the current target matrix before documentation is updated to claim the new contract.
+
+## Current-development re-evaluation — 2026-12-07
+
+Exact implementation checkpoint: [`2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0`](https://github.com/TrentBest/FSM_API/commit/2f35a37d8b6732baaab8141dbcf8fcfdc1f40aa0).
+
+Exact-head evidence:
+- [.NET #47726621137](https://github.com/TrentBest/FSM_API/actions/runs/47726621137) — build/test/package workflow passed; NuGet publication skipped.
+- [Pages #47726621651](https://github.com/TrentBest/FSM_API/actions/runs/47726621651) — interactive experience tests, DocFX, local/source links, exact-head provenance, Jazz Hands stamping, and artifact upload passed; deployment skipped.
+- [Sith #47726621179](https://github.com/TrentBest/FSM_API/actions/runs/47726621179) — inventory evaluation completed; live policy remains non-compliant at 34 refs.
+
+The current integer runtime's pending removal/unregister collections implement error-threshold cleanup only. They do not defer registration/replacement, preserve handles during replacement, or provide integer `MoveInstance`. `Register` still replaces immediately and destroys instances. The tick-boundary replacement/move/re-entrancy contract remains an open release gate.
+
+Draft [PR #42](https://github.com/TrentBest/FSM_API/pull/42) now compares **140 commits ahead / 125 behind** current development and is diverged. A focused source audit found two candidate-branch regressions that must be corrected before any selective port:
+- Its integer handle constructor sets caller-owned `Context.IsValid = true`, whereas current development preserves the caller's supplied validity and suspends invalid contexts.
+- Its integer `UpdateCore` wraps callback exceptions in a new `InvalidOperationException`, whereas current development reports the original exception instance to diagnostic subscribers.
+
+Do not merge or port the candidate wholesale. Preserve current development's caller-validity and original-exception identity contracts; port registration/replacement, move, and operation-scope behaviors only as separately reviewed changes with exact-head regression evidence.
+
+The current source/API/test/visual traceability remains partial; the browser Behavior Control Room is a teaching model rather than .NET runtime execution or benchmark evidence. Runtime tests execute on .NET 10 only; configured library target frameworks are build-validated. Package version remains 1.0.13. No release, publication, deployment, merge, or branch deletion is authorized by this evidence update.
