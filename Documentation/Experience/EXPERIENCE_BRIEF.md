@@ -195,3 +195,14 @@ The integer error-accounting characterization is implemented and tested, but it 
 StoryBuilder development head [`7b6dc80672fb9eef61484dfe47d02b8eebb599d6`](https://github.com/TrentBest/StoryBuilder/commit/7b6dc80672fb9eef61484dfe47d02b8eebb599d6) passed its Pages artifact/CiAi contract checks [#47762461739](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461739) and .NET/browser tests [#47762461797](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461797). Its Sith policy failed [#47762461668](https://github.com/TrentBest/StoryBuilder/actions/runs/47762461668) because `feature/surps-storybuilder-pages` remains. No deployment occurred. Keep this destination unverified with no canonical route until authorized deployment and live-route observation.
 
 No package publication, release, merge to `master`, deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Superseding cleanup and exact-head checkpoint — 2026-12-07
+
+Owner-authorized reconciliation closed nine unmerged, superseded/selectively integrated PRs: #23, #39, #40, #41, #44, #48, #52, #55, and #56. Each PR has a closure rationale in its conversation. The live inventory after closure is **28 branches / 14 open PRs**; the nine closed-PR head refs remain on the server, and the owner controls their deletion. Four historical unpaired refs remain preserved: `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`. See [branch reconciliation](../BRANCH_RECONCILIATION.md) for the exact live branch list.
+
+The current exact development checkpoint `b842d00c1e3ea29487693eff5d864b55f0cd7476` has now passed all three exact-head workflows: [.NET #47758800796](https://github.com/TrentBest/FSM_API/actions/runs/47758800796), [Documentation Pages artifact validation #47758801060](https://github.com/TrentBest/FSM_API/actions/runs/47758801060), and [Sith Policy #47758800772](https://github.com/TrentBest/FSM_API/actions/runs/47758800772). Sith correctly reports verified non-compliance because the live repository still has 28 refs rather than exactly `development` and `master`. The Pages artifact passed; deployment was not performed.
+
+The Behavior Control Room remains source-integrated but unpublished. StoryBuilder's destination must continue to use `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and independent live-route observation.
+
+The next runtime domain review remains integer mutation semantics: definition replacement/unregistration are synchronous; tick-boundary replacement, handle-preserving rebind, integer handle movement, and complete callback re-entrancy protection are not integrated. PR #42 is still a divergent design donor; inspect and harvest only behavior backed by a clear contract and focused tests. Error-accounting parity issue [#61](https://github.com/TrentBest/FSM_API/issues/61) remains open.
