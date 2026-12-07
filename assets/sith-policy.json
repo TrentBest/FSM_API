@@ -23,7 +23,6 @@
     "feature/fsm-api-pages-lab",
     "feature/net10-validation-lane",
     "fix/context-validity-execution-gate",
-    "fix/docfx-static-assets-and-source-links",
     "fix/integer-array-capacity-boundary",
     "fix/integer-array-capacity-current",
     "fix/integer-backed-array-capacity-boundary",
@@ -36,9 +35,9 @@
     "test/integer-scheduler-parity-current",
     "test/integer-scheduler-parity-development"
   ],
-  "branch_count": 29,
+  "branch_count": 28,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-07T04:50:13Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47751978247",
-  "triggering_commit": "18a8c96d546d9226adfee4178932bce9f12c7fbf"
+  "evaluated_at": "2026-12-07T04:50:38Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47752000357",
+  "triggering_commit": "9eb382cdc03ae0299e94ced00a7e2d499b0694ea"
 }
