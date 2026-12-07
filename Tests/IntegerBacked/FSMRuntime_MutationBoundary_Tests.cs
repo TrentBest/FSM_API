@@ -77,5 +77,33 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(runtime.Contains(62002), Is.False);
             Assert.That(runtime.GetHandleCount(0), Is.Zero);
         }
+
+        [Test]
+        public void NestedUpdate_FromCallback_IsRejectedWithoutRecursiveStepping()
+        {
+            var runtime = new IntegerFSMRuntime();
+            var updates = 0;
+            var nestedUpdateRejected = false;
+            var definition = new IntegerFSM(62003, processRate: -1);
+            definition.AddState(new IntegerFSMState(10, null, _ =>
+            {
+                updates++;
+                try
+                {
+                    runtime.UpdateAll();
+                }
+                catch (System.InvalidOperationException)
+                {
+                    nestedUpdateRejected = true;
+                }
+            }, null));
+            runtime.Register(definition);
+            runtime.CreateInstance(62003, new TestContext());
+
+            runtime.UpdateAll();
+
+            Assert.That(updates, Is.EqualTo(1));
+            Assert.That(nestedUpdateRejected, Is.True);
+        }
     }
 }
