@@ -34,18 +34,19 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(entered, Is.False);
         }
 
-        [Test]
-        public void Constructor_InitializesCallerOwnedContextAsValid()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Constructor_PreservesCallerOwnedContextValidity(bool isValid)
         {
-            var context = new TestContext { IsValid = false };
+            var context = new TestContext { IsValid = isValid };
             var fsm = new IntegerFSM(7);
             fsm.AddState(new IntegerFSMState(10, null, null, null));
 
             var handle = new IntegerFSMHandle(fsm, context, 42);
 
-            Assert.That(context.IsValid, Is.True);
+            Assert.That(context.IsValid, Is.EqualTo(isValid));
             Assert.That(handle.Context, Is.SameAs(context));
-            Assert.That(handle.IsValid, Is.True);
+            Assert.That(handle.IsValid, Is.EqualTo(isValid));
         }
 
         [Test]
