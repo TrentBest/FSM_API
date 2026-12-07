@@ -88,3 +88,15 @@ These are recommendations for owner-controlled cleanup, not deleted branches. Th
 ## Latest exact-head validation — 2026-12-06
 
 At [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92), [.NET #47701931086](https://github.com/TrentBest/FSM_API/actions/runs/47701931086) passed with 505/505 .NET 10 tests, zero build warnings/errors, and all six configured target frameworks compiled. [Pages #47701931366](https://github.com/TrentBest/FSM_API/actions/runs/47701931366) passed with zero DocFX `InvalidFileLink` warnings and uploaded the exact artifact (SHA-256 `05bfc48bd058e8acf77661d2145272bb49d0d00b54cd74924ab283115f169a2a`); deployment was skipped. Sith inventory evaluation [#47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed, but the 34-ref inventory does not satisfy the exact-two-branch publication rule. No branch deletion, deployment, release, or package publication occurred.
+
+## Exact-head refresh — 2026-12-07
+
+The current development head is [`5a01f2db3a34cbf90fbba236d9206787219eff37`](https://github.com/TrentBest/FSM_API/commit/5a01f2db3a34cbf90fbba236d9206787219eff37).
+
+- [.NET #47721467245](https://github.com/TrentBest/FSM_API/actions/runs/47721467245) passed its exact-head build/test/package job and generated/uploaded build artifacts. This review does not assert a numeric test total because the accessible run summary did not expose one.
+- [Pages #47721467661](https://github.com/TrentBest/FSM_API/actions/runs/47721467661) passed exact-head DocFX and artifact validation; deployment was skipped.
+- [Sith #47721467390](https://github.com/TrentBest/FSM_API/actions/runs/47721467390) completed inventory evaluation. The live branch inventory remains 34 refs: 22 open-PR heads and 10 unpaired refs in addition to `development` and `master`.
+- The Behavior Control Room remains an implemented browser teaching model, not execution of the C# assembly and not benchmark evidence. The arrival remains silent by default and user-paced.
+- The integer runtime is independently implemented, but definition replacement is still immediate rather than tick-atomic; the fuller mutation contract in draft PR #42 has not been integrated or validated against current development.
+
+The public destination remains unverified with `canonicalRoute: null`. A successful artifact build does not authorize or prove deployment. No Pages deployment, NuGet publication, release, `master` update, credential change, or branch deletion occurred.
