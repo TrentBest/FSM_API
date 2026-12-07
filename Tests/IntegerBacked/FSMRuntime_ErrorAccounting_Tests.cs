@@ -1,0 +1,284 @@
+using System;
+using NUnit.Framework;
+using TheSingularityWorkshop.FSM_API;
+using IntegerFSM = TheSingularityWorkshop.FSM_API.IntegerBacked.FSM;
+using IntegerFSMHandle = TheSingularityWorkshop.FSM_API.IntegerBacked.FSMHandleInt;
+using IntegerFSMRuntime = TheSingularityWorkshop.FSM_API.IntegerBacked.FSMRuntime;
+using IntegerFSMState = TheSingularityWorkshop.FSM_API.IntegerBacked.FSMState;
+
+namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
+{
+    [TestFixture]
+    public sealed class FSMRuntime_ErrorAccounting_Tests
+    {
+        private sealed class TestContext : IStateContext
+        {
+            public string Name { get; set; } = "IntegerErrorAccounting";
+            public int Context_ID => 61001;
+            public bool IsValid { get; set; } = true;
+        }
+
+        [Test]
+        public void ErrorCounters_AreOwnedByRuntimeAndGettersReturnSnapshots()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var firstRuntime = new IntegerFSMRuntime();
+                var secondRuntime = new IntegerFSMRuntime();
+                var firstDefinition = CreateUpdateFailureDefinition(61001);
+                var secondDefinition = CreateUpdateFailureDefinition(61001);
+                firstRuntime.Register(firstDefinition);
+                secondRuntime.Register(secondDefinition);
+
+                var firstHandle = firstRuntime.CreateInstance(61001, new TestContext());
+                var secondHandle = secondRuntime.CreateInstance(61001, new TestContext());
+
+                firstRuntime.UpdateAll();
+                secondRuntime.UpdateAll();
+
+                var firstSnapshot = firstRuntime.GetInstanceErrorCounts();
+                var secondSnapshot = secondRuntime.GetInstanceErrorCounts();
+
+                Assert.That(firstSnapshot[firstHandle], Is.EqualTo(1));
+                Assert.That(secondSnapshot[secondHandle], Is.EqualTo(1));
+
+                firstSnapshot.Clear();
+                secondSnapshot.Clear();
+
+                Assert.That(firstRuntime.GetInstanceErrorCounts().ContainsKey(firstHandle), Is.True);
+                Assert.That(secondRuntime.GetInstanceErrorCounts().ContainsKey(secondHandle), Is.True);
+                Assert.That(firstRuntime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(secondRuntime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void DirectHandleUpdate_ThresholdCrossingWaitsForOwningRuntimeUpdate()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(CreateUpdateFailureDefinition(61002));
+                var handle = runtime.CreateInstance(61002, new TestContext());
+
+                Assert.DoesNotThrow(() => handle.Update());
+
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.EqualTo(1));
+
+                runtime.UpdateAll();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void DefinitionThreshold_CumulatesOneFailurePerRemovedInstance()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 2;
+
+            try
+            {
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(CreateUpdateFailureDefinition(61003));
+                var first = runtime.CreateInstance(61003, new TestContext());
+                var second = runtime.CreateInstance(61003, new TestContext());
+
+                runtime.UpdateAll();
+
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(second.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61003), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ManualConditionGuardFailure_IsDiagnosticOnlyAndDoesNotIncrementInstanceCount()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("guard failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61004, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, null, null, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => throw callbackException);
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61004, new TestContext());
+
+                Assert.DoesNotThrow(() => handle.EvaluateConditions());
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ResetFSMInstance_TargetEntryFailure_PropagatesAndRemainsDiagnosticOnly()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("initial entry failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61005, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, _ => throw callbackException, null, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61005, new TestContext());
+                handle.TransitionTo(20);
+
+                Assert.Throws<InvalidOperationException>(() => handle.ResetFSMInstance());
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void Initialize_InitialEntryFailure_PropagatesWithoutRuntimeErrorAccounting()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("initialize failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61006, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, _ => throw callbackException, null, null));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61006, new TestContext());
+
+                Assert.Throws<InvalidOperationException>(() => handle.Initialize());
+
+                Assert.That(reportedException, Is.Null);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void RemoveInstance_ExitFailureIsDiagnosticOnlyAndDoesNotPreventTeardown()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("exit failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61007, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, null, null, _ => throw callbackException));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61007, new TestContext());
+
+                Assert.That(runtime.RemoveInstance(handle), Is.True);
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
+        {
+            var definition = new IntegerFSM(fsmID, processRate: -1);
+            definition.AddState(new IntegerFSMState(
+                10,
+                null,
+                _ => throw new InvalidOperationException("update failed"),
+                null));
+            return definition;
+        }
+    }
+}
