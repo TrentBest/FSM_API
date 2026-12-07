@@ -217,3 +217,12 @@ This is real integer-runtime implementation work, not a browser simulation claim
 Latest implementation/test source: [963d72a7b39e8433e1ca9938563932e8a3a20099](https://github.com/TrentBest/FSM_API/commit/963d72a7b39e8433e1ca9938563932e8a3a20099). Exact-head .NET validation is pending in [run #47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641); the preceding Pages artifact validation passed in [run #47939237351](https://github.com/TrentBest/FSM_API/actions/runs/47939237351). Keep the destination unverified and unpublished until the owner authorizes deployment and the live route is independently observed.
 
 Still outside this slice: handle-preserving replacement, integer instance movement, full API/diagnostic parity, and benchmark evidence.
+
+
+## Control Room validation update — 2026-12-07
+
+The callback mutation-boundary implementation is now validated at [85e88fcacbe830150175df9aa7be322c58248f90](https://github.com/TrentBest/FSM_API/commit/85e88fcacbe830150175df9aa7be322c58248f90). Exact-head .NET run [#47946762339](https://github.com/TrentBest/FSM_API/actions/runs/47946762339) passed 516/516 tests with zero failures/skips and a zero-warning, zero-error multi-target build; DocFX generation passed. Exact-head Pages artifact validation [#47946763076](https://github.com/TrentBest/FSM_API/actions/runs/47946763076) passed. These are validation results, not a deployment.
+
+The lifecycle lesson must show the complete sequence: source Exit completes; the target identity is committed; the target's exit marker is reset; target Enter executes; if target Enter requests definition destruction, teardown exits the target exactly once. The browser station remains pedagogical and does not execute the .NET runtime.
+
+The Behavior Control Room remains canonicalRoute null and readiness unverified pending owner-authorized deployment and independent live-route observation. Handle-preserving replacement, integer movement, diagnostic parity, and performance evidence remain open.
