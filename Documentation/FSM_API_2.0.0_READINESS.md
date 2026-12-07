@@ -275,8 +275,15 @@ The evidence ledger's 2026-12-07 section supersedes earlier validation and branc
 - Current `development` HEAD: [`aaf39789bbbe55b9cd1707404baec5139d9cc309`](https://github.com/TrentBest/FSM_API/commit/aaf39789bbbe55b9cd1707404baec5139d9cc309).
 - Exact-HEAD .NET workflow [#47720477073](https://github.com/TrentBest/FSM_API/actions/runs/47720477073) passed its .NET 10 build/test, package-artifact, and documentation jobs. NuGet publication was skipped; no test count is asserted here.
 - Pages artifact validation [#47720427383](https://github.com/TrentBest/FSM_API/actions/runs/47720427383) passed on the immediate parent commit `64522d312c9faae2851fea8166698f7a2a82483b`, not the current HEAD. The final HEAD change is test-only and is outside the Pages workflow's path filters. No Pages deployment occurred.
-- Sith inventory evaluation [#47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) executed successfully, but the live inventory is 33 refs and therefore remains **NON-COMPLIANT** with the exact-two-branch rule. Workflow success must not be represented as Sith compliance.
+- Sith inventory evaluation [#47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) executed successfully, but the latest live inventory is 34 refs and therefore remains **NON-COMPLIANT** with the exact-two-branch rule. Workflow success must not be represented as Sith compliance.
 - PR #42 remains open/draft and diverged from development (140 commits ahead, 118 behind). Review its tick-boundary and movement semantics as isolated candidates; do not merge or port it wholesale.
 - No branch deletion, merge to `master`, deployment, release, or NuGet publication was performed.
 
 **Readiness remains not scored and not release-ready.** The next parity work should resolve error-counter ownership/reset/cleanup semantics across both runtimes, then build equivalent behavioral tests before treating the representations as interchangeable.
+
+
+### Live status correction — 2026-12-07
+
+The latest live branch inventory returned **34 refs** (32 surplus), not 33. Twenty-two surplus refs are open-PR heads and remain preserved. The ten non-PR branches are split into five candidates for owner-controlled deletion review (`HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`) and five to retain for source review (`AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `fix/context-validity-execution-gate`, `fix/docfx-static-assets-and-source-links`). No deletion occurred.
+
+The latest exact-HEAD Pages artifact [#47721305429](https://github.com/TrentBest/FSM_API/actions/runs/47721305429) passed on `a45cfb5fbec072289e7a9c78bb4c00dbabd7dcee`; deployment was skipped. The exact-HEAD .NET run [#47721305152](https://github.com/TrentBest/FSM_API/actions/runs/47721305152) was still in progress at this update. Sith evaluation completed, but its inventory outcome remains NON-COMPLIANT. See the evidence ledger for the complete timestamped source and workflow record.
