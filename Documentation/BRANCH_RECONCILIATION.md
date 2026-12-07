@@ -743,3 +743,23 @@ The three `feature/fsm-api-2.0-*` siblings are independently compared with the p
 ### Cleanup impact and guardrails
 
 Manual review of the six deletion candidates above could reduce the count from **34 to 28**. That is a useful first batch, not completion: four additional unreferenced branches remain for source review, and 22 PR-head branches remain protected. No branch has been deleted, rewritten, merged, or retargeted by this audit. The owner remains responsible for manual deletion. The Sith policy must continue to fail closed until the live branch API reports exactly `development` and `master`.
+
+
+## Owner-confirmed cleanup — 2026-12-07
+
+Trent manually deleted the six refs listed in the preceding audit. The deletion script was not run; the owner performed the cleanup directly. A fresh live branch search now returns **28 branches**: `development`, `master`, and 26 noncanonical refs. The six audited candidates are absent. This is a verified reduction from 34 to 28, with no automation or branch-deletion action performed by the assistant.
+
+The open-PR search still returns **22 open PRs**, so all 22 PR-head refs remain protected pending individual review. The four no-open-PR historical refs remain `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`.
+
+### Next PR-head cleanup review
+
+| PR | Branch | Current evidence | Disposition |
+|---|---|---|---|
+| #39 | `feature/net10-validation-lane` | Draft PR last updated 2026-11-15; its only changes are the test project target and workflow. Current development already targets .NET 10. | Superseded candidate; confirm closure before deleting head ref. |
+| #48 | `chore/quiet-test-xml-doc-warnings` | Draft PR last updated 2026-11-27; its one changed test-project file was verified byte-for-byte identical to development. | Superseded candidate; confirm closure before deleting head ref. |
+| #52 | `fix/pages-jazz-hands-docfx-fragment` | Non-draft PR; 3 files, 126 additions / 22 deletions; current mergeability is false. Do not close based only on age or conflict status. | Needs focused diff review against #53 and current Pages tooling. |
+| #53 | `experience/control-room-pages` | Draft, 15 files, 1,239 additions / 62 deletions; recently updated 2026-12-07. | Active experience work; retain. |
+| #54 | `experience/fsm-api-cinematic-arrival` | Draft, 4 files, 207 additions / 2 deletions; stacked on #53 per prior audit. | Retain until #53 base/stack relationship is reconciled. |
+| #18 | `feature/fsm-api-2.0` | Draft, 90 files, 4,798 additions / 813 deletions; last updated 2026-10-29; mergeability false. | Major historical 2.0 work; must audit unique source before any closure or branch retirement. |
+
+The next objective is to reduce the 22 open-PR branches by resolving genuinely superseded PRs, not by deleting their heads while PRs remain open. The first two clear review candidates are #39 and #48. No PRs were closed or retargeted in this audit. No branch was deleted by the assistant, no merge or release occurred, and no Pages deployment was initiated.
