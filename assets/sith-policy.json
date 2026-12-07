@@ -18,7 +18,6 @@
     "experience/control-room-pages",
     "experience/fsm-api-cinematic-arrival",
     "feature/fsm-api-2.0",
-    "feature/fsm-api-2.0-work",
     "feature/fsm-api-evidence-experience",
     "feature/fsm-api-pages-experience",
     "feature/fsm-api-pages-lab",
@@ -37,9 +36,9 @@
     "test/integer-scheduler-parity-current",
     "test/integer-scheduler-parity-development"
   ],
-  "branch_count": 30,
+  "branch_count": 29,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-07T04:49:58Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47751949096",
-  "triggering_commit": "b7f7f978e51309f7d5f4f1b7c87f971aab064752"
+  "evaluated_at": "2026-12-07T04:50:13Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/47751978247",
+  "triggering_commit": "18a8c96d546d9226adfee4178932bce9f12c7fbf"
 }
