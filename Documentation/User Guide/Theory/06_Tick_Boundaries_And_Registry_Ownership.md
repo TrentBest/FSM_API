@@ -55,3 +55,7 @@ The implementation and regression tests are authoritative. Revisit this document
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop avatar" width="200" /></p>
+
+## Integer-backed timing boundary (important distinction)
+
+The queued `MoveInstance` and deferred-mutation description above refers to the **string-backed** runtime path. It must not be generalized to the integer-backed runtime. As of the current `development` source, integer `Register` replacement and `Unregister` are synchronous: they detach and tear down affected handles immediately, and their Exit callbacks may run on the caller's stack, including when the caller is inside another callback. Integer `MoveInstance` and tick-boundary replacement queues are not implemented. The integer path therefore does **not** currently provide the same mutation timing or handle-preserving replacement contract. See [the 2.0 public API contract](../../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md), [API traceability](../../API_TRACEABILITY_2.0.0.md), and [the evidence ledger](../../FSM_API_2.0.0_EVIDENCE.md). Do not infer thread safety from either path's deferred queue.
