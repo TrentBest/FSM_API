@@ -22,9 +22,15 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
         private readonly Dictionary<int, int> _definitionErrorCounts = new Dictionary<int, int>();
         private readonly List<FSMHandleInt> _pendingRemovalHandles = new List<FSMHandleInt>();
         private readonly List<int> _pendingUnregisterIDs = new List<int>();
+        private readonly Queue<Action> _pendingMutations = new Queue<Action>();
+        private bool _isUpdating;
         private int _nextHandleID;
 
-        /// <summary>Registers an integer-backed FSM definition for a processing group.</summary>
+        /// <summary>
+        /// Registers an integer-backed FSM definition for a processing group.
+        /// Calls made from an update or lifecycle callback are committed in FIFO order at the
+        /// end-of-tick structural mutation boundary.
+        /// </summary>
         public void Register(FSM definition, int processingGroupID = 0)
         {
             if (definition == null)
@@ -37,18 +43,13 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 throw new ArgumentOutOfRangeException(nameof(definition), "FSM IDs must be within the supported non-negative array-index range.");
             }
 
-            definition.ProcessingGroupID = processingGroupID;
-            EnsureDefinitionCapacity(definition.FSM_ID + 1);
-
-            if (_definitions[definition.FSM_ID] != null)
+            if (_isUpdating)
             {
-                _definitions[definition.FSM_ID] = null;
-                _definitionErrorCounts.Remove(definition.FSM_ID);
-                RemoveDefinitionInstances(definition.FSM_ID);
+                _pendingMutations.Enqueue(() => RegisterNow(definition, processingGroupID));
+                return;
             }
 
-            _definitions[definition.FSM_ID] = definition;
-            _processCounters[definition.FSM_ID] = 0;
+            RegisterNow(definition, processingGroupID);
         }
 
         /// <summary>Returns whether an FSM definition is registered.</summary>
@@ -93,14 +94,18 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 return false;
             }
 
-            var index = _handles.IndexOf(handle);
-            if (index < 0)
+            if (!_handles.Contains(handle))
             {
                 return false;
             }
 
-            RemoveHandleAt(index);
-            return true;
+            if (_isUpdating)
+            {
+                _pendingMutations.Enqueue(() => RemoveInstanceNow(handle));
+                return true;
+            }
+
+            return RemoveInstanceNow(handle);
         }
 
         /// <summary>
@@ -127,6 +132,8 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
 
         /// <summary>
         /// Unregisters an FSM definition and removes its live instances from this runtime.
+        /// Calls made during an update are committed after all instances selected at tick start
+        /// have completed.
         /// </summary>
         /// <returns><c>true</c> when a definition was registered under the supplied ID.</returns>
         public bool Unregister(int fsmID)
@@ -136,52 +143,65 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 return false;
             }
 
-            _definitions[fsmID] = null;
-            _processCounters[fsmID] = 0;
-            _definitionErrorCounts.Remove(fsmID);
-            RemoveDefinitionInstances(fsmID);
+            if (_isUpdating)
+            {
+                _pendingMutations.Enqueue(() => UnregisterNow(fsmID));
+                return true;
+            }
 
-            return true;
+            return UnregisterNow(fsmID);
         }
 
         /// <summary>Updates eligible live instances in the specified processing group.</summary>
         public void Update(int processingGroupID)
         {
-            // Snapshot the handles at the start of the tick. Handles created by callbacks are
-            // registered immediately but are not eligible to update until the next tick.
-            var handlesAtTickStart = _handles.ToArray();
-            var definitionCountAtTickStart = _definitions.Length;
-
-            for (var i = 0; i < definitionCountAtTickStart; i++)
+            BeginUpdate();
+            try
             {
-                var definition = _definitions[i];
-                if (definition == null || definition.ProcessingGroupID != processingGroupID || !ShouldProcess(definition))
+                // Snapshot both registries at tick start. Structural mutations requested by
+                // callbacks are committed only after every selected instance has completed.
+                var handlesAtTickStart = _handles.ToArray();
+                var definitionsAtTickStart = (FSM[])_definitions.Clone();
+
+                for (var i = 0; i < definitionsAtTickStart.Length; i++)
                 {
-                    continue;
+                    var definition = definitionsAtTickStart[i];
+                    if (definition == null || definition.ProcessingGroupID != processingGroupID || !ShouldProcess(definition))
+                    {
+                        continue;
+                    }
+
+                    UpdateDefinitionInstances(definition.FSM_ID, handlesAtTickStart);
                 }
-
-                UpdateDefinitionInstances(definition.FSM_ID, handlesAtTickStart);
             }
-
-            ProcessPendingLifecycleChanges();
+            finally
+            {
+                EndUpdate();
+            }
         }
 
         /// <summary>Updates eligible live instances regardless of processing group.</summary>
         public void UpdateAll()
         {
-            var handlesAtTickStart = _handles.ToArray();
-            var definitionCountAtTickStart = _definitions.Length;
-
-            for (var i = 0; i < definitionCountAtTickStart; i++)
+            BeginUpdate();
+            try
             {
-                var definition = _definitions[i];
-                if (definition != null && ShouldProcess(definition))
+                var handlesAtTickStart = _handles.ToArray();
+                var definitionsAtTickStart = (FSM[])_definitions.Clone();
+
+                for (var i = 0; i < definitionsAtTickStart.Length; i++)
                 {
-                    UpdateDefinitionInstances(definition.FSM_ID, handlesAtTickStart);
+                    var definition = definitionsAtTickStart[i];
+                    if (definition != null && ShouldProcess(definition))
+                    {
+                        UpdateDefinitionInstances(definition.FSM_ID, handlesAtTickStart);
+                    }
                 }
             }
-
-            ProcessPendingLifecycleChanges();
+            finally
+            {
+                EndUpdate();
+            }
         }
 
         /// <summary>Returns the number of live handles in a processing group.</summary>
@@ -296,31 +316,107 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             }
         }
 
-        private void ProcessPendingLifecycleChanges()
+        private void BeginUpdate()
         {
-            if (_pendingUnregisterIDs.Count > 0)
+            if (_isUpdating)
             {
-                var definitions = _pendingUnregisterIDs.ToArray();
-                _pendingUnregisterIDs.Clear();
-                for (var i = 0; i < definitions.Length; i++)
-                {
-                    Unregister(definitions[i]);
-                }
+                throw new InvalidOperationException("Nested updates on the same integer FSM runtime are not supported.");
             }
 
-            if (_pendingRemovalHandles.Count > 0)
+            _isUpdating = true;
+        }
+
+        private void EndUpdate()
+        {
+            try
             {
-                var handles = _pendingRemovalHandles.ToArray();
-                _pendingRemovalHandles.Clear();
-                for (var i = 0; i < handles.Length; i++)
+                ProcessPendingLifecycleChanges();
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
+        }
+
+        private void ProcessPendingLifecycleChanges()
+        {
+            // Keep the mutation boundary active while teardown callbacks run. Any new
+            // structural requests made by those callbacks join this FIFO and are drained
+            // before the runtime becomes externally mutable again.
+            while (_pendingMutations.Count > 0 || _pendingUnregisterIDs.Count > 0 || _pendingRemovalHandles.Count > 0)
+            {
+                while (_pendingMutations.Count > 0)
                 {
-                    var handle = handles[i];
-                    if (handle.IsRegistered)
+                    _pendingMutations.Dequeue().Invoke();
+                }
+
+                if (_pendingUnregisterIDs.Count > 0)
+                {
+                    var definitions = _pendingUnregisterIDs.ToArray();
+                    _pendingUnregisterIDs.Clear();
+                    for (var i = 0; i < definitions.Length; i++)
                     {
-                        RemoveInstance(handle);
+                        UnregisterNow(definitions[i]);
+                    }
+                }
+
+                if (_pendingRemovalHandles.Count > 0)
+                {
+                    var handles = _pendingRemovalHandles.ToArray();
+                    _pendingRemovalHandles.Clear();
+                    for (var i = 0; i < handles.Length; i++)
+                    {
+                        RemoveInstanceNow(handles[i]);
                     }
                 }
             }
+        }
+
+        private void RegisterNow(FSM definition, int processingGroupID)
+        {
+            definition.ProcessingGroupID = processingGroupID;
+            EnsureDefinitionCapacity(definition.FSM_ID + 1);
+
+            if (_definitions[definition.FSM_ID] != null)
+            {
+                _definitions[definition.FSM_ID] = null;
+                _definitionErrorCounts.Remove(definition.FSM_ID);
+                RemoveDefinitionInstances(definition.FSM_ID);
+            }
+
+            _definitions[definition.FSM_ID] = definition;
+            _processCounters[definition.FSM_ID] = 0;
+        }
+
+        private bool UnregisterNow(int fsmID)
+        {
+            if (!TryGetDefinition(fsmID, out _))
+            {
+                return false;
+            }
+
+            _definitions[fsmID] = null;
+            _processCounters[fsmID] = 0;
+            _definitionErrorCounts.Remove(fsmID);
+            RemoveDefinitionInstances(fsmID);
+            return true;
+        }
+
+        private bool RemoveInstanceNow(FSMHandleInt handle)
+        {
+            if (handle == null)
+            {
+                return false;
+            }
+
+            var index = _handles.IndexOf(handle);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            RemoveHandleAt(index);
+            return true;
         }
 
         private void RemoveDefinitionInstances(int fsmID)
