@@ -41,6 +41,10 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
         /// <summary>Indicates whether the current state has been entered.</summary>
         public bool HasEnteredCurrentState { get; internal set; }
 
+        /// <summary>Indicates that the current state's Exit callback has already run.</summary>
+        /// <remarks>Prevents deferred teardown from invoking the same lifecycle exit twice.</remarks>
+        internal bool HasExitedCurrentState { get; set; }
+
         /// <summary>Indicates whether this handle has completed teardown.</summary>
         public bool IsDestroyed { get; private set; }
 
@@ -88,6 +92,7 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             }
 
             CurrentStateID = initialStateID;
+            HasExitedCurrentState = false;
             HasEnteredCurrentState = Definition.HasState(initialStateID);
         }
 
@@ -109,6 +114,7 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                     var currentState = Definition.GetState(CurrentStateID);
                     if (currentState != null)
                     {
+                        HasExitedCurrentState = false;
                         currentState.Enter(Context);
 
                         // Entry callbacks can unregister this definition and destroy
@@ -252,6 +258,8 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             finally
             {
                 _isExecutingExitCallback = false;
+                HasExitedCurrentState = true;
+                HasEnteredCurrentState = false;
             }
         }
 
@@ -271,7 +279,7 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             // callback is already the lifecycle exit for this state. Do not invoke it again.
             var wasExecutingExitCallback = _isExecutingExitCallback;
             var state = Definition.GetState(CurrentStateID);
-            if (!wasExecutingExitCallback && state != null && Context != null)
+            if (!wasExecutingExitCallback && !HasExitedCurrentState && state != null && Context != null)
             {
                 try
                 {
