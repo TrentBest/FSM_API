@@ -250,15 +250,26 @@ No merge to `master`, NuGet publication, release, Pages deployment, credential c
 
 - [.NET run #47720477073](https://github.com/TrentBest/FSM_API/actions/runs/47720477073) completed successfully on the exact current HEAD. The .NET 10 build/test step, package artifact generation, DLL/NuGet artifact uploads, and DocFX documentation build all succeeded. The workflow's `publish_nuget` job was skipped. This record does not claim a test count because the available job summary does not expose one.
 - [Pages run #47720427383](https://github.com/TrentBest/FSM_API/actions/runs/47720427383) completed successfully on the immediate parent revision `64522d312c9faae2851fea8166698f7a2a82483b`. It passed Pages workflow-contract validation, browser JavaScript syntax and behavior tests, source-link validation, DocFX generation, exact build-provenance stamping, Jazz Hands tests/stamping, and artifact upload. It is **not** an exact-HEAD Pages run: the current HEAD's final change is in `Tests/IntegerBacked/IntegerParityTests.cs`, which is outside the Pages workflow's path filters.
-- [Sith Policy run #47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) completed its inventory evaluation successfully on the exact current HEAD. A successful workflow execution is not the same as compliance: the live branch inventory remains **33 refs**, so the policy result is **NON-COMPLIANT** (exactly `development` and `master` are required). The workflow is informational during development; publication remains blocked by the separate Pages dispatch gate.
+- [Sith Policy run #47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) completed its inventory evaluation successfully on the exact current HEAD. A successful workflow execution is not the same as compliance: the live branch inventory returned **34 refs** at the latest refresh, so the policy result is **NON-COMPLIANT** (exactly `development` and `master` are required). The workflow is informational during development; publication remains blocked by the separate Pages dispatch gate.
 - No deployment or NuGet publication was performed. The Pages deployment and NuGet publication jobs were skipped.
 
 ### Current branch inventory
 
-The live GitHub branch endpoint returned **33 refs**: `development`, `master`, and 31 surplus branches. No branches were deleted. Five branches remain candidates for owner-controlled deletion review: `HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`. Retain the four unreferenced branches `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate` for review; open-PR head branches remain preserved.
+The live GitHub branch endpoint returned **34 refs**: `development`, `master`, and 32 surplus branches. No branches were deleted. Five branches remain candidates for owner-controlled deletion review: `HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`. Retain `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `fix/context-validity-execution-gate`, and `fix/docfx-static-assets-and-source-links` for further review; open-PR head branches remain preserved.
 
 ### Definition replacement candidate review
 
 PR [#42](https://github.com/TrentBest/FSM_API/pull/42) remains open/draft and is **not** safe to merge or port wholesale. Its current head is 140 commits ahead and 118 behind `development`; it overlaps current runtime, tests, Pages workflow, README, and readiness/evidence documentation. Its tick-boundary, deferred registration, lifecycle, and integer `MoveInstance` work remain valuable review targets, but each behavior must be isolated and revalidated against the current bounded-array contract, scheduler parity tests, and manual Pages publication gate before integration.
 
 The current evidence status remains **not release-ready**. Weighted readiness remains **not scored**. The Pages experience has a validated artifact on the immediate parent revision, not a live-route verification or deployment.
+
+
+### Live inventory correction — 2026-12-07
+
+A subsequent live refresh found **34 branches** (32 surplus), not 33. Of the 32 surplus refs, 22 are heads of open PRs and remain preserved for review. Ten have no open PR head:
+- **Manual deletion review candidates (five):** `HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, `feature/fsm-api-2.0-work`.
+- **Retain for source review (five):** `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, `fix/context-validity-execution-gate`, `fix/docfx-static-assets-and-source-links`.
+
+This is a point-in-time inventory. No branch was deleted. The standalone Sith workflow completed its evaluation successfully, but its evaluated policy state is still NON-COMPLIANT because 34 is not exactly two.
+
+The latest exact-current-HEAD Pages artifact run is [#47721305429](https://github.com/TrentBest/FSM_API/actions/runs/47721305429) on `a45cfb5fbec072289e7a9c78bb4c00dbabd7dcee`; all Pages build, behavior, documentation, provenance, and artifact steps passed. It was not deployed. The exact-HEAD .NET run [#47721305152](https://github.com/TrentBest/FSM_API/actions/runs/47721305152) was still in progress at this inventory refresh.
