@@ -55,9 +55,8 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             Id = id;
             CurrentStateID = Definition.InitialStateID;
 
-            // Match the string-backed constructor contract: a successfully created handle
-            // begins eligible for execution. The context remains caller-owned.
-            Context.IsValid = true;
+            // The context is caller-owned. Preserve the validity value supplied by the
+            // caller; false suspends this handle without changing its registration or lifecycle.
         }
 
         /// <summary>
