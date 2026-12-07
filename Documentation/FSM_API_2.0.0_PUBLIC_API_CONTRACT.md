@@ -67,6 +67,16 @@ Owns the diagnostic and error-policy boundary:
 - Deterministic behavior when callbacks both invalidate/destroy an instance and throw.
 - Full threshold-policy and exception-path parity remains a tracked 2.0 release gate.
 
+**Observed integer error-accounting behavior (development; not a parity claim):**
+
+- Both representations read the shared `InstanceErrorThreshold` and `DefinitionErrorThreshold` settings (defaults: 5 and 3). Instance counts are cumulative until reset or teardown; successful updates do not reset them. A definition count advances when an instance is removed after reaching its instance threshold.
+- Integer counts belong to an individual `FSMRuntime`. Its getters return defensive snapshots; callers cannot mutate internal counters through a returned dictionary. Per-handle and per-definition resets are available, but there is no global integer-counter reset.
+- An integer handle's `Update()` reports callback failures to its owning runtime and swallows the callback exception. `TransitionTo()` reports the failure and rethrows it. If either direct call crosses the instance threshold, the handle is marked pending; the owning runtime processes pending removal/unregistration at the end of its next `Update` or `UpdateAll`.
+- Manual transition-guard exceptions are isolated as internal diagnostics and do not increment the handle's instance counter. Forced-transition target-entry failures reached through `ResetFSMInstance()` are reported and propagated but do not currently enter the runtime's instance counter. Direct `Initialize()` entry failures currently propagate without internal diagnostic or instance accounting.
+- Teardown `Exit` failures are reported as internal diagnostics; integer runtime removal still completes. These paths are covered as current-behavior characterization in `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs` and tracked in [issue #61](https://github.com/TrentBest/FSM_API/issues/61).
+
+The string-backed API retains its own static counter dictionaries, live mutable getter results, global `Reset()`, and deferred-modification cleanup. Do not describe these surfaces as equivalent to the integer runtime until the issue #61 contract and fault-injection matrix are deliberately resolved.
+
 An invalid context is an execution eligibility gate, not an implicit destruction request. Error policy may explicitly schedule shutdown; validity alone must not.
 
 ## 3. String and integer parity is a first-class release gate
