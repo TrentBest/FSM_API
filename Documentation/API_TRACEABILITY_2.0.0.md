@@ -186,3 +186,10 @@ The current source inventory confirms these capabilities are **not yet present**
 The current integer `Register` / `Unregister` operations synchronously remove instances and invoke lifecycle callbacks. The exact ordering and callback re-entrancy contract must be designed and regression-tested before these operations are described as tick-atomic.
 
 [Draft PR #42](https://github.com/TrentBest/FSM_API/pull/42) is the source candidate for these behaviors, but it is materially behind `development` and includes unrelated/stale Pages and documentation changes. Its code is not treated as integrated merely because its branch tests pass. The next port must be source-reviewed against the current branch and validated on the current .NET target matrix.
+
+
+## PR #42 re-evaluation against the current base — 2026-12-06
+
+A fresh comparison after the candidate branch advanced reports `fix/integer-definition-reregistration` at **140 commits ahead / 106 commits behind** current `development`, with 27 changed files relative to its merge base. The candidate includes both string and integer runtime changes, broad facade/handle changes, a Pages workflow, readiness/branch documentation, and several hundred lines of regression tests. This is not a focused current-base integer-only patch.
+
+Disposition remains: **do not merge wholesale**. Reconcile behavior against current source and port only narrowly reviewed runtime/test changes after adapting them to the current implementation. Keep current Pages workflow, evidence, branch policy, and development-only corrections. Any port must preserve existing development behavior and validate on the current target matrix before documentation is updated to claim the new contract.
