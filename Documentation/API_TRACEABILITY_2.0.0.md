@@ -27,8 +27,8 @@ The integer runtime is independent: it owns its own registry and integer identit
 |---|---|---|
 | `CreateFiniteStateMachine(string, int, string)` | `FsmApi.Create.CreateFiniteStateMachine` → `FSMBuilder` | XML docs exist on implementation; builder deep-dive and core concepts explain the fluent definition model. Verify invalid input, process-rate normalization, existing-definition behavior, and build/registration semantics with focused tests. |
 | `CreateFiniteStateMachine(int, int, int)` | `IntegerBacked.FsmApi.Create.CreateFiniteStateMachine` → `FSMBuilderInt` | Integer builder validates non-negative FSM/group IDs and duplicate state IDs. Verify sparse IDs, initial-state ordering, invalid process rates, and empty-definition behavior. |
-| `CreateInstance(string, IStateContext, string)` | `FsmApi.Create.CreateInstance` | XML docs exist; verify missing definition, null context, handle identity, initial validity, and registry insertion. |
-| `CreateInstance(int, IStateContext)` | `IntegerBacked.FsmApi.Create.CreateInstance` → `FSMRuntime.CreateInstance` | Integer surface tests exist; verify parity for lifecycle and context validity. |
+| `CreateInstance(string, IStateContext, string)` | `FsmApi.Create.CreateInstance` | XML docs exist; tests cover missing definition, null context, handle identity, caller-supplied validity preservation, and registry insertion. |
+| `CreateInstance(int, IStateContext)` | `IntegerBacked.FsmApi.Create.CreateInstance` → `FSMRuntime.CreateInstance` | Runtime tests cover handle registration and caller-supplied validity preservation; the trace-based parity test constructs both representations with an invalid context and verifies suspension/resumption. |
 | `RegisterDefinition(IntegerBacked.FSM)` | `IntegerBacked.FsmApi.Create.RegisterDefinition` | Verify null rejection, duplicate registration/re-registration, and replacement behavior. |
 | `CreateProcessingGroup(string)` | `FsmApi.Create.CreateProcessingGroup` | Verify idempotence, invalid names, and interaction with removal/recreation. |
 
