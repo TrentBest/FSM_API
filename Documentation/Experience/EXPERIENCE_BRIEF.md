@@ -206,3 +206,14 @@ The current exact development checkpoint `b842d00c1e3ea29487693eff5d864b55f0cd74
 The Behavior Control Room remains source-integrated but unpublished. StoryBuilder's destination must continue to use `canonicalRoute: null` and `readiness: unverified` until owner-authorized deployment and independent live-route observation.
 
 The next runtime domain review remains integer mutation semantics: definition replacement/unregistration are synchronous; tick-boundary replacement, handle-preserving rebind, integer handle movement, and complete callback re-entrancy protection are not integrated. PR #42 is still a divergent design donor; inspect and harvest only behavior backed by a clear contract and focused tests. Error-accounting parity issue [#61](https://github.com/TrentBest/FSM_API/issues/61) remains open.
+
+
+## Control Room technical update — callback mutation boundary (2026-12-07)
+
+The Behavior Control Room's technical model now includes a safe structural-mutation beat: while a host tick is processing its start-of-tick snapshot, callbacks may request definition replacement, unregistration, or instance removal. Those structural changes are applied FIFO at the end-of-tick boundary. The active callback handle is marked pending immediately so it cannot continue through later transition work, while sibling instances already selected for the tick can finish. Nested updates on the same runtime are rejected, and completed Exit callbacks are tracked so deferred teardown does not invoke them twice.
+
+This is real integer-runtime implementation work, not a browser simulation claim. The corresponding browser station should teach the boundary visually, while clearly labeling itself as a pedagogical model rather than executing the .NET runtime. Regression coverage lives in the IntegerBacked mutation-boundary and lifecycle-edge-case test suites.
+
+Latest implementation/test source: [963d72a7b39e8433e1ca9938563932e8a3a20099](https://github.com/TrentBest/FSM_API/commit/963d72a7b39e8433e1ca9938563932e8a3a20099). Exact-head .NET validation is pending in [run #47939331641](https://github.com/TrentBest/FSM_API/actions/runs/47939331641); the preceding Pages artifact validation passed in [run #47939237351](https://github.com/TrentBest/FSM_API/actions/runs/47939237351). Keep the destination unverified and unpublished until the owner authorizes deployment and the live route is independently observed.
+
+Still outside this slice: handle-preserving replacement, integer instance movement, full API/diagnostic parity, and benchmark evidence.
