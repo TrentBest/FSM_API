@@ -843,7 +843,7 @@ No PR was closed, merged, or retargeted. No branch was deleted or rewritten.
 
 The nine evidence-backed closure candidates were closed unmerged after owner authorization: [#23](https://github.com/TrentBest/FSM_API/pull/23), [#39](https://github.com/TrentBest/FSM_API/pull/39), [#40](https://github.com/TrentBest/FSM_API/pull/40), [#41](https://github.com/TrentBest/FSM_API/pull/41), [#44](https://github.com/TrentBest/FSM_API/pull/44), [#48](https://github.com/TrentBest/FSM_API/pull/48), [#52](https://github.com/TrentBest/FSM_API/pull/52), [#55](https://github.com/TrentBest/FSM_API/pull/55), and [#56](https://github.com/TrentBest/FSM_API/pull/56). Each closure has a rationale recorded in its PR conversation. None was merged.
 
-A fresh live GitHub read after closure reports **28 branches and 14 open pull requests**. The exact live branch refs are:
+A fresh live GitHub read after closure reports **28 branches and 13 open pull requests**. The exact live branch refs are:
 
 - `AddingUnitTests`
 - `RefactoringToHashBacking`
