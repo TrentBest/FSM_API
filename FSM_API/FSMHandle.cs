@@ -164,7 +164,7 @@ namespace TheSingularityWorkshop.FSM_API
 
         // Prevent teardown from invoking Exit recursively when an Exit callback destroys its own definition.
         private bool _isExecutingExitCallback;
-        internal bool HasExitedCurrentState { get; private set; }
+        internal bool HasExitedCurrentState { get; set; }
 
         /// <summary>
         /// Tracks whether the current state's entry action has run for this handle.
