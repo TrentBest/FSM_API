@@ -763,3 +763,18 @@ The open-PR search still returns **22 open PRs**, so all 22 PR-head refs remain 
 | #18 | `feature/fsm-api-2.0` | Draft, 90 files, 4,798 additions / 813 deletions; last updated 2026-10-29; mergeability false. | Major historical 2.0 work; must audit unique source before any closure or branch retirement. |
 
 The next objective is to reduce the 22 open-PR branches by resolving genuinely superseded PRs, not by deleting their heads while PRs remain open. The first two clear review candidates are #39 and #48. No PRs were closed or retargeted in this audit. No branch was deleted by the assistant, no merge or release occurred, and no Pages deployment was initiated.
+
+## PR supersession review — 2026-12-07
+
+A fresh GitHub read still returns **28 branches** and **22 open PRs**. The 22 open-PR head branches remain protected until their PRs are explicitly resolved. A focused review now identifies three PRs whose changes are superseded by the current development source or a newer active PR.
+
+| PR | Head branch | Verified overlap / current state | Proposed disposition |
+|---|---|---|---|
+| [#39](https://github.com/TrentBest/FSM_API/pull/39) | `feature/net10-validation-lane` | Its two-file delta migrates the test/workflow lane from .NET 8 to .NET 10. Current development already targets `net10.0`, runs the .NET 10 SDK, and uses the later normalized test-project configuration. The PR's old project-file formatting and XML-doc setting are not the current implementation. | **Close as superseded** after owner approval; the .NET 10 migration is already represented on development. |
+| [#48](https://github.com/TrentBest/FSM_API/pull/48) | `chore/quiet-test-xml-doc-warnings` | Its only changed file removes test-project XML documentation generation and normalizes the project reference/formatting. Current `Tests/FSM_API.Tests.csproj` already has that exact resulting configuration. | **Close as superseded** after owner approval; no unique source delta remains. |
+| [#52](https://github.com/TrentBest/FSM_API/pull/52) | `fix/pages-jazz-hands-docfx-fragment` | Its three changed files are all covered by the newer Control Room PR #53. The Jazz Hands unit-test patch is byte-for-byte identical; the stamper has only an equivalent quote-style difference; #53's Pages workflow is a larger superset with pinned Actions, workflow-contract checks, experience tests, non-cancelling concurrency, exact provenance, and the manual Sith/CiAi publication gate. | **Close as superseded by #53** after owner approval. Keep #53 as the active integrated experience review record. |
+
+These are PR-closure recommendations, not executed actions. No PR was closed, merged, or retargeted, and no branch was deleted. If the owner approves closure, the three head refs become eligible for a separate manual deletion review; branch deletion remains owner-controlled.
+
+The current four unpaired historical refs remain `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate`. All other open-PR branches remain preserved. The exact-two-branch Sith gate remains closed at 28 refs.
+
