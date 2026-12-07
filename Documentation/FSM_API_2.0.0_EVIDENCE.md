@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Current Evidence Ledger
 
-**Assessment date:** 2026-12-06  
-**Source checkpoint:** `development` at [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92) (documentation and source-link correction after implementation checkpoint `04aa16a4410c0d4a9974ca63676fca14c2c063eb`)  
+**Assessment date:** 2026-12-07  
+**Historical source checkpoint:** `development` at [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92); superseded by the 2026-12-07 review below (documentation and source-link correction after implementation checkpoint `04aa16a4410c0d4a9974ca63676fca14c2c063eb`)  
 **Assessment type:** source and workflow evidence snapshot; not a release-readiness approval.
 
 ## Executive status
@@ -240,3 +240,25 @@ This exact-head validation supersedes the earlier `a81fa520...` checkpoint for t
 - The Control Room and cinematic Pages source are present on development. Browser stations are explanatory models, not execution of the .NET runtime or benchmark evidence. StoryBuilder canonical route remains unverified pending separately authorized deployment and live observation.
 
 No merge to `master`, NuGet publication, release, Pages deployment, credential change, or branch deletion occurred.
+
+
+## Review update — 2026-12-07 (supersedes the earlier live-status snapshot)
+
+**Current development HEAD:** [`aaf39789bbbe55b9cd1707404baec5139d9cc309`](https://github.com/TrentBest/FSM_API/commit/aaf39789bbbe55b9cd1707404baec5139d9cc309).
+
+### Exact-revision validation
+
+- [.NET run #47720477073](https://github.com/TrentBest/FSM_API/actions/runs/47720477073) completed successfully on the exact current HEAD. The .NET 10 build/test step, package artifact generation, DLL/NuGet artifact uploads, and DocFX documentation build all succeeded. The workflow's `publish_nuget` job was skipped. This record does not claim a test count because the available job summary does not expose one.
+- [Pages run #47720427383](https://github.com/TrentBest/FSM_API/actions/runs/47720427383) completed successfully on the immediate parent revision `64522d312c9faae2851fea8166698f7a2a82483b`. It passed Pages workflow-contract validation, browser JavaScript syntax and behavior tests, source-link validation, DocFX generation, exact build-provenance stamping, Jazz Hands tests/stamping, and artifact upload. It is **not** an exact-HEAD Pages run: the current HEAD's final change is in `Tests/IntegerBacked/IntegerParityTests.cs`, which is outside the Pages workflow's path filters.
+- [Sith Policy run #47720477006](https://github.com/TrentBest/FSM_API/actions/runs/47720477006) completed its inventory evaluation successfully on the exact current HEAD. A successful workflow execution is not the same as compliance: the live branch inventory remains **33 refs**, so the policy result is **NON-COMPLIANT** (exactly `development` and `master` are required). The workflow is informational during development; publication remains blocked by the separate Pages dispatch gate.
+- No deployment or NuGet publication was performed. The Pages deployment and NuGet publication jobs were skipped.
+
+### Current branch inventory
+
+The live GitHub branch endpoint returned **33 refs**: `development`, `master`, and 31 surplus branches. No branches were deleted. Five branches remain candidates for owner-controlled deletion review: `HireMeFSMDemo`, `feature/integer-backed-runtime`, `feature/fsm-api-2.0-next`, `feature/fsm-api-2.0-registry`, and `feature/fsm-api-2.0-work`. Retain the four unreferenced branches `AddingUnitTests`, `RefactoringToHashBacking`, `WindowsFormsEditor`, and `fix/context-validity-execution-gate` for review; open-PR head branches remain preserved.
+
+### Definition replacement candidate review
+
+PR [#42](https://github.com/TrentBest/FSM_API/pull/42) remains open/draft and is **not** safe to merge or port wholesale. Its current head is 140 commits ahead and 118 behind `development`; it overlaps current runtime, tests, Pages workflow, README, and readiness/evidence documentation. Its tick-boundary, deferred registration, lifecycle, and integer `MoveInstance` work remain valuable review targets, but each behavior must be isolated and revalidated against the current bounded-array contract, scheduler parity tests, and manual Pages publication gate before integration.
+
+The current evidence status remains **not release-ready**. Weighted readiness remains **not scored**. The Pages experience has a validated artifact on the immediate parent revision, not a live-route verification or deployment.
