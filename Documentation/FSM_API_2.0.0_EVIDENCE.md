@@ -226,3 +226,17 @@ These are recommendations for owner-controlled cleanup, not deleted branches. Th
 - [Sith inventory workflow #47701931141](https://github.com/TrentBest/FSM_API/actions/runs/47701931141) completed its read-only evaluation. The repository has **34 refs**, so it remains non-compliant with the exact-two-branch rule. Nine surplus branches without an open PR head reference are listed in the branch inventory section; no branches were deleted.
 
 This exact-head validation supersedes the earlier `a81fa520...` checkpoint for the integrated development tree. It still does not establish complete string/integer parity, benchmark parity, package publication, Pages deployment, or a live public route.
+
+
+## Live development checkpoint — 2026-12-06 (supersedes prior exact-head status)
+
+**Exact development head:** [`73e6b6c20a98d7357c1abdaf82ca6b312f7dd208`](https://github.com/TrentBest/FSM_API/commit/73e6b6c20a98d7357c1abdaf82ca6b312f7dd208).
+
+- [.NET workflow #47702907979](https://github.com/TrentBest/FSM_API/actions/runs/47702907979): completed successfully. The configured library target frameworks built; the .NET 10 test suite passed. Package artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #47702908174](https://github.com/TrentBest/FSM_API/actions/runs/47702908174): DocFX/site generation and validation completed successfully. The exact-two-branch publication gate and deployment job were skipped for this push event. This is artifact validation, not deployment or live-route verification.
+- [Sith workflow #47702907891](https://github.com/TrentBest/FSM_API/actions/runs/47702907891): completed successfully as a policy evaluation. The live branch inventory is **34 refs** (2 canonical + 32 surplus); exact-two-branch compliance is not met.
+- The current runtime still has synchronous definition replacement/unregistration. It has no integer `MoveInstance`, no queued tick-boundary registration/move path, and no handle-preserving replacement. The documented mutation-parity gap remains open.
+- PR #42 remains draft and diverged: current `development` is 140 commits behind its head and the PR head is 106 commits behind current development. Its 27-file candidate is not a safe wholesale integration; isolate changes on the current base and retain the current development-only workflow/docs.
+- The Control Room and cinematic Pages source are present on development. Browser stations are explanatory models, not execution of the .NET runtime or benchmark evidence. StoryBuilder canonical route remains unverified pending separately authorized deployment and live observation.
+
+No merge to `master`, NuGet publication, release, Pages deployment, credential change, or branch deletion occurred.
