@@ -212,3 +212,22 @@ Draft [PR #42](https://github.com/TrentBest/FSM_API/pull/42) now compares **140 
 Do not merge or port the candidate wholesale. Preserve current development's caller-validity and original-exception identity contracts; port registration/replacement, move, and operation-scope behaviors only as separately reviewed changes with exact-head regression evidence.
 
 The current source/API/test/visual traceability remains partial; the browser Behavior Control Room is a teaching model rather than .NET runtime execution or benchmark evidence. Runtime tests execute on .NET 10 only; configured library target frameworks are build-validated. Package version remains 1.0.13. No release, publication, deployment, merge, or branch deletion is authorized by this evidence update.
+
+## Error-accounting characterization — 2026-12-07
+
+New focused coverage: `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs`.
+
+Exact code/test checkpoint: [`4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5`](https://github.com/TrentBest/FSM_API/commit/4f5e972ebc0d430885e3c1b574adbfd7c2c0f5d5). Its .NET 10 build/test job [#47758362223](https://github.com/TrentBest/FSM_API/actions/runs/47758362223) passed **513/513 tests**, with 0 failed, 0 skipped, 0 build warnings, and 0 build errors. NuGet artifact generation succeeded; publication was skipped. This is a code/test checkpoint, not a claim that all error-policy parity criteria are complete.
+
+The new suite verifies:
+- Integer counters are owned by each `FSMRuntime`; the same FSM ID in two runtimes does not share counts.
+- Integer counter getters return defensive snapshots.
+- Instance failures are cumulative; a direct handle threshold crossing marks pending cleanup, which is completed at the next owning runtime update.
+- Definition-level threshold accounting accumulates one failing-instance removal per handle and unregisters at the configured threshold.
+- A throwing manual transition guard is reported as an internal diagnostic and does not increment the owning handle's instance counter.
+- A forced reset target's Enter failure is reported and propagated, but is not counted by the runtime's instance ErrorReporter.
+- Direct `Initialize` Enter failure currently propagates without internal diagnostic or runtime instance accounting.
+- Teardown Exit failure is reported as an internal diagnostic while runtime handle removal completes.
+
+These are observed current-development semantics, not a declaration of full string/integer parity. String counters remain static/global with live mutable getters and global reset; integer counters remain per-runtime with snapshot getters and per-handle/per-definition resets. Both use shared threshold settings, but their ownership and cleanup scheduling differ. The public contract and issue #61 retain these differences as explicit design decisions and release gates until the equivalent fault-injection matrix is complete.
+
