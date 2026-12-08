@@ -48,7 +48,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 | `UpdateAllIntegerBacked()` | Integer | Multi-group scheduling and eligibility tests |
 | `Unregister(int)` | Integer | Synchronous outside updates; callback-originated calls mark the active handle pending and enqueue definition teardown for the FIFO end-of-tick boundary; lifecycle regression tests |
 | `Contains(int)` | Integer | Registration/re-registration boundary tests |
-| `MoveInstance(FSMHandle, string)` | String | Deferred-mutation boundary tests; no integer-backed equivalent is exposed yet |
+| `MoveInstance(FSMHandle, string)` | String | Deferred-mutation boundary tests; no integer-backed equivalent is exposed yet. The integer runtime's definition-owned group/rate/cadence and readonly handle definition make this a transfer/migration design gap, not a missing overload; see [integer transfer contract audit](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). |
 | `AddStateToFSM(...)` | String | Runtime modifier tests; duplicate-state/update semantics |
 | `AddTransition(...)` | String | `FSM_API.Interaction.AddTransition` delegates to `FSM.AddTransition`; supports the Any-State sentinel and replaces an existing transition with the same endpoints. Regression tests cover Any-State registration/execution and replacement. |
 | `DestroyFiniteStateMachine(string, string)` | String | Definition destruction and dependent-instance teardown |
@@ -258,3 +258,8 @@ Lifecycle-marker details:
 - Regression DestroyingDefinitionDuringForcedTargetEnterExitsTargetNotSourceAgain now passes as part of the exact 516-test suite.
 
 The callback mutation-boundary slice is validated. Integer movement semantics, complete diagnostic parity, and equivalent-workload performance evidence remain separate open requirements. Current definition replacement is intentionally destructive; preserving live handles across a definition swap is not a promised behavior.
+
+
+### Integer instance-transfer source audit — 2026-12-08
+
+The string implementation moves a live handle to a same-named definition in another processing group, requiring the current state name to exist in the destination. The integer runtime instead assigns group and process rate to the definition, stores cadence by FSM ID, and derives handle identity from a readonly definition reference. A per-handle group reassignment is therefore not expressible without changing scheduler ownership; rebinding to another definition is a state migration. Equal numeric state IDs are not sufficient compatibility evidence. The design gate and minimum acceptance matrix are recorded in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). No integer move API is currently claimed.
