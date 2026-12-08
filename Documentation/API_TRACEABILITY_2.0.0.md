@@ -181,7 +181,7 @@ The current source inventory confirms these capabilities are **not yet present**
 - deferred/pending definition registration and replacement at a tick boundary;
 - deferred integer handle moves and coalescing semantics;
 - per-handle runtime operation scope to reject nested scheduler/handle operations;
-- preservation of live handle identity/context during integer definition replacement.
+- explicit documentation and tests for the current destructive replacement contract; a future identity-preserving migration API would be a separate feature requiring explicit state mapping.
 
 The current integer `Register` / `Unregister` operations synchronously remove instances and invoke lifecycle callbacks. The exact ordering and callback re-entrancy contract must be designed and regression-tested before these operations are described as tick-atomic.
 
@@ -257,4 +257,4 @@ Lifecycle-marker details:
 - String-backed forced transitions now reset the marker after committing the target identity and before invoking target Enter. This is required because target Enter may request definition destruction; teardown must then Exit the target state, not skip it based on the source state's completed Exit.
 - Regression DestroyingDefinitionDuringForcedTargetEnterExitsTargetNotSourceAgain now passes as part of the exact 516-test suite.
 
-The callback mutation-boundary slice is validated. Handle-preserving replacement, integer movement semantics, complete diagnostic parity, and equivalent-workload performance evidence remain separate open requirements.
+The callback mutation-boundary slice is validated. Integer movement semantics, complete diagnostic parity, and equivalent-workload performance evidence remain separate open requirements. Current definition replacement is intentionally destructive; preserving live handles across a definition swap is not a promised behavior.
