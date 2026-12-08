@@ -392,3 +392,18 @@ Current development HEAD: [3dca98774c8bbf18fa3f41f8a1a395b4777b0758](https://git
 - Still open: handle-preserving replacement/rebinding, an explicitly specified integer `MoveInstance` identity/compatibility contract, full string/integer diagnostic and interaction parity, and reproducible equivalent-workload performance evidence. Runtime tests execute on .NET 10; successful builds of other configured TFMs are compile evidence only.
 
 The Behavior Control Room remains `canonicalRoute: null` and readiness `unverified` in StoryBuilder until an explicitly authorized deployment and independent live-route observation. Package metadata remains 1.0.13 on this development line. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Review update — 2026-12-08: integer definition replacement contract
+
+The live integer runtime's replacement behavior is now explicitly documented as destructive rather than described ambiguously as handle-preserving rebinding. `FSMRuntime.Register` replaces a definition by detaching and destroying every live instance of the previous definition, invoking each teardown path once, resetting the definition's process counter, and installing the new definition under the same integer ID. It does not infer state correspondence or preserve old handles. This is intentional: identical integer state IDs across different definitions do not prove semantic identity.
+
+When replacement is requested inside a callback, the runtime queues it at the structural-mutation boundary. The active handle is marked pending immediately; other handles selected at tick start may complete their updates; teardown and replacement occur after the tick's selected work. A new instance of the replacement definition participates only in a subsequent update. This is reentrancy ordering, not cross-thread synchronization.
+
+Added a regression covering replacement from an update callback, sibling completion, exactly-once teardown of both old instances, handle invalidation, and execution of a newly created replacement instance on the next tick. The new exact-head CI result is pending; do not count this test as passed until its workflow completes.
+
+Exact-head validation on the preceding documentation-only commit `891a9ed154da2bbfc1eca310454dee2a07944b28` completed successfully: .NET run [#47966706384](https://github.com/TrentBest/FSM_API/actions/runs/47966706384), Pages artifact validation [#47966706875](https://github.com/TrentBest/FSM_API/actions/runs/47966706875), and Sith policy [#47966706499](https://github.com/TrentBest/FSM_API/actions/runs/47966706499). The .NET run passed; the Pages artifact generated and passed its JavaScript, DocFX, source-link, and Jazz Hands stamping checks. Publication was skipped. Artifact generation is not a live deployment.
+
+StoryBuilder's latest destination registry still has the FSM_API Behavior Control Room route unverified. Its earlier Pages run on handoff commit `ea38384e494fcc37fc5b6c52505add9ea36ba604` was cancelled; the StoryBuilder development branch has since advanced to `17baed2681d5b4b08ef4bcac587ece4615249079`, where .NET is running and Sith policy has failed due to the branch-policy evaluator. No live Pages deployment is claimed.
+
+No `master` changes, package publication, Pages deployment dispatch, or branch deletion were performed.
