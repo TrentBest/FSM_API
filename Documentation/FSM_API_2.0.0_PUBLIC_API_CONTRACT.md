@@ -147,7 +147,7 @@ Existing documentation is treated as a substantial first draft, not as finished 
 
 The standard is unusually high by design: documentation should function as a precise learning environment and an auditable companion to the implementation, not merely a collection of prose pages.
 
-## 6. Progress accounting
+## 7. Progress accounting
 
 The development graphic groups work by Create, Interact, and Error, while the overall percentage also accounts for cross-cutting parity, identity, verification, performance, documentation, and release governance.
 
@@ -155,7 +155,7 @@ A workstream earns completion only from committed implementation and relevant ev
 
 The overall score is a weighted engineering estimate, not code coverage or a release date. Reassess weights when the agreed 2.0.0 scope changes, record the reason, and update the README and SVG together. 100% means the release gates are evidenced and ready for owner review. It never authorizes publication by itself.
 
-## 7. Compatibility and migration
+## 8. Compatibility and migration
 
 The published 1.x package remains a separate compatibility line. Its namespace and call sites must not be silently rewritten in examples that claim to target 1.0.13. The 2.0 documentation must label version-specific examples clearly and provide a migration guide from the 1.x surface to the additive `FSM_API` namespace facade. The concise facade returns runtime types in the established namespace. Consumers using both namespaces can alias the concise entry point to keep it unambiguous. The intended call shape is:
 
