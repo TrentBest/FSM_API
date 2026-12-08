@@ -407,3 +407,26 @@ Exact-head validation on the preceding documentation-only commit `891a9ed154da2b
 StoryBuilder's latest destination registry still has the FSM_API Behavior Control Room route unverified. Its earlier Pages run on handoff commit `ea38384e494fcc37fc5b6c52505add9ea36ba604` was cancelled; the StoryBuilder development branch has since advanced to `17baed2681d5b4b08ef4bcac587ece4615249079`, where .NET is running and Sith policy has failed due to the branch-policy evaluator. No live Pages deployment is claimed.
 
 No `master` changes, package publication, Pages deployment dispatch, or branch deletion were performed.
+
+
+## Superseding exact-head validation and next domain gate — 2026-12-08
+
+Current `development` HEAD: [`6cc49740172d407f3fd345d15561655952e98980`](https://github.com/TrentBest/FSM_API/commit/6cc49740172d407f3fd345d15561655952e98980). This section supersedes earlier pending test/artifact statements above; historical checkpoints remain historical.
+
+- Exact-head [.NET #47982683991](https://github.com/TrentBest/FSM_API/actions/runs/47982683991): all six configured library target frameworks built; .NET 10 suite **518/518 passed**, 0 failed, 0 skipped, 0 warnings, 0 errors. NuGet package artifacts were generated; publication was skipped.
+- Exact-head [Pages #47982684467](https://github.com/TrentBest/FSM_API/actions/runs/47982684467): contract, browser syntax/behavior, source-link, DocFX, provenance, Jazz Hands, and artifact-upload checks passed. The deploy path was skipped; this is not a live publication.
+- Exact-head [Sith #47982684136](https://github.com/TrentBest/FSM_API/actions/runs/47982684136) completed its evaluator, but the direct branch inventory is still 28 refs. The required exact `development` + `master` pair is not satisfied; do not infer compliance from the evaluator's successful workflow conclusion.
+
+### Current integer mutation contract
+
+Callback-originated Register/replacement, Unregister, and RemoveInstance requests are queued FIFO to the end-of-tick boundary. The active callback handle is marked pending immediately, tick-start siblings may finish, and teardown-callback requests are drained before the runtime exits finalization. Nested updates on the same runtime are rejected. This is callback re-entrancy ordering, not thread safety.
+
+Definition replacement is destructive by design: old handles are detached and destroyed, teardown runs once, and a new definition is installed. Callers create new instances. Numeric state-ID equality is not semantic identity; no implicit handle-preserving rebind or migration is promised.
+
+### Next gate: explicit integer instance movement
+
+Do not copy the string-backed processing-group-only MoveInstance semantics into the integer runtime by assumption. Before adding an integer move API, define the target FSM identity and destination-state mapping explicitly. The contract must cover destination existence/compatibility, source Exit and target Enter timing, preservation or replacement of handle/context identity, process-rate counters, processing-group membership, invalid/removed handles, and moves requested during callbacks relative to queued registration, unregistration, and threshold teardown. Add focused tests for every ordering and failure case before updating the public API, XML docs, traceability, and Control Room teaching model.
+
+Still open: full string/integer diagnostic and interaction parity (including [issue #61](https://github.com/TrentBest/FSM_API/issues/61)) and reproducible equivalent-workload performance evidence. Runtime tests execute on .NET 10; other configured target frameworks are compile-validated only. Package version remains 1.0.13. StoryBuilder must retain `canonicalRoute: null` and `readiness: unverified` until authorized deployment and independent live-route observation.
+
+No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
