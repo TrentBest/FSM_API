@@ -365,3 +365,12 @@ The callback mutation-boundary correction is now validated at [85e88fcacbe830150
 - NuGet package artifact generation succeeded in the .NET workflow; publication was skipped. Package version remains 1.0.13.
 
 The Control Room remains canonicalRoute null and readiness unverified. Open domain gaps remain handle-preserving replacement/rebind, integer instance movement with an explicit identity/compatibility contract, full string/integer diagnostic parity, and reproducible equivalent-workload performance evidence. No merge to master, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Exact-head callback-registration boundary validation — 2026-12-08
+
+The integer runtime's callback-time structural-mutation contract received an additional focused regression at [083c86f2fef089298d3ea6b77e6441e3eb5b0d17](https://github.com/TrentBest/FSM_API/commit/083c86f2fef089298d3ea6b77e6441e3eb5b0d17): Register_FromUpdateCallback_CommitsAtEndOfTickAndRunsOnNextTick verifies that a definition registered from an update callback remains invisible during the active tick, becomes visible after the FIFO mutation boundary drains, and first executes on the following tick.
+
+Exact-head [.NET workflow #47965195570](https://github.com/TrentBest/FSM_API/actions/runs/47965195570) completed successfully: all configured library target frameworks built; the .NET 10 suite passed 517/517 tests, with 0 failed, 0 skipped, 0 warnings, and 0 errors. Package artifact generation completed; NuGet publication was skipped. Sith Policy run [#47965195546](https://github.com/TrentBest/FSM_API/actions/runs/47965195546) completed successfully as an informational development check. This test-only commit did not trigger a new Pages artifact build; no Pages deployment or NuGet publication occurred.
+
+The callback-time registration test supplements, rather than replaces, the broader mutation-boundary and lifecycle suite. Handle-preserving replacement/rebinding, integer MoveInstance semantics, full diagnostic parity, and equivalent-workload performance evidence remain open. The integer queue is not a cross-thread synchronization primitive.
