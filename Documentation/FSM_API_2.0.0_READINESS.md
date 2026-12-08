@@ -362,7 +362,7 @@ Implementation and test commits culminate at [963d72a7b39e8433e1ca9938563932e8a3
 
 Pages contract, browser behavior, source-link, DocFX, provenance, Jazz Hands, and artifact-upload checks passed at the immediately preceding code commit [42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6](https://github.com/TrentBest/FSM_API/commit/42a5f1660cb0a6a4c8ddc6b7ba21c54f377448a6) in [#47939237351](https://github.com/TrentBest/FSM_API/actions/runs/47939237351). No deployment occurred.
 
-Handle-preserving replacement, integer instance movement, full string/integer API and diagnostic parity, and reproducible equivalent-workload performance evidence remain open. The integer move operation requires a defined destination-identity and compatibility contract; the string-backed MoveInstance semantics are not assumed to transfer directly.
+Integer instance movement, full string/integer API and diagnostic parity, and reproducible equivalent-workload performance evidence remain open. Definition replacement is intentionally destructive in the current contract; preserving live handles across a definition swap is not an implicit runtime guarantee or a current parity requirement. A future migration operation would require an explicit state mapping and separate API contract. The integer move operation requires a defined destination-identity and compatibility contract; the string-backed MoveInstance semantics are not assumed to transfer directly.
 
 The current live branch inventory remains 28 refs, not the required exact development/master pair. Sith evaluation for the latest source is pending. Readiness remains not scored and not release-ready. Package version remains 1.0.13.
 
@@ -378,7 +378,7 @@ Current validated source: [85e88fcacbe830150175df9aa7be322c58248f90](https://git
 - Exact-head Sith evaluator [#47946762402](https://github.com/TrentBest/FSM_API/actions/runs/47946762402) passed, but direct branch inventory remains 28 refs, not exactly development and master. Do not infer branch compliance from the evaluator's success badge; the live inventory is the governing evidence.
 - Package artifact generation succeeded; NuGet publication was skipped. Version remains 1.0.13.
 
-This resolves the callback mutation-boundary validation gate for the current slice. It does not close handle-preserving replacement, integer instance movement, complete string/integer diagnostic parity, or performance evidence. Readiness remains not scored and not release-ready; no merge to master, release, publication, deployment, credential change, PR closure, or branch deletion occurred.
+This resolves the callback mutation-boundary validation gate for the current slice. It does not close integer instance movement, complete string/integer diagnostic parity, or performance evidence. Definition replacement is destructive by design; no handle-preserving rebind is promised. Readiness remains not scored and not release-ready; no merge to master, release, publication, deployment, credential change, PR closure, or branch deletion occurred.
 
 
 ## Exact-head implementation and Pages refresh — 2026-12-08
@@ -389,7 +389,7 @@ Current development HEAD: [3dca98774c8bbf18fa3f41f8a1a395b4777b0758](https://git
 - Exact-HEAD Pages artifact validation [#47965880160](https://github.com/TrentBest/FSM_API/actions/runs/47965880160) completed successfully. This is an artifact, not a Pages deployment.
 - Exact-HEAD Sith evaluator [#47965879929](https://github.com/TrentBest/FSM_API/actions/runs/47965879929) completed successfully. The live branch listing still contains 28 refs, including 26 beyond the required `development` + `master` pair. Evaluator success is not branch-policy compliance; no branch was deleted.
 - The latest implementation regression verifies that integer definition registration requested inside an update callback remains invisible during that tick, commits at the FIFO end-of-tick boundary, and first executes on the next tick. The integer mutation queue is callback/tick ordering, not cross-thread synchronization.
-- Still open: handle-preserving replacement/rebinding, an explicitly specified integer `MoveInstance` identity/compatibility contract, full string/integer diagnostic and interaction parity, and reproducible equivalent-workload performance evidence. Runtime tests execute on .NET 10; successful builds of other configured TFMs are compile evidence only.
+- Still open: an explicitly specified integer `MoveInstance` identity/compatibility contract, full string/integer diagnostic and interaction parity, and reproducible equivalent-workload performance evidence. Definition replacement is destructive by contract; a future state-preserving migration API is optional and separate. Runtime tests execute on .NET 10; successful builds of other configured TFMs are compile evidence only.
 
 The Behavior Control Room remains `canonicalRoute: null` and readiness `unverified` in StoryBuilder until an explicitly authorized deployment and independent live-route observation. Package metadata remains 1.0.13 on this development line. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
 
