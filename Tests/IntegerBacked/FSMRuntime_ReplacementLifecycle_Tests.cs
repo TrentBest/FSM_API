@@ -41,6 +41,60 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(exits, Is.EqualTo(1), "Replacement must tear down the old definition's live instance exactly once.");
         }
 
+
+        [Test]
+        public void Register_ReplacementFromUpdateCallback_CommitsAfterTickAndDestroysOldInstances()
+        {
+            var runtime = new IntegerFSMRuntime();
+            var firstUpdates = 0;
+            var secondUpdates = 0;
+            var replacementUpdates = 0;
+            var oldDefinitionExits = 0;
+            IntegerFSM replacement = null;
+
+            var original = new IntegerFSM(8, -1);
+            original.AddState(new IntegerFSMState(
+                0,
+                null,
+                _ =>
+                {
+                    firstUpdates++;
+                    if (replacement == null)
+                    {
+                        replacement = new IntegerFSM(8, -1);
+                        replacement.AddState(new IntegerFSMState(
+                            0, null, _ => replacementUpdates++, null));
+                        runtime.Register(replacement);
+                    }
+                },
+                _ => oldDefinitionExits++));
+            runtime.Register(original);
+
+            var first = runtime.CreateInstance(8, new TestContext { Name = "first" });
+            var second = runtime.CreateInstance(8, new TestContext { Name = "second" });
+
+            runtime.UpdateAll();
+
+            Assert.That(firstUpdates, Is.EqualTo(1));
+            Assert.That(secondUpdates, Is.Zero,
+                "The original test definition has no second-instance update callback.");
+            Assert.That(oldDefinitionExits, Is.EqualTo(2),
+                "Replacement is committed after the tick and exits every old instance exactly once.");
+            Assert.That(first.IsDestroyed, Is.True);
+            Assert.That(second.IsDestroyed, Is.True);
+            Assert.That(GetRegistrationFlag(first), Is.False);
+            Assert.That(GetRegistrationFlag(second), Is.False);
+            Assert.That(runtime.GetDefinition(8), Is.SameAs(replacement));
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+
+            var current = runtime.CreateInstance(8, new TestContext());
+            runtime.UpdateAll();
+
+            Assert.That(replacementUpdates, Is.EqualTo(1),
+                "The replacement definition becomes executable on the next tick.");
+            Assert.That(current.IsDestroyed, Is.False);
+        }
+
         private static bool GetRegistrationFlag(IntegerFSMHandleInt handle)
         {
             var property = typeof(IntegerFSMHandleInt).GetProperty(
