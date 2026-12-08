@@ -226,3 +226,30 @@ The callback mutation-boundary implementation is now validated at [85e88fcacbe83
 The lifecycle lesson must show the complete sequence: source Exit completes; the target identity is committed; the target's exit marker is reset; target Enter executes; if target Enter requests definition destruction, teardown exits the target exactly once. The browser station remains pedagogical and does not execute the .NET runtime.
 
 The Behavior Control Room remains canonicalRoute null and readiness unverified pending owner-authorized deployment and independent live-route observation. Handle-preserving replacement, integer movement, diagnostic parity, and performance evidence remain open.
+
+
+## Exact-head implementation, documentation, and StoryBuilder handoff — 2026-12-08
+
+**Current development revision:** [`6cc49740172d407f3fd345d15561655952e98980`](https://github.com/TrentBest/FSM_API/commit/6cc49740172d407f3fd345d15561655952e98980).
+
+The current integer runtime contract is now explicit and source-aligned:
+
+- Callback-originated registration/replacement, unregistration, and instance removal are queued FIFO and committed at the end-of-tick structural mutation boundary. The active callback handle is marked pending immediately; other handles selected at tick start may finish. Nested updates on the same runtime are rejected. The queue also drains structural requests raised by teardown callbacks.
+- Definition replacement is deliberately destructive. The previous definition's live handles are detached and destroyed, each eligible Exit path runs once, and the replacement is installed under the same integer definition ID. Callers create new instances after replacement. Equal numeric state IDs do not establish semantic identity; no implicit state-preserving rebind or migration is promised.
+- This is synchronous callback re-entrancy ordering, not thread safety or cross-thread synchronization.
+
+**Exact-head validation:**
+
+- [.NET workflow #47982683991](https://github.com/TrentBest/FSM_API/actions/runs/47982683991) passed: all six configured library target frameworks built; .NET 10 tests **518 passed, 0 failed, 0 skipped**; 0 warnings and 0 errors. Package artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #47982684467](https://github.com/TrentBest/FSM_API/actions/runs/47982684467) passed the deployment-contract check, browser JavaScript syntax and behavior tests, source-link validation, DocFX generation, exact build provenance, Jazz Hands stamping, and artifact upload. The publication/deployment jobs were skipped.
+- [Sith Policy #47982684136](https://github.com/TrentBest/FSM_API/actions/runs/47982684136) completed successfully as an evaluator. The direct live branch inventory still contains 28 refs, not exactly `development` and `master`; evaluator success is not branch-policy compliance.
+
+**Next engineering gates:**
+
+1. Define integer `MoveInstance` as an explicit transfer contract. A target definition and destination state must be identified; numeric equality alone must not imply semantic compatibility. Specify source Exit / target Enter timing, context and handle identity, scheduling counters, ownership, invalid destinations, and callback-time move ordering before exposing the API.
+2. Complete equivalent string/integer diagnostic fault-injection coverage and resolve the documented differences in counter ownership, reset scope, exception reporting, and threshold cleanup (issue [#61](https://github.com/TrentBest/FSM_API/issues/61)).
+3. Produce reproducible equivalent-workload string-versus-integer benchmarks with exact source, runtime, workload, and environment provenance.
+
+The Behavior Control Room and five-beat arrival remain validated source/artifact content, not a published destination. StoryBuilder must keep `canonicalRoute: null` and `readiness: unverified` until an owner-authorized deployment and independent live-route observation. The browser stations are pedagogical models, not the .NET runtime executing in-browser or benchmark evidence.
+
+Package version remains 1.0.13 on this development line. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion is included.
