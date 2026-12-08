@@ -107,7 +107,22 @@ Each definition maintains an independent cadence counter. Updating another proce
 
 Tests should use equivalent inputs and assert equivalent traces. A test that merely proves both implementations do not throw is insufficient.
 
-## 4. Identity contract
+## 4. Integer definition replacement and live-instance identity
+
+`FSMRuntime.Register(definition)` replaces an existing definition when the supplied `FSM_ID` is already registered. Replacement is deliberately **destructive**, not an in-place rebind:
+
+- Every live handle attached to the previous definition is detached from the runtime and destroyed.
+- Each old live instance receives its normal teardown/`Exit` lifecycle once; the old handle becomes unregistered and cannot be resumed by the replacement.
+- The replacement definition is installed under the same integer ID and its process-rate counter is reset.
+- Callers that need the new definition must create new instances explicitly. Runtime-local handle identity is never silently reused, and the runtime does not infer a state mapping between old and new definitions.
+
+When `Register` is called from an update or lifecycle callback, the replacement request joins the runtime's FIFO structural-mutation queue. The currently executing handle is marked pending destruction immediately, but other handles selected in the tick-start snapshot may finish their current update. The replacement and teardown are committed at the end-of-tick boundary; newly created replacement instances first execute on a later update. This is a single-threaded callback reentrancy guarantee, **not** a cross-thread synchronization guarantee.
+
+This policy avoids carrying a live state ID into a different definition where that ID could mean something else. A future state-preserving migration API would need an explicit mapping and separate compatibility contract; `Register` does not provide one.
+
+Implementation: `FSM_API/IntegerBacked/FSMRuntime.cs` (`Register`, `RegisterNow`, `RemoveDefinitionInstances`, `ProcessPendingLifecycleChanges`). Regression coverage: `Tests/IntegerBacked/FSMRuntime_ReplacementLifecycle_Tests.cs`.
+
+## 5. Identity contract
 
 - Authored names remain available for readable construction, diagnostics, and tooling.
 - Integer identifiers used for execution must be deterministic within their declared identity scope.
@@ -117,7 +132,7 @@ Tests should use equivalent inputs and assert equivalent traces. A test that mer
 - Forward and reverse mappings must be explicit, immutable to consumers, and versioned wherever persisted data depends on them.
 - Integer hot paths must not repeatedly fall back to string hashing or lookup to simulate integer execution.
 
-## 5. Documentation quality gate — Workshop standard
+## 6. Documentation quality gate — Workshop standard
 
 Existing documentation is treated as a substantial first draft, not as finished 2.0 documentation. The 2.0 documentation pass must raise it to a coherent, implementation-linked reference system:
 
