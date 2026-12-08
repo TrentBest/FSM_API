@@ -56,15 +56,22 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             original.AddState(new IntegerFSMState(
                 0,
                 null,
-                _ =>
+                context =>
                 {
-                    firstUpdates++;
-                    if (replacement == null)
+                    if (((TestContext)context).Name == "first")
                     {
-                        replacement = new IntegerFSM(8, -1);
-                        replacement.AddState(new IntegerFSMState(
-                            0, null, _ => replacementUpdates++, null));
-                        runtime.Register(replacement);
+                        firstUpdates++;
+                        if (replacement == null)
+                        {
+                            replacement = new IntegerFSM(8, -1);
+                            replacement.AddState(new IntegerFSMState(
+                                0, null, _ => replacementUpdates++, null));
+                            runtime.Register(replacement);
+                        }
+                    }
+                    else
+                    {
+                        secondUpdates++;
                     }
                 },
                 _ => oldDefinitionExits++));
@@ -76,8 +83,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             runtime.UpdateAll();
 
             Assert.That(firstUpdates, Is.EqualTo(1));
-            Assert.That(secondUpdates, Is.Zero,
-                "The original test definition has no second-instance update callback.");
+            Assert.That(secondUpdates, Is.EqualTo(1),
+                "The sibling selected at tick start completes its update before replacement commits.");
             Assert.That(oldDefinitionExits, Is.EqualTo(2),
                 "Replacement is committed after the tick and exits every old instance exactly once.");
             Assert.That(first.IsDestroyed, Is.True);
