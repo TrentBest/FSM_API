@@ -379,3 +379,16 @@ Current validated source: [85e88fcacbe830150175df9aa7be322c58248f90](https://git
 - Package artifact generation succeeded; NuGet publication was skipped. Version remains 1.0.13.
 
 This resolves the callback mutation-boundary validation gate for the current slice. It does not close handle-preserving replacement, integer instance movement, complete string/integer diagnostic parity, or performance evidence. Readiness remains not scored and not release-ready; no merge to master, release, publication, deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Exact-head implementation and Pages refresh — 2026-12-08
+
+Current development HEAD: [3dca98774c8bbf18fa3f41f8a1a395b4777b0758](https://github.com/TrentBest/FSM_API/commit/3dca98774c8bbf18fa3f41f8a1a395b4777b0758). The immediately preceding implementation/test checkpoint [083c86f2fef089298d3ea6b77e6441e3eb5b0d17](https://github.com/TrentBest/FSM_API/commit/083c86f2fef089298d3ea6b77e6441e3eb5b0d17) passed exact-head [.NET run #47965195570](https://github.com/TrentBest/FSM_API/actions/runs/47965195570): all configured library target frameworks built and the .NET 10 suite passed **517/517 tests**, 0 failed, 0 skipped, 0 warnings, and 0 errors. Package artifacts were generated; NuGet publication was skipped. The two subsequent commits (`1936675508` and `3dca9877`) update evidence documentation only.
+
+- Current exact-HEAD .NET workflow [#47965879804](https://github.com/TrentBest/FSM_API/actions/runs/47965879804) was in progress when this entry was written; do not claim it passed until its completed conclusion is inspected.
+- Exact-HEAD Pages artifact validation [#47965880160](https://github.com/TrentBest/FSM_API/actions/runs/47965880160) completed successfully. This is an artifact, not a Pages deployment.
+- Exact-HEAD Sith evaluator [#47965879929](https://github.com/TrentBest/FSM_API/actions/runs/47965879929) completed successfully. The live branch listing still contains 28 refs, including 26 beyond the required `development` + `master` pair. Evaluator success is not branch-policy compliance; no branch was deleted.
+- The latest implementation regression verifies that integer definition registration requested inside an update callback remains invisible during that tick, commits at the FIFO end-of-tick boundary, and first executes on the next tick. The integer mutation queue is callback/tick ordering, not cross-thread synchronization.
+- Still open: handle-preserving replacement/rebinding, an explicitly specified integer `MoveInstance` identity/compatibility contract, full string/integer diagnostic and interaction parity, and reproducible equivalent-workload performance evidence. Runtime tests execute on .NET 10; successful builds of other configured TFMs are compile evidence only.
+
+The Behavior Control Room remains `canonicalRoute: null` and readiness `unverified` in StoryBuilder until an explicitly authorized deployment and independent live-route observation. Package metadata remains 1.0.13 on this development line. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
