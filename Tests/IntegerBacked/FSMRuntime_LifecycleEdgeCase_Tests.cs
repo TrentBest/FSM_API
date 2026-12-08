@@ -314,6 +314,39 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(targetExits, Is.EqualTo(1));
         }
 
+        [Test]
+        public void Register_FromUpdateCallback_CommitsAtEndOfTickAndRunsOnNextTick()
+        {
+            var runtime = new IntegerFSMRuntime();
+            var visibleDuringCallback = true;
+            var replacementUpdates = 0;
+
+            var source = new IntegerFSM(17, -1);
+            source.AddState(new IntegerFSMState(10, null, _ =>
+            {
+                var replacement = new IntegerFSM(18, -1);
+                replacement.AddState(new IntegerFSMState(20, null, _ => replacementUpdates++, null));
+                runtime.Register(replacement);
+                visibleDuringCallback = runtime.Contains(18);
+            }, null));
+
+            runtime.Register(source);
+            runtime.CreateInstance(17, new TestContext());
+
+            runtime.UpdateAll();
+
+            Assert.That(visibleDuringCallback, Is.False,
+                "A definition registered by user code must not become visible inside the active tick.");
+            Assert.That(runtime.Contains(18), Is.True,
+                "The queued registration must be committed at the end-of-tick boundary.");
+
+            runtime.CreateInstance(18, new TestContext());
+            runtime.UpdateAll();
+
+            Assert.That(replacementUpdates, Is.EqualTo(1),
+                "An instance of the newly registered definition first executes on the following tick.");
+        }
+
         private static IntegerFSM CreateFSM(int id)
         {
             var fsm = new IntegerFSM(id);
