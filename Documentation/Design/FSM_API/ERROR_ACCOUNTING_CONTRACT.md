@@ -27,7 +27,7 @@ This document records the behavior currently implemented on `development`. It se
 
 ### String-backed
 
-The instance counter is removed by the threshold cleanup action after the handle is destroyed. The definition counter is cleared by explicit `ResetDefinitionErrorCount`, the global `Reset`, or the definition-removal cleanup path. Because the public getters return live dictionaries, callers can mutate or clear internal accounting state; that mutability is observable behavior, not a read-only guarantee.
+The instance counter is removed by the threshold cleanup action after the handle is destroyed. The definition counter is cleared by explicit `ResetDefinitionErrorCount`, the global `Reset`, or the definition-removal cleanup path. Global `FsmApi.Error.Reset()` clears both counter dictionaries but deliberately leaves the shared `InstanceErrorThreshold` and `DefinitionErrorThreshold` configuration unchanged. Because the public getters return live dictionaries, callers can mutate or clear internal accounting state; that mutability is observable behavior, not a read-only guarantee.
 
 ### Integer-backed
 
