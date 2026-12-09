@@ -106,3 +106,21 @@ For both operations, specify and test:
 ## Implementation gate
 
 Stage 1 is the next runtime slice. Before coding, inspect the current facade and mutation-queue conventions, then implement the smallest coherent integer definition-rebind model and trace-based tests. Stage 2 remains separate until its per-handle scheduler model is designed. Issue [#37](https://github.com/TrentBest/FSM_API/issues/37) tracks the broader 2.0 correctness and compatibility contract; [#61](https://github.com/TrentBest/FSM_API/issues/61) tracks diagnostic parity.
+
+## Stage 1 implementation checkpoint — 2026-12-09
+
+The first integer definition-transfer slice is now implemented on `development`.
+
+- Runtime API: `FSMRuntime.MoveInstance(FSMHandleInt, int targetFsmID, IReadOnlyDictionary<int,int> stateMapping)`.
+- Native integer facade: `IntegerBacked.FsmApi.Interaction.MoveInstance`.
+- Concise facade: `FSM_API.FsmApi.Interact.MoveInstance` overload for `FSMHandleInt`.
+- The current source state must have an explicit mapping to a state present in the target definition. Missing mappings and missing destination states reject the operation without changing the source handle.
+- The target definition object is captured when a request is accepted. If that definition is removed/replaced before queued commit, the request is rejected rather than silently targeting a different definition reusing the same integer ID.
+- Callback-originated requests join the existing FIFO structural-mutation queue. Earlier unregister/removal wins; the queued move becomes a no-op for a handle already removed. A successful queued request reports acceptance, not guaranteed commit.
+- Handle ID and context identity survive. The handle's definition and current state identity change. Existing `HasEnteredCurrentState` / exit bookkeeping is preserved; no source Exit or target Enter callback is replayed by transfer.
+- The target definition's processing group and process rate govern later scheduled updates. Its existing definition-level cadence counter phase is used; it is not reset by transfer. Per-handle scheduling reassignment is not implemented.
+- Handle-keyed instance error counts remain associated with the same handle. Definition-level error counters remain keyed to their respective definition IDs and are not migrated.
+
+Initial regression coverage is in `Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs`: explicit state mapping and identity preservation, missing mapping, missing destination state, callback-boundary commit/no double update/entry-bookkeeping preservation, and unregister-before-move ordering. The exact-head .NET run must complete before these tests are counted as passing.
+
+Stage 2 remains separate and unimplemented: per-handle scheduling-group reassignment with independent per-handle cadence ownership.
