@@ -27,7 +27,7 @@ The integer runtime currently has a different ownership model:
 - `FSMRuntime` owns one definition slot per `FSM_ID`.
 - `FSM.ProcessingGroupID` and `FSM.ProcessRate` are definition properties.
 - `_processCounters` are indexed by definition ID.
-- `FSMHandleInt` obtains its FSM identity through its readonly definition reference and has no independent scheduling-group property.
+- At the pre-Stage-1 audit, `FSMHandleInt` obtained its FSM identity through a readonly definition reference. Stage 1 now permits runtime-controlled definition rebinding; it still has no independent per-handle scheduling-group property.
 - `Update(groupId)` selects definitions by their group, then updates handles associated with each definition.
 
 Therefore a definition transfer and a scheduling reassignment require different models and different acceptance criteria.
