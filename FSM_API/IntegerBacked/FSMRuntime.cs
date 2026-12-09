@@ -177,7 +177,11 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 return false;
             }
 
-            var mapping = new Dictionary<int, int>(stateMapping);
+            var mapping = new Dictionary<int, int>();
+            foreach (var pair in stateMapping)
+            {
+                mapping[pair.Key] = pair.Value;
+            }
             if (mapping.Count == 0)
             {
                 throw new ArgumentException("At least one source-to-target state mapping is required.", nameof(stateMapping));
