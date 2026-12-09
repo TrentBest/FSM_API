@@ -13,7 +13,7 @@ using FSM_API;
 The concise `FSM_API.FsmApi` facade exposes four modules:
 
 - `FsmApi.Create` — define FSMs, compile definitions, and create instances.
-- `FsmApi.Interact` — update, inspect, perform the exposed string-backed definition mutations, move string-backed instances, and explicitly destroy supported definitions/instances. The concise facade does not expose a general explicit-transition request or reset operation.
+- `FsmApi.Interact` — update, inspect, perform the exposed string-backed definition mutations, move string-backed instances between same-named definitions, explicitly transfer integer-backed instances to a mapped destination definition, and explicitly destroy supported definitions/instances. Per-handle scheduling-group reassignment is not implemented.
 - `FsmApi.Transfer` — explicitly convert definitions between the independent string-backed and integer-backed representations.
 - `FsmApi.Error` — configure error policy and observe/report diagnostics.
 
@@ -49,9 +49,9 @@ Creation must not silently start host scheduling. The host remains responsible f
 
 Owns the runtime interaction boundary. The concise `FSM_API.FsmApi.Interact` facade currently exposes:
 - String-backed processing-group updates, instance movement, runtime state/transition mutation, definition and instance lookup, group removal, and explicit definition/instance destruction.
-- Integer-backed processing-group update, update-all, definition lookup/presence, unregister, instance lookup, and explicit instance destruction.
+- Integer-backed processing-group update, update-all, definition lookup/presence, unregister, instance lookup, explicit instance destruction, and definition transfer via `MoveInstance(FSMHandleInt, int targetFsmID, IReadOnlyDictionary<int,int> stateMapping)`.
 
-The concise facade does **not** currently expose a general explicit-transition request, reset, pause/resume, or integer-backed equivalents for the string-only mutation and group-management methods. Do not infer these capabilities from the module name or from broader conceptual descriptions. The exact current member inventory and evidence gaps are maintained in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md).
+The concise facade does **not** currently expose a general explicit-transition request, reset, pause/resume, per-handle scheduling-group reassignment, or integer-backed equivalents for the other string-only mutation and group-management methods. Integer `MoveInstance` is a definition transfer: it requires an explicit current-state mapping, preserves handle/context identity and lifecycle-entry bookkeeping, and uses the target definition's processing group/rate. Callback-originated transfers commit at the FIFO end-of-tick boundary. Do not infer broader parity from the module name. The exact current member inventory and evidence gaps are maintained in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md).
 
 String and integer parity is a separate release gate, not a claim that the current facade already offers identical feature sets. For capabilities implemented in both representations, tests must compare observable behavior; for capabilities present in only one representation, record the intentional difference or implement the missing capability before claiming parity. Representation may change lookup/storage mechanics; it must not silently change callback order, transition precedence, entry timing, invalidation, exception handling, or destruction semantics.
 
@@ -106,6 +106,16 @@ Each definition maintains an independent cadence counter. Updating another proce
 - identity, lookup, and state-name reconstruction.
 
 Tests should use equivalent inputs and assert equivalent traces. A test that merely proves both implementations do not throw is insufficient.
+
+## 3A. Integer definition transfer
+
+The integer runtime exposes `MoveInstance(FSMHandleInt, int targetFsmID, IReadOnlyDictionary<int,int> stateMapping)`. The mapping must contain the handle's current source-state ID and point to a state present in the target definition. Numeric ID equality alone is not compatibility. A rejected mapping leaves the source handle unchanged.
+
+A successful transfer preserves the same handle, handle ID, caller-owned context, and current lifecycle-entry bookkeeping. It does not replay source Exit or target Enter callbacks. The target definition's processing group, process rate, and existing definition-level cadence phase govern later scheduled updates. Instance error counts remain attached to the handle; definition error counts remain keyed by definition ID. Callback-originated requests are FIFO-queued and revalidate the captured target definition at commit. A successful return during an update means accepted into the queue; a later stale-target or invalid-state rejection is reported through the diagnostic channel.
+
+This is **definition transfer**, not per-handle scheduling reassignment. Changing one handle's processing group without changing its definition requires a separate per-handle scheduler model and is not currently implemented. The established string-backed `MoveInstance(FSMHandle, string)` behavior is unchanged.
+
+Implementation and acceptance matrix: [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). Exact-head validation for the initial integer transfer tests is pending.
 
 ## 4. Integer definition replacement and live-instance identity
 
