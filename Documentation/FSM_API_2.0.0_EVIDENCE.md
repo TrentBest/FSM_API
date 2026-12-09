@@ -383,3 +383,10 @@ Added [ERROR_ACCOUNTING_CONTRACT.md](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md
 ## Live string diagnostic getter regression — 2026-12-09
 
 Added `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` to the string-backed error API tests. It proves that both public getter calls return the same live dictionary instances, caller mutations affect the underlying diagnostic state, and `FsmApi.Error.Reset()` clears those dictionaries in place rather than replacing them. Exact-head .NET workflow [#48250612353](https://github.com/TrentBest/FSM_API/actions/runs/48250612353) at implementation commit [191a158](https://github.com/TrentBest/FSM_API/commit/191a1580ee00a70c5d49050d8b46239fe0cab494) passed **527/527 tests**, 0 failed, 0 skipped; build completed with 0 warnings and 0 errors. NuGet package generation is validation only and publication was skipped. The integer-side snapshot/runtime-isolation tests remain separate by design. This closes one explicit read/reset contract test gap, not the full cross-representation fault-injection matrix or issue #61.
+
+
+## Cohort scheduling contract correction — 2026-12-09
+
+A review against the Renderer LOD design in [issue #21](https://github.com/TrentBest/FSM_API/issues/21) identified stale design wording that treated per-handle scheduling reassignment as a future Stage 2 feature. That proposal is superseded: the intended model is definition-owned cadence and processing-group cohorts. A live instance changes cohort by transferring to a compatible destination definition; the destination definition's group, process rate, and existing cadence phase govern subsequent updates. No separate per-handle scheduler or cadence override is intended.
+
+The transfer contract, public API contract, and README now state this explicitly. Integer `MoveInstance` validates the active state mapping and destination state; callers remain responsible for broader semantic compatibility of the destination definition. This is a documentation correction to align the stated architecture with the existing implementation and Renderer requirements, not a new runtime feature or a claim of complete 2.0 parity.
