@@ -69,6 +69,15 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 return Runtime.RemoveInstance(handle);
             }
 
+            /// <summary>Transfers an integer-backed handle to an explicitly mapped destination definition.</summary>
+            public static bool MoveInstance(
+                FSMHandleInt handle,
+                int targetFsmID,
+                IReadOnlyDictionary<int, int> stateMapping)
+            {
+                return Runtime.MoveInstance(handle, targetFsmID, stateMapping);
+            }
+
             /// <summary>Unregisters an integer-backed definition and its live instances.</summary>
             public static bool Unregister(int fsmID)
             {
