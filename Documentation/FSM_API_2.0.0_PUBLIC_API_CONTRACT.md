@@ -180,3 +180,5 @@ FsmApi.Interact.Update("Update");
 ```
 
 No package publication, merge to `master`, or release is authorized by this contract.
+
+A transfer cannot escape a source definition whose error threshold has already scheduled unregistration, and it cannot target a definition already pending threshold unregistration. This guard accounts for the integer runtime's separate threshold-teardown queue in addition to FIFO structural mutations. See the transfer contract and its threshold-ordering regression.
