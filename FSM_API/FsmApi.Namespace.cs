@@ -120,6 +120,15 @@ namespace FSM_API
                 LegacyApi.Interaction.MoveInstance(instance, processingGroup);
             }
 
+            /// <summary>Transfers an integer-backed instance to a destination definition using an explicit state mapping.</summary>
+            public static bool MoveInstance(
+                Integer.FSMHandleInt instance,
+                int targetFsmID,
+                IReadOnlyDictionary<int, int> stateMapping)
+            {
+                return Integer.FsmApi.Interaction.MoveInstance(instance, targetFsmID, stateMapping);
+            }
+
             /// <summary>Adds a state to an existing string-backed definition.</summary>
             public static void AddStateToFSM(
                 string fsmName,
