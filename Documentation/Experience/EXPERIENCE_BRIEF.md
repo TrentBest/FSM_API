@@ -253,3 +253,15 @@ The current integer runtime contract is now explicit and source-aligned:
 The Behavior Control Room and five-beat arrival remain validated source/artifact content, not a published destination. StoryBuilder must keep `canonicalRoute: null` and `readiness: unverified` until an owner-authorized deployment and independent live-route observation. The browser stations are pedagogical models, not the .NET runtime executing in-browser or benchmark evidence.
 
 Package version remains 1.0.13 on this development line. No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion is included.
+
+## Control Room technical update — integer definition transfer (2026-12-09)
+
+The earlier transfer-gap notes above are historical checkpoints and are superseded by this implementation update.
+
+The integer runtime now exposes definition transfer through `FSMRuntime.MoveInstance`, the integer-native facade, and the concise `FSM_API.FsmApi.Interact` facade. The caller identifies the destination FSM and supplies an explicit source-state → destination-state mapping. The operation preserves handle ID, handle object, context identity, and current lifecycle-entry bookkeeping. It does not replay source Exit or destination Enter. The destination definition's processing group, process rate, and existing definition cadence phase govern subsequent scheduled updates.
+
+Requests from callbacks join the FIFO end-of-tick structural-mutation boundary. The target definition object is revalidated at commit so a removed/replaced target is not silently accepted by reused integer ID. The existing immediate pending-destruction behavior still takes precedence: once Unregister marks the active handle pending, a later move request from that handle is rejected. A queued move is accepted for processing, but may be rejected at commit if its target or state mapping is no longer valid.
+
+Regression tests live in `Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs`. Exact implementation/test checkpoint [e8ccff1](https://github.com/TrentBest/FSM_API/commit/e8ccff1f7e495076c8f0fb2f942f62478b145b2b) passed [workflow #48225483771](https://github.com/TrentBest/FSM_API/actions/runs/48225483771): **523 passed, 0 failed, 0 skipped** on .NET 10; configured library target builds succeeded with zero warnings/errors. The later documentation refresh is being validated independently. Package artifact generation is not publication.
+
+This is definition transfer, not per-handle scheduling reassignment. Stage 2 remains unimplemented and requires per-handle scheduling-group/cadence ownership. Full string/integer diagnostic parity (issue #61) and reproducible equivalent-workload benchmarks remain open. The Behavior Control Room remains a teaching model, not in-browser .NET execution. StoryBuilder retains `canonicalRoute: null` and readiness `unverified`; no Pages deployment is claimed.
