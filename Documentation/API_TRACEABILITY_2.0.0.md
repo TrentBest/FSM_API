@@ -48,7 +48,7 @@ The integer runtime is independent: it owns its own registry and integer identit
 | `UpdateAllIntegerBacked()` | Integer | Multi-group scheduling and eligibility tests |
 | `Unregister(int)` | Integer | Synchronous outside updates; callback-originated calls mark the active handle pending and enqueue definition teardown for the FIFO end-of-tick boundary; lifecycle regression tests |
 | `Contains(int)` | Integer | Registration/re-registration boundary tests |
-| `MoveInstance(FSMHandle, string)` / `MoveInstance(FSMHandleInt, int, IReadOnlyDictionary<int,int>)` | String / Integer | String deferred definition-transfer tests; integer explicit state-mapped definition-transfer tests and FIFO boundary tests. Per-handle scheduling reassignment remains unimplemented; see [integer transfer contract](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). |
+| `MoveInstance(FSMHandle, string)` / `MoveInstance(FSMHandleInt, int, IReadOnlyDictionary<int,int>)` | String / Integer | String deferred definition-transfer tests; integer explicit state-mapped definition-transfer tests and FIFO boundary tests. Both are definition-cohort moves; a separate per-handle scheduler is intentionally not part of the architecture. See [integer transfer contract](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md) and [cohort design issue #21](https://github.com/TrentBest/FSM_API/issues/21). |
 | `AddStateToFSM(...)` | String | Runtime modifier tests; duplicate-state/update semantics |
 | `AddTransition(...)` | String | `FSM_API.Interaction.AddTransition` delegates to `FSM.AddTransition`; supports the Any-State sentinel and replaces an existing transition with the same endpoints. Regression tests cover Any-State registration/execution and replacement. |
 | `DestroyFiniteStateMachine(string, string)` | String | Definition destruction and dependent-instance teardown |
@@ -262,22 +262,21 @@ The callback mutation-boundary slice is validated. Integer movement semantics, c
 
 ### Integer instance-transfer source audit — 2026-12-08
 
-The string implementation moves a live handle to a same-named definition in another processing group, requiring the current state name to exist in the destination. The integer runtime assigns group and process rate to the definition and stores cadence by FSM ID. Stage 1 now adds explicit integer definition transfer with a caller-supplied state mapping and runtime-controlled handle rebinding. It does not add per-handle scheduling-group ownership; that remains a separate Stage 2 capability. Equal numeric state IDs are not sufficient compatibility evidence. See [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md) for the implemented contract and remaining gates.
+Historical source audit: the string implementation moves a live handle to a same-named definition in another processing group; the integer runtime transfers a live handle to an explicitly identified destination definition using a caller-supplied state mapping. Both moves place the instance into the destination definition's cohort, whose group/rate/cadence govern subsequent updates. The earlier per-handle scheduling Stage 2 proposal is superseded by the cohort design in issue #21. Equal numeric state IDs are not sufficient compatibility evidence. See [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md).
 
 ## Transfer design decision — 2026-12-09
 
-The integer transfer gap is now split into two distinct operations:
+## Transfer design decision — 2026-12-09
 
-1. **Integer definition transfer (Stage 1):** the counterpart to the established string `MoveInstance` contract. It transfers a live handle to an explicitly identified destination definition, requires an explicit source-state → destination-state mapping, preserves handle/context identity, and initially preserves the string contract's no-implicit-Exit/Enter behavior and entry bookkeeping. Destination definition group/rate govern subsequent scheduled work. Exact cadence-phase policy remains an implementation decision that must be made explicit and tested.
-2. **Per-handle scheduling reassignment (Stage 2):** a separate future capability that changes one handle's scheduling cohort without changing its definition/state machine. It requires per-handle group/cadence ownership and must not be implemented as a side effect of definition transfer.
+The accepted model is definition-owned cohort scheduling, not a pair of separate transfer and per-handle scheduler features. The string and integer surfaces have representation-specific ways to move a live instance to a destination definition. The destination definition owns the processing group, process rate, and cadence phase. The earlier per-handle scheduler proposal is superseded by [issue #21](https://github.com/TrentBest/FSM_API/issues/21); no per-handle cadence counter or override is intended.
 
-The established string `MoveInstance(FSMHandle, string)` semantics are preserved; no compatibility shortcut may silently redefine them. Equal integer state IDs are not semantic compatibility. The source-backed decision and acceptance matrix are in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). Stage 1 is the next runtime slice; neither stage is claimed implemented by this documentation update.
+The integer operation requires an explicit destination definition and current-state mapping. The runtime validates that mapped destination state exists; the caller owns broader semantic compatibility. Handle/context identity and lifecycle-entry bookkeeping are preserved, no artificial Exit/Enter callbacks are replayed, and callback-originated requests commit through the FIFO boundary. See [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md) for implementation details and tests.
 
 ## Integer definition transfer — initial implementation — 2026-12-09
 
 The integer runtime now exposes a definition-transfer operation through both its native facade and the concise `FSM_API.FsmApi.Interact` facade. It requires an explicit destination FSM ID and source-state-to-destination-state mapping. The handle/context are preserved; lifecycle entry bookkeeping is preserved without replaying Exit/Enter; the destination definition's group/rate and existing definition cadence phase govern subsequent scheduling. Callback-originated requests use the FIFO mutation boundary, with target-object identity revalidated at commit. See [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md).
 
-This does **not** implement per-handle scheduling reassignment. The existing string `MoveInstance(FSMHandle, string)` contract remains unchanged. New tests are present in `Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs`; exact-head CI is pending at the time of this note.
+No separate per-handle scheduling reassignment is intended. The existing string `MoveInstance(FSMHandle, string)` contract remains unchanged. Integer cohort transfer tests are in `Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs`.
 
 ## Exact-head integer transfer test result — 2026-12-09
 
