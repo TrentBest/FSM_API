@@ -140,3 +140,9 @@ Added a regression proving that a transferred handle uses the destination defini
 A further ordering guard now prevents a queued transfer from escaping a source definition after that definition has reached its configured error threshold and has pending unregistration. Transfers into a target definition already pending threshold unregistration are also rejected. This closes the distinction between the ordinary FIFO mutation queue and the runtime's separately drained threshold-teardown list.
 
 The regression `MoveInstance_DoesNotEscapeDefinitionPendingThresholdUnregistration` verifies that a sibling handle cannot move out after the first instance schedules definition-threshold teardown. The callback request may have been accepted into the queue, but the commit guard rejects it and the source definition is then unregistered. Exact-head CI for this refinement is pending.
+
+## Threshold-ordering exact-head validation — 2026-12-09
+
+The threshold-teardown precedence guard and its regression are validated at implementation checkpoint [de0f910](https://github.com/TrentBest/FSM_API/commit/de0f91047ef44870791f066a008dcca35da6cefe). Exact-head [.NET workflow #48227165725](https://github.com/TrentBest/FSM_API/actions/runs/48227165725) passed **525/525 tests**, 0 failed, 0 skipped; the configured library target-framework build succeeded with 0 warnings/errors. This supersedes the prior 524-test result.
+
+The Control Room Pages artifact at [workflow #48227125334](https://github.com/TrentBest/FSM_API/actions/runs/48227125334), source revision `8610ec4b478a5e1dd02b9e502c1ee4bc507b1795`, passed the deployment contract, browser behavior, source-link, DocFX, provenance, and Jazz Hands checks. Its deploy/publication jobs were skipped. The browser transfer station is a teaching model; no live Pages deployment or NuGet publication is claimed.
