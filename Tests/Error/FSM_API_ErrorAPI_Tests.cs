@@ -348,30 +348,38 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
        /// 
        /// </summary>
         [Test]
-        public void Reset_ClearsAllErrorCountsAndResetsThresholds()
+        public void Reset_ClearsAllErrorCountsWithoutChangingThresholdConfiguration()
         {
-            // Set different thresholds before reset
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             FsmApi.Error.InstanceErrorThreshold = 10;
             FsmApi.Error.DefinitionErrorThreshold = 20;
 
-            // Populate some error counts
-            var mockFsm1 = new FSM { Name = "FSM_A" };
-            var handle1 = new FSMHandle(mockFsm1, new MockStateContext("S1", "FSM_A"));
-            FsmApi.Error.InvokeInstanceError(handle1, "Error", null);
-            FsmApi.Error.InvokeDefinitionError("Def_X", "Group_Y");
+            try
+            {
+                var definition = new FSM { Name = "FSM_A" };
+                var handle = new FSMHandle(definition, new MockStateContext("S1", "FSM_A"));
+                FsmApi.Error.InvokeInstanceError(handle, "Error", null);
+                FsmApi.Error.InvokeDefinitionError("Def_X", "Group_Y");
 
-            Assert.That(FsmApi.Error.GetErrorCounts().Count, Is.EqualTo(1), "Should have instance error counts before reset.");
-            Assert.That(FsmApi.Error.GetDefinitionErrorCounts().Count, Is.EqualTo(1), "Should have definition error counts before reset.");
+                Assert.That(FsmApi.Error.GetErrorCounts().Count, Is.EqualTo(1));
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts().Count, Is.EqualTo(1));
 
-            FsmApi.Error.Reset();
+                FsmApi.Error.Reset();
 
-            Assert.That(FsmApi.Error.GetErrorCounts().Count, Is.EqualTo(0), "Instance error counts should be cleared after reset.");
-            Assert.That(FsmApi.Error.GetDefinitionErrorCounts().Count, Is.EqualTo(0), "Definition error counts should be cleared after reset.");
-            // Note: If InstanceErrorThreshold and DefinitionErrorThreshold have default values in Error.cs,
-            // they should revert to those. If not, they'll retain the last set value unless explicitly reset.
-            // Assuming they are meant to be reset to defaults or some initial state by Reset().
-            // Assert.AreEqual(5, FsmApi.Error.InstanceErrorThreshold, "InstanceErrorThreshold should reset to default.");
-            // Assert.AreEqual(3, FsmApi.Error.DefinitionErrorThreshold, "DefinitionErrorThreshold should reset to default.");
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.InstanceErrorThreshold, Is.EqualTo(10),
+                    "Global reset clears counters but leaves shared policy configuration unchanged.");
+                Assert.That(FsmApi.Error.DefinitionErrorThreshold, Is.EqualTo(20),
+                    "Global reset clears counters but leaves shared policy configuration unchanged.");
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
         }
 
         [Test]
