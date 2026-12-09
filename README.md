@@ -36,7 +36,7 @@ The public entry point is `FsmApi`. The established library namespace contains t
 
 **Version boundary:** the `FsmApi` surface described here is the 2.0 development API. The currently published NuGet 1.x package remains on the legacy `FSM_API` entry point until an explicitly authorized 2.0 release. Examples in the 1.x sections below are retained as historical/current-package guidance.
 
-**Runtime mutation contract:** callback-originated registration/replacement, unregistration, and instance removal in the integer runtime are queued FIFO until the end-of-tick structural boundary. The active callback handle is marked pending immediately, while other handles selected at tick start may finish. Replacing a definition destroys its previous live handles; it does not migrate them by matching state IDs. Hosts must serialize runtime interaction: these guarantees do not make the runtime thread-safe.
+**Runtime mutation contract:** callback-originated registration/replacement, unregistration, instance removal, and integer definition transfer are queued FIFO until the end-of-tick structural boundary. The active callback handle is marked pending immediately, while other handles selected at tick start may finish. Replacing a definition destroys its previous live handles; it does not migrate them by matching state IDs. Hosts must serialize runtime interaction: these guarantees do not make the runtime thread-safe.
 
 ### Current evidence and open gates
 
@@ -201,7 +201,7 @@ For a library or service, use the same pattern at the lifecycle point appropriat
 
 ## Version and 2.0.0 direction
 
-The published 1.0.13 package remains the supported release for existing string-backed use. The 2.0.0 candidate on `development` now includes the integer-backed runtime and explicit definition-transfer APIs, but it remains under verification and is **not released**. Do not assume integer-backed functionality is available from the published 1.0.13 package.
+The published 1.0.13 package remains the supported release for existing string-backed use. The 2.0.0 candidate on `development` includes the integer-backed runtime and an explicit integer definition-transfer API requiring a destination definition and state mapping; per-handle scheduling reassignment remains unimplemented. It remains under verification and is **not released**. Do not assume integer-backed functionality is available from the published 1.0.13 package.
 
 Downstream Workshop work—including FSM_COS integration, documentation, and validation—can proceed using the current package wherever it meets the contract. Integer-backed parity, lifecycle edge cases, performance evidence, branch reconciliation, documentation, and release authorization must be verified before 2.0.0 can ship.
 
