@@ -443,3 +443,9 @@ The source audit and acceptance tests are recorded in [INTEGER_INSTANCE_TRANSFER
 The design gate now distinguishes **definition transfer** from **per-handle scheduling reassignment**. Stage 1 is an integer definition-transfer counterpart to the existing string `MoveInstance`: explicit destination definition, explicit state mapping, stable handle/context identity, and an explicit lifecycle/cadence contract. It must not silently change the established string API. Stage 2 is a separate future per-handle scheduler capability requiring per-handle scheduling-group and cadence ownership.
 
 The detailed source audit and acceptance matrix are in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). This is a design/documentation checkpoint only: no integer transfer API or per-handle scheduling reassignment is implemented or claimed here. Next: inspect integer facade/mutation-queue conventions, implement Stage 1 with trace-based tests, then refresh exact-head validation. Stage 2 remains separately gated.
+
+## Integer definition transfer — initial implementation — 2026-12-09
+
+Stage 1 is now implemented on `development`: integer `MoveInstance` requires an explicit destination definition and state mapping, preserves handle/context identity and existing lifecycle-entry bookkeeping, and commits callback-originated requests at the FIFO mutation boundary. The destination definition's group/rate and existing cadence phase govern later updates. The target definition object is revalidated at commit; stale handles or invalid mappings do not mutate the source. Regression tests cover mapping, failure atomicity, callback-boundary behavior, and unregister ordering.
+
+This does not implement Stage 2 per-handle scheduling reassignment, full diagnostic parity, or equivalent-workload performance evidence. Exact-head .NET, Pages artifact, and Sith workflow results are pending; do not claim validation until inspected.
