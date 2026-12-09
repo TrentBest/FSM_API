@@ -155,6 +155,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(runtime.GetHandleCount(7), Is.Zero);
         }
 
+        [Test]
+        public void MoveInstance_DoesNotEscapeDefinitionPendingThresholdUnregistration()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            try
+            {
+                FsmApi.Error.InstanceErrorThreshold = 1;
+                FsmApi.Error.DefinitionErrorThreshold = 1;
+                var runtime = new IntegerFSMRuntime();
+                var moveAccepted = false;
+                IntegerFSMHandle mover = null;
+                var source = new IntegerFSM(1, -1);
+                source.AddState(new IntegerFSMState(10, null, context =>
+                {
+                    if (((TestContext)context).Name == "failing")
+                    {
+                        throw new System.InvalidOperationException("trigger threshold teardown");
+                    }
+
+                    moveAccepted = runtime.MoveInstance(mover, 2, new Dictionary<int, int> { [10] = 100 });
+                }, null));
+                var target = CreateDefinition(2, 100);
+                runtime.Register(source, 3);
+                runtime.Register(target, 7);
+                runtime.CreateInstance(1, new TestContext { Name = "failing" });
+                mover = runtime.CreateInstance(1, new TestContext { Name = "mover" });
+
+                runtime.UpdateAll();
+
+                Assert.That(moveAccepted, Is.True, "The callback request is accepted before the end-of-tick teardown is applied.");
+                Assert.That(runtime.Contains(1), Is.False, "Definition threshold teardown must unregister the source.");
+                Assert.That(mover.IsDestroyed, Is.True, "A queued move must not let an instance escape a definition already pending threshold teardown.");
+                Assert.That(runtime.GetHandleCount(7), Is.Zero);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateDefinition(int id, params int[] stateIDs)
         {
             var definition = new IntegerFSM(id, -1);
