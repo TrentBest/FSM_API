@@ -373,5 +373,55 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             // Assert.AreEqual(5, FsmApi.Error.InstanceErrorThreshold, "InstanceErrorThreshold should reset to default.");
             // Assert.AreEqual(3, FsmApi.Error.DefinitionErrorThreshold, "DefinitionErrorThreshold should reset to default.");
         }
+
+        [Test]
+        public void ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 100;
+            FsmApi.Error.DefinitionErrorThreshold = 100;
+
+            try
+            {
+                var definition = new FSM { Name = "LiveGetterContract" };
+                var handle = new FSMHandle(definition, new MockStateContext("Active", definition.Name));
+
+                FsmApi.Error.InvokeInstanceError(handle, "live getter probe", null);
+                FsmApi.Error.InvokeDefinitionError(definition.Name, "Diagnostics");
+
+                var instanceCounts = FsmApi.Error.GetErrorCounts();
+                var definitionCounts = FsmApi.Error.GetDefinitionErrorCounts();
+
+                Assert.That(instanceCounts, Is.SameAs(FsmApi.Error.GetErrorCounts()),
+                    "The string-backed instance getter intentionally exposes its live dictionary.");
+                Assert.That(definitionCounts, Is.SameAs(FsmApi.Error.GetDefinitionErrorCounts()),
+                    "The string-backed definition getter intentionally exposes its live dictionary.");
+
+                instanceCounts.Remove(handle);
+                definitionCounts[definition.Name] = 41;
+
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "Mutating the returned instance dictionary changes the underlying accounting state.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()[definition.Name], Is.EqualTo(41),
+                    "Mutating the returned definition dictionary changes the underlying accounting state.");
+
+                FsmApi.Error.Reset();
+
+                Assert.That(instanceCounts, Is.Empty,
+                    "Global reset clears the existing instance dictionary in place.");
+                Assert.That(definitionCounts, Is.Empty,
+                    "Global reset clears the existing definition dictionary in place.");
+                Assert.That(instanceCounts, Is.SameAs(FsmApi.Error.GetErrorCounts()));
+                Assert.That(definitionCounts, Is.SameAs(FsmApi.Error.GetDefinitionErrorCounts()));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
