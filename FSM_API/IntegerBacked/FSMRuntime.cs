@@ -458,8 +458,17 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             // A prior FIFO mutation may already have removed or destroyed this handle.
             // Removal/unregistration therefore wins over a stale queued transfer.
             if (handle == null || !_handles.Contains(handle) || !handle.IsRegistered ||
-                handle.IsDestroyed || handle.IsPendingDestruction)
+                handle.IsDestroyed || handle.IsPendingDestruction ||
+                _pendingRemovalHandles.Contains(handle) || _pendingUnregisterIDs.Contains(handle.FSM_ID))
             {
+                return false;
+            }
+
+            if (_pendingUnregisterIDs.Contains(targetDefinition.FSM_ID))
+            {
+                Api.Error.InvokeInternalApiError(
+                    $"Integer FSM instance transfer to definition '{targetDefinition.FSM_ID}' was rejected because target teardown is already pending.",
+                    null);
                 return false;
             }
 
