@@ -147,6 +147,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
         private sealed class TestContext : IStateContext
         {
+            public string Name { get; set; } = "transfer-test";
             public int Context_ID => 1;
             public bool IsValid { get; set; } = true;
         }
