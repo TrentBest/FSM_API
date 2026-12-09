@@ -2,7 +2,7 @@
 
 # FSM_API
 
-**Documentation:** [Read the live FSM_API reference](https://trentbest.github.io/FSM_API/), generated from this repository's DocFX source on `development`.
+**Documentation:** [Browse the source documentation](Documentation/) · [Inspect the Pages validation workflow](.github/workflows/pages.yml). The generated Pages artifact is validated on `development`; deployment and the public route remain unverified until authorized publication and independent route observation.
 
 The Workshop's shared editorial and evidence rules are in the [FSM_COS Documentation Standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/DOCUMENTATION_STANDARD.md). FSM_API owns finite-state-machine theory and its learning path; the shared standard governs how that domain is taught and evidenced, not the theory itself.
 
