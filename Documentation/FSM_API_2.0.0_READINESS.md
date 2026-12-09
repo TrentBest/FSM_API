@@ -459,3 +459,9 @@ The earlier test failure was an incorrect expectation: Unregister marks the acti
 ## Cadence-phase regression and superseding exact-head result — 2026-12-09
 
 Added a regression proving that a transferred handle uses the destination definition's existing cadence-counter phase rather than resetting it. The updated exact implementation/test checkpoint [8024cf6](https://github.com/TrentBest/FSM_API/commit/8024cf64426a783bd6214454c7eaf36adc592faa) passed [.NET workflow #48225984271](https://github.com/TrentBest/FSM_API/actions/runs/48225984271): **524 passed, 0 failed, 0 skipped** on .NET 10; the configured library target-framework build succeeded with zero warnings/errors. This supersedes the earlier 523-test checkpoint. The later documentation-only follow-ups are being validated at their own exact heads.
+
+## Threshold-teardown ordering refinement — 2026-12-09
+
+A further ordering guard now prevents a queued transfer from escaping a source definition after that definition has reached its configured error threshold and has pending unregistration. Transfers into a target definition already pending threshold unregistration are also rejected. This closes the distinction between the ordinary FIFO mutation queue and the runtime's separately drained threshold-teardown list.
+
+The regression `MoveInstance_DoesNotEscapeDefinitionPendingThresholdUnregistration` verifies that a sibling handle cannot move out after the first instance schedules definition-threshold teardown. The callback request may have been accepted into the queue, but the commit guard rejects it and the source definition is then unregistered. Exact-head CI for this refinement is pending.
