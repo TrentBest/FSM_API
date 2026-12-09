@@ -423,9 +423,11 @@ Callback-originated Register/replacement, Unregister, and RemoveInstance request
 
 Definition replacement is destructive by design: old handles are detached and destroyed, teardown runs once, and a new definition is installed. Callers create new instances. Numeric state-ID equality is not semantic identity; no implicit handle-preserving rebind or migration is promised.
 
-### Next gate: explicit integer instance movement
+### Current integer instance movement contract
 
-Do not copy the string-backed processing-group-only MoveInstance semantics into the integer runtime by assumption. Before adding an integer move API, define the target FSM identity and destination-state mapping explicitly. The contract must cover destination existence/compatibility, source Exit and target Enter timing, preservation or replacement of handle/context identity, process-rate counters, processing-group membership, invalid/removed handles, and moves requested during callbacks relative to queued registration, unregistration, and threshold teardown. Add focused tests for every ordering and failure case before updating the public API, XML docs, traceability, and Control Room teaching model.
+Integer `MoveInstance(handle, targetFsmID, stateMapping)` is implemented. It transfers a live handle to an explicitly identified destination definition, requires an explicit mapping for the current state, preserves handle/context identity and lifecycle-entry bookkeeping, and commits callback-originated requests at the FIFO mutation boundary. The destination definition's processing group, process rate, and existing cadence phase govern subsequent updates. The runtime revalidates the captured target definition and state mapping at commit; pending removal or threshold unregistration takes precedence.
+
+The accepted cohort model is definition-owned: instances move between compatible definitions rather than carrying per-handle cadence overrides. The earlier per-handle scheduler proposal is superseded by [issue #21](https://github.com/TrentBest/FSM_API). See the [integer transfer contract](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md) and its exact-head test evidence.
 
 Still open: full string/integer diagnostic and interaction parity (including [issue #61](https://github.com/TrentBest/FSM_API/issues/61)) and reproducible equivalent-workload performance evidence. Runtime tests execute on .NET 10; other configured target frameworks are compile-validated only. Package version remains 1.0.13. StoryBuilder must retain `canonicalRoute: null` and `readiness: unverified` until authorized deployment and independent live-route observation.
 
@@ -436,7 +438,7 @@ No merge to `master`, release, NuGet publication, Pages deployment, credential c
 
 Historical pre-implementation audit at development commit `94c881907570cece672f427ed4ae1ab01c546f69`. Integer definition transfer has since been implemented. The later cohort decision in issue #21 supersedes the exploratory per-handle scheduling Stage 2 proposal: `ProcessingGroupID`, `ProcessRate`, and cadence remain definition-owned, and instances move between compatible definition cohorts.
 
-The source audit and acceptance tests are recorded in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md), commit [a2c5647](https://github.com/TrentBest/FSM_API/commit/a2c564787a5445df96a8a6a0bf71004775017a2c), and issue [#37 comment](https://github.com/TrentBest/FSM_API/issues/37#issuecomment-7534731941). This is a design gate, not implementation completion. No runtime API was changed.
+The source audit and original design proposal are retained as historical context in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md), commit [a2c5647](https://github.com/TrentBest/FSM_API/commit/a2c564787a5445df96a8a6a0bf71004775017a2c), and issue [#37 comment](https://github.com/TrentBest/FSM_API/issues/37#issuecomment-7534731941). They are superseded by the implemented transfer contract and the cohort scheduling decision in issue #21.
 
 ## Integer transfer design decision — 2026-12-09
 
