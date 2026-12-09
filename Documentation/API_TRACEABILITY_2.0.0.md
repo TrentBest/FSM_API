@@ -308,3 +308,8 @@ Stage 1 requires runtime-controlled rebinding of an integer handle's definition.
 ## Error-accounting contract baseline — 2026-12-09
 
 Added [ERROR_ACCOUNTING_CONTRACT.md](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md) to record the source-backed behavior before attempting to normalize the two runtimes. It explicitly documents cumulative (not consecutive) failure counts, shared static thresholds, representation-specific counter ownership and keys, live mutable string getters versus integer snapshots, reset scope, and the distinct deferred-cleanup boundaries. Existing integer tests cover runtime isolation, snapshot semantics, and direct-handle threshold timing; the full requested fault-injection and multi-instance parity matrix remains open. This is a contract/documentation checkpoint, not completion of issue #61 and not a parity claim. Exact-head CI has not yet run for this documentation commit.
+
+
+## Diagnostic getter mutability regression — 2026-12-09
+
+The string-backed diagnostic API now has a direct regression for its observable live-dictionary behavior: `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` verifies reference identity across getter calls, caller mutation of stored counts, and in-place global reset. Exact-head .NET workflow [#48250612353](https://github.com/TrentBest/FSM_API/actions/runs/48250612353) at [commit 191a158](https://github.com/TrentBest/FSM_API/commit/191a1580ee00a70c5d49050d8b46239fe0cab494) passed **527/527 tests**, with 0 failures, 0 skips, 0 warnings, and 0 errors. Integer snapshot behavior remains separately tested. Issue #61 remains open for the complete cross-representation fault-injection and lifecycle matrix; this regression does not declare parity.
