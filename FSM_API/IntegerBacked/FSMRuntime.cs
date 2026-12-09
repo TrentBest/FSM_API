@@ -451,6 +451,54 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
             }
         }
 
+        private bool MoveInstanceNow(
+            FSMHandleInt handle,
+            FSM targetDefinition,
+            IReadOnlyDictionary<int, int> stateMapping)
+        {
+            // A prior FIFO mutation may already have removed or destroyed this handle.
+            // Removal/unregistration therefore wins over a stale queued transfer.
+            if (handle == null || !_handles.Contains(handle) || !handle.IsRegistered ||
+                handle.IsDestroyed || handle.IsPendingDestruction)
+            {
+                return false;
+            }
+
+            // Do not silently transfer into a replacement definition that reused the same ID
+            // after this request was accepted.
+            if (!TryGetDefinition(targetDefinition.FSM_ID, out var registeredTarget) ||
+                !ReferenceEquals(registeredTarget, targetDefinition))
+            {
+                Api.Error.InvokeInternalApiError(
+                    $"Integer FSM instance transfer to definition '{targetDefinition.FSM_ID}' was rejected because the target definition was removed or replaced before commit.",
+                    null);
+                return false;
+            }
+
+            var sourceStateID = handle.CurrentStateID;
+            if (!stateMapping.TryGetValue(sourceStateID, out var targetStateID))
+            {
+                Api.Error.InvokeInternalApiError(
+                    $"Integer FSM instance transfer from definition '{handle.FSM_ID}' to '{targetDefinition.FSM_ID}' was rejected: no explicit mapping exists for current source state '{sourceStateID}'.",
+                    null);
+                return false;
+            }
+
+            if (!targetDefinition.HasState(targetStateID))
+            {
+                Api.Error.InvokeInternalApiError(
+                    $"Integer FSM instance transfer from definition '{handle.FSM_ID}' to '{targetDefinition.FSM_ID}' was rejected: mapped destination state '{targetStateID}' does not exist.",
+                    null);
+                return false;
+            }
+
+            // Preserve handle/context identity and lifecycle entry bookkeeping. As with the
+            // string-backed definition transfer, target Enter is not replayed implicitly.
+            handle.Definition = targetDefinition;
+            handle.CurrentStateID = targetStateID;
+            return true;
+        }
+
         private void RegisterNow(FSM definition, int processingGroupID)
         {
             definition.ProcessingGroupID = processingGroupID;
