@@ -140,6 +140,64 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
         }
 
         /// <summary>
+        /// Transfers one live handle to another registered integer-backed definition.
+        /// The current source state must have an explicit entry in <paramref name="stateMapping"/>,
+        /// and the mapped destination state must exist in the target definition.
+        /// </summary>
+        /// <remarks>
+        /// The handle and context are preserved. Lifecycle entry/exit callbacks are not replayed;
+        /// existing entry bookkeeping is retained to match the established string-backed transfer
+        /// contract. The destination definition's processing group and cadence govern later updates.
+        /// Requests made during an update are committed at the FIFO end-of-tick mutation boundary.
+        /// This operation changes definition ownership; it is not per-handle scheduling reassignment.
+        /// </remarks>
+        /// <returns>
+        /// True when the transfer commits immediately or is accepted into the mutation queue.
+        /// A queued transfer can still be rejected at commit if its handle, target definition, or
+        /// state mapping is no longer valid.
+        /// </returns>
+        public bool MoveInstance(
+            FSMHandleInt handle,
+            int targetFsmID,
+            IReadOnlyDictionary<int, int> stateMapping)
+        {
+            if (handle == null || !_handles.Contains(handle) || !handle.IsRegistered ||
+                handle.IsDestroyed || handle.IsPendingDestruction)
+            {
+                return false;
+            }
+
+            if (stateMapping == null)
+            {
+                throw new ArgumentNullException(nameof(stateMapping));
+            }
+
+            if (!TryGetDefinition(targetFsmID, out var targetDefinition))
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(handle.Definition, targetDefinition))
+            {
+                return false;
+            }
+
+            var mapping = new Dictionary<int, int>(stateMapping);
+            if (mapping.Count == 0)
+            {
+                throw new ArgumentException("At least one source-to-target state mapping is required.", nameof(stateMapping));
+            }
+
+            if (_isUpdating)
+            {
+                _pendingMutations.Enqueue(() => MoveInstanceNow(handle, targetDefinition, mapping));
+                return true;
+            }
+
+            return MoveInstanceNow(handle, targetDefinition, mapping);
+        }
+
+        /// <summary>
         /// Unregisters an FSM definition and removes its live instances from this runtime.
         /// Calls made during an update are committed after all instances selected at tick start
         /// have completed.
