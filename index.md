@@ -66,7 +66,8 @@ title: FSM_API — Behavior Control Room
     <button type="button" class="is-selected" data-station-target="lifecycle" aria-pressed="true"><span>01</span> Lifecycle</button>
     <button type="button" data-station-target="override" aria-pressed="false"><span>02</span> Override</button>
     <button type="button" data-station-target="instances" aria-pressed="false"><span>03</span> Shared definition</button>
-    <button type="button" data-station-target="evidence" aria-pressed="false"><span>04</span> Evidence hatch</button>
+    <button type="button" data-station-target="transfer" aria-pressed="false"><span>04</span> Definition transfer</button>
+    <button type="button" data-station-target="evidence" aria-pressed="false"><span>05</span> Evidence hatch</button>
   </nav>
 
   <main class="fsm-chamber">
@@ -118,13 +119,39 @@ title: FSM_API — Behavior Control Room
       <p class="fsm-boundary-note">A browser-side conceptual model, not live .NET execution and not benchmark evidence. A context request affects only its instance; the shared host pulse processes each independent handle.</p>
     </section>
 
+    <section class="fsm-station" data-station="transfer" aria-labelledby="fsm-transfer-title" hidden>
+      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 04 · Explicit definition transfer</div><h2 id="fsm-transfer-title">Move the behavior. Keep the living instance.</h2><p>A live handle can move to another definition only when the caller names the destination and maps its current state.</p></div><div class="fsm-station-glyph" aria-hidden="true">⇢</div></header>
+      <section class="fsm-demo" data-fsm-transfer aria-label="Explicit integer definition transfer teaching model">
+        <div class="fsm-transfer-flow">
+          <article class="fsm-transfer-node"><span>SOURCE DEFINITION</span><strong data-transfer-source>Seedling FSM · #12</strong><small>State <b data-transfer-source-state>10 · Resting</b></small><small>Processing group <b data-transfer-source-group>3 · Organism</b></small></article>
+          <div class="fsm-transfer-bridge"><span>EXPLICIT MAP</span><strong data-transfer-map-label>10 → 100</strong><small>caller supplied</small></div>
+          <article class="fsm-transfer-node"><span>DESTINATION DEFINITION</span><strong data-transfer-target>Mature Plant FSM · #24</strong><small>State <b data-transfer-target-state>100 · Growing</b></small><small>Processing group <b data-transfer-target-group>7 · Growth</b></small></article>
+        </div>
+        <div class="fsm-transfer-identity">
+          <div><span>HANDLE IDENTITY</span><strong data-transfer-handle>H-17 · unchanged</strong></div>
+          <div><span>CALLER CONTEXT</span><strong data-transfer-context>Seedling #17 · unchanged</strong></div>
+          <div><span>DESTINATION CADENCE</span><strong data-transfer-phase>Phase 1 / 2 · retained</strong></div>
+        </div>
+        <div class="fsm-controls fsm-transfer-controls">
+          <button type="button" data-transfer-map>Confirm mapping 10 → 100</button>
+          <button type="button" class="primary" data-transfer-request disabled>Queue transfer</button>
+          <button type="button" data-transfer-commit disabled>Commit tick boundary</button>
+          <button type="button" data-transfer-reset>Reset model</button>
+        </div>
+        <div class="fsm-log" data-transfer-log role="status" aria-live="polite">Confirm the explicit state mapping, queue the request, then commit it at the host's structural-mutation boundary.</div>
+      </section>
+      <p class="fsm-boundary-note">Browser-side teaching model only. The implementation preserves the handle, context, and entry bookkeeping; it does not replay Exit or Enter. The destination definition's processing group, rate, and existing cadence phase govern later updates. This is definition transfer—not per-handle scheduling reassignment.</p>
+    </section>
+
     <section class="fsm-station fsm-evidence-station" data-station="evidence" aria-labelledby="fsm-evidence-title" hidden>
-      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 04 · Source-backed verification</div><h2 id="fsm-evidence-title">The Evidence Hatch</h2><p>Leave the teaching model and inspect the implementation, regression coverage, build provenance, and historical measurements.</p></div><div class="fsm-station-glyph" aria-hidden="true">⌕</div></header>
+      <header class="fsm-station-heading"><div><div class="fsm-kicker">Station 05 · Source-backed verification</div><h2 id="fsm-evidence-title">The Evidence Hatch</h2><p>Leave the teaching model and inspect the implementation, regression coverage, build provenance, and historical measurements.</p></div><div class="fsm-station-glyph" aria-hidden="true">⌕</div></header>
       <div class="fsm-evidence-grid">
         <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/FSM_API/FSMHandle.cs"><span>IMPLEMENTATION</span><strong>FSMHandle.Update</strong><small>Host-driven lifecycle processing</small></a>
         <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/FSM_API/FSMHandle.cs"><span>IMPLEMENTATION</span><strong>FSMHandle.TransitionTo</strong><small>Direct forced-transition path</small></a>
         <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/Tests/FSM_API_Lifecycle_Tests.cs"><span>REGRESSION TESTS</span><strong>Lifecycle ordering</strong><small>Entry, update, exit, and forced transition behavior</small></a>
         <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/Tests/FSM_API_Engine_Tests.cs#L153"><span>REGRESSION TESTS</span><strong>Instance isolation</strong><small>Shared definition, independent state and context</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/FSM_API/IntegerBacked/FSMRuntime.cs"><span>IMPLEMENTATION</span><strong>Integer definition transfer</strong><small>Explicit destination and state mapping · FIFO commit</small></a>
+        <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/blob/development/Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs"><span>REGRESSION TESTS</span><strong>Transfer contract</strong><small>Identity, mapping, cadence phase, and mutation ordering</small></a>
         <a class="fsm-evidence-card" href="https://github.com/TrentBest/FSM_API/actions/workflows/dotnet.yml"><span>CONTINUOUS INTEGRATION</span><strong>.NET 10 build and tests</strong><small>Inspect the current development workflow</small></a>
         <a class="fsm-evidence-card" href="build.json"><span>ARTIFACT PROVENANCE</span><strong>This Pages build artifact</strong><small>Exact source SHA, workflow run, and generator identity</small></a>
       </div>
