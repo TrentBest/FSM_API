@@ -71,6 +71,27 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void MoveInstance_UsesDestinationDefinitionsExistingCadencePhase()
+        {
+            var runtime = new IntegerFSMRuntime();
+            var targetUpdates = 0;
+            var source = CreateDefinition(1, 10);
+            var target = new IntegerFSM(2, 2);
+            target.AddState(new IntegerFSMState(100, null, _ => targetUpdates++, null));
+            runtime.Register(source, 3);
+            runtime.Register(target, 7);
+
+            runtime.Update(7); // Advance the target definition's cadence counter to phase one.
+            var handle = runtime.CreateInstance(1, new TestContext());
+            runtime.MoveInstance(handle, 2, new Dictionary<int, int> { [10] = 100 });
+
+            runtime.Update(7);
+
+            Assert.That(targetUpdates, Is.EqualTo(1),
+                "The destination definition's existing cadence phase is retained across transfer.");
+        }
+
+        [Test]
         public void MoveInstance_FromUpdateCallbackCommitsAfterTickAndPreservesEntryBookkeeping()
         {
             var runtime = new IntegerFSMRuntime();
