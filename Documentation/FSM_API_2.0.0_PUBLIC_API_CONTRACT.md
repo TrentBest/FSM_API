@@ -115,7 +115,7 @@ A successful transfer preserves the same handle, handle ID, caller-owned context
 
 This is **definition transfer**, not per-handle scheduling reassignment. Changing one handle's processing group without changing its definition requires a separate per-handle scheduler model and is not currently implemented. The established string-backed `MoveInstance(FSMHandle, string)` behavior is unchanged.
 
-Implementation and acceptance matrix: [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). Exact-head validation for the initial integer transfer tests is pending.
+Implementation and acceptance matrix: [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). The initial transfer regression suite passed at development commit [e8ccff1](https://github.com/TrentBest/FSM_API/commit/e8ccff1f7e495076c8f0fb2f942f62478b145b2b): [workflow #48225483771](https://github.com/TrentBest/FSM_API/actions/runs/48225483771) reported 523 passed, 0 failed, 0 skipped on .NET 10, with configured library target-framework builds succeeding. Documentation generation was still running at the time of this update.
 
 ## 4. Integer definition replacement and live-instance identity
 
