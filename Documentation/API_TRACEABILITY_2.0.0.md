@@ -313,3 +313,10 @@ Added [ERROR_ACCOUNTING_CONTRACT.md](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md
 ## Diagnostic getter mutability regression — 2026-12-09
 
 The string-backed diagnostic API now has a direct regression for its observable live-dictionary behavior: `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` verifies reference identity across getter calls, caller mutation of stored counts, and in-place global reset. Exact-head .NET workflow [#48250612353](https://github.com/TrentBest/FSM_API/actions/runs/48250612353) at [commit 191a158](https://github.com/TrentBest/FSM_API/commit/191a1580ee00a70c5d49050d8b46239fe0cab494) passed **527/527 tests**, with 0 failures, 0 skips, 0 warnings, and 0 errors. Integer snapshot behavior remains separately tested. Issue #61 remains open for the complete cross-representation fault-injection and lifecycle matrix; this regression does not declare parity.
+
+
+## Cohort scheduling contract correction — 2026-12-09
+
+A review against the Renderer LOD design in [issue #21](https://github.com/TrentBest/FSM_API/issues/21) identified stale design wording that treated per-handle scheduling reassignment as a future Stage 2 feature. That proposal is superseded: the intended model is definition-owned cadence and processing-group cohorts. A live instance changes cohort by transferring to a compatible destination definition; the destination definition's group, process rate, and existing cadence phase govern subsequent updates. No separate per-handle scheduler or cadence override is intended.
+
+The transfer contract, public API contract, and README now state this explicitly. Integer `MoveInstance` validates the active state mapping and destination state; callers remain responsible for broader semantic compatibility of the destination definition. This is a documentation correction to align the stated architecture with the existing implementation and Renderer requirements, not a new runtime feature or a claim of complete 2.0 parity.
