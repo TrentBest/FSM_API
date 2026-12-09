@@ -474,3 +474,8 @@ The Control Room Pages artifact at [workflow #48227125334](https://github.com/Tr
 ## Integer handle definition-member compatibility note — 2026-12-09
 
 Stage 1 requires runtime-controlled rebinding of an integer handle's definition. Accordingly, the integer handle's public `Definition` member changed from a `public readonly` field to a public property with an internal setter. Ordinary source reads (`handle.Definition`) remain the same, but the member-kind change is a binary compatibility break for assemblies compiled against the earlier field. This is intentional for the unreleased development line and must be called out in the eventual 2.0 migration notes; do not publish the current 1.0.13 package metadata as if it were a compatible binary replacement. No package version was changed and no package was published.
+
+
+## Error-accounting contract baseline — 2026-12-09
+
+Added [ERROR_ACCOUNTING_CONTRACT.md](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md) to record the source-backed behavior before attempting to normalize the two runtimes. It explicitly documents cumulative (not consecutive) failure counts, shared static thresholds, representation-specific counter ownership and keys, live mutable string getters versus integer snapshots, reset scope, and the distinct deferred-cleanup boundaries. Existing integer tests cover runtime isolation, snapshot semantics, and direct-handle threshold timing; the full requested fault-injection and multi-instance parity matrix remains open. This is a contract/documentation checkpoint, not completion of issue #61 and not a parity claim. Exact-head CI has not yet run for this documentation commit.
