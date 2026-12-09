@@ -177,11 +177,6 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 return false;
             }
 
-            if (ReferenceEquals(handle.Definition, targetDefinition))
-            {
-                return false;
-            }
-
             var mapping = new Dictionary<int, int>(stateMapping);
             if (mapping.Count == 0)
             {
@@ -472,6 +467,11 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 Api.Error.InvokeInternalApiError(
                     $"Integer FSM instance transfer to definition '{targetDefinition.FSM_ID}' was rejected because the target definition was removed or replaced before commit.",
                     null);
+                return false;
+            }
+
+            if (ReferenceEquals(handle.Definition, targetDefinition))
+            {
                 return false;
             }
 
