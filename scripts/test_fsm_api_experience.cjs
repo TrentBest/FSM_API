@@ -84,7 +84,7 @@ const makeClassList = () => {
   const values = new Set();
   return { values, toggle(name, enabled) { if (enabled) values.add(name); else values.delete(name); }, contains(name) { return values.has(name); } };
 };
-const stationNames = ["lifecycle", "override", "instances", "evidence"];
+const stationNames = ["lifecycle", "override", "instances", "transfer", "evidence"];
 const stations = stationNames.map(name => ({ dataset: { station: name }, hidden: name !== "lifecycle", classes: makeClassList(), classList: null }));
 for (const station of stations) station.classList = station.classes;
 const stationButtons = stationNames.map((name, index) => ({
@@ -146,6 +146,21 @@ const replay = { hidden: true, listeners: {}, addEventListener(name, callback) {
 let lastScrollBehavior = null;
 stationRail.scrollIntoView = options => { lastScrollBehavior = options?.behavior; };
 stationRail.querySelector = selector => selector === "button" ? stationButtons[0] : null;
+const transferSelectors = [
+  "[data-transfer-map]", "[data-transfer-request]", "[data-transfer-commit]", "[data-transfer-reset]",
+  "[data-transfer-log]", "[data-transfer-source]", "[data-transfer-target]", "[data-transfer-target-state]",
+  "[data-transfer-handle]", "[data-transfer-context]", "[data-transfer-phase]"
+];
+const transferElements = Object.fromEntries(transferSelectors.map(selector => [selector, {
+  textContent: "", disabled: false, listeners: {},
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+}]));
+const transferRoot = {
+  querySelector(selector) {
+    assert.ok(transferElements[selector], "unexpected transfer selector: " + selector);
+    return transferElements[selector];
+  }
+};
 const document = {
   querySelector(selector) {
     if (selector === "[data-fsm-cinematic]") return cinematic;
@@ -154,6 +169,7 @@ const document = {
     if (selector === "[data-fsm-demo]") return root;
     if (selector === "[data-fsm-force-demo]") return forceRoot;
     if (selector === "[data-fsm-instances]") return null;
+    if (selector === "[data-fsm-transfer]") return transferRoot;
     if (selector === "[data-station-nav]") return stationRail;
     assert.fail("unexpected document selector: " + selector);
   },
@@ -209,10 +225,10 @@ assert.ok(!cards[1].classes.has("is-active"));
 assert.equal(stations[0].hidden, false, "lifecycle station should be initially visible");
 assert.equal(stations[1].hidden, true, "other stations should begin hidden");
 assert.equal(stationButtons[0].attributes["aria-pressed"], "true");
-stationButtons[3].listeners.click();
+stationButtons[4].listeners.click();
 assert.equal(stations[0].hidden, true, "leaving a station should hide it");
-assert.equal(stations[3].hidden, false, "selected evidence station should be visible");
-assert.equal(stationButtons[3].attributes["aria-pressed"], "true");
+assert.equal(stations[4].hidden, false, "selected evidence station should be visible");
+assert.equal(stationButtons[4].attributes["aria-pressed"], "true");
 stationButtons[0].listeners.click();
 assert.equal(stations[0].hidden, false, "returning to lifecycle should restore the station");
 
@@ -231,11 +247,33 @@ keydown(1, "ArrowLeft");
 assert.equal(stations[0].hidden, false, "ArrowLeft should return to the previous station");
 assert.equal(stationButtons[0].focused, true, "ArrowLeft should move focus to the selected station");
 keydown(0, "End");
-assert.equal(stations[3].hidden, false, "End should select the final station");
-assert.equal(stationButtons[3].attributes["aria-pressed"], "true");
-assert.equal(stationButtons[3].focused, true, "End should move focus to the final station");
-keydown(3, "Home");
+assert.equal(stations[4].hidden, false, "End should select the final station");
+assert.equal(stationButtons[4].attributes["aria-pressed"], "true");
+assert.equal(stationButtons[4].focused, true, "End should move focus to the final station");
+keydown(4, "Home");
 assert.equal(stations[0].hidden, false, "Home should select the first station");
+const transferClick = selector => {
+  const node = transferElements[selector];
+  assert.equal(node.disabled, false, "transfer control should be enabled: " + selector);
+  assert.equal(typeof node.listeners.click, "function", "missing transfer handler: " + selector);
+  node.listeners.click();
+};
+assert.equal(transferElements["[data-transfer-request]"].disabled, true, "transfer requires an explicit mapping");
+transferClick("[data-transfer-map]");
+assert.equal(transferElements["[data-transfer-request]"].disabled, false);
+transferClick("[data-transfer-request]");
+assert.equal(transferElements["[data-transfer-commit]"].disabled, false, "queued transfer waits for the structural boundary");
+assert.match(transferElements["[data-transfer-log]"].textContent, /queued FIFO/);
+transferClick("[data-transfer-commit]");
+assert.match(transferElements["[data-transfer-target]"].textContent, /ACTIVE/);
+assert.equal(transferElements["[data-transfer-handle]"].textContent, "H-17 · unchanged");
+assert.equal(transferElements["[data-transfer-context]"].textContent, "Seedling #17 · unchanged");
+assert.match(transferElements["[data-transfer-phase]"].textContent, /retained/);
+assert.match(transferElements["[data-transfer-log]"].textContent, /no Exit or Enter is replayed/);
+transferClick("[data-transfer-reset]");
+assert.equal(transferElements["[data-transfer-request]"].disabled, true);
+assert.match(transferElements["[data-transfer-log]"].textContent, /Confirm the explicit state mapping/);
+console.log("PASS: explicit integer definition mapping, FIFO commit, stable handle/context, preserved lifecycle bookkeeping, and destination cadence phase.");
 assert.equal(stationButtons[0].attributes["aria-pressed"], "true");
 assert.equal(stationButtons[0].focused, true, "Home should move focus to the first station");
 
