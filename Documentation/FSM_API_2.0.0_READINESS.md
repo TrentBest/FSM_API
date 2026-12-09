@@ -434,21 +434,21 @@ No merge to `master`, release, NuGet publication, Pages deployment, credential c
 
 ## Integer instance-transfer contract audit — 2026-12-08
 
-Historical pre-implementation audit at development commit `94c881907570cece672f427ed4ae1ab01c546f69`. Stage 1 has since added runtime-controlled integer handle definition rebinding with explicit state mapping. Definition-owned `ProcessingGroupID`, `ProcessRate`, and cadence counters remain; per-handle scheduling reassignment is still not representable and remains a separate Stage 2 design gate.
+Historical pre-implementation audit at development commit `94c881907570cece672f427ed4ae1ab01c546f69`. Integer definition transfer has since been implemented. The later cohort decision in issue #21 supersedes the exploratory per-handle scheduling Stage 2 proposal: `ProcessingGroupID`, `ProcessRate`, and cadence remain definition-owned, and instances move between compatible definition cohorts.
 
 The source audit and acceptance tests are recorded in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md), commit [a2c5647](https://github.com/TrentBest/FSM_API/commit/a2c564787a5445df96a8a6a0bf71004775017a2c), and issue [#37 comment](https://github.com/TrentBest/FSM_API/issues/37#issuecomment-7534731941). This is a design gate, not implementation completion. No runtime API was changed.
 
 ## Integer transfer design decision — 2026-12-09
 
-The design gate now distinguishes **definition transfer** from **per-handle scheduling reassignment**. Stage 1 is an integer definition-transfer counterpart to the existing string `MoveInstance`: explicit destination definition, explicit state mapping, stable handle/context identity, and an explicit lifecycle/cadence contract. It must not silently change the established string API. Stage 2 is a separate future per-handle scheduler capability requiring per-handle scheduling-group and cadence ownership.
+This historical design note originally separated definition transfer from a proposed per-handle scheduler. That second operation is no longer part of the design. The accepted cohort model is recorded in [issue #21](https://github.com/TrentBest/FSM_API/issues/21): move an instance to a compatible destination definition, whose group, process rate, and cadence phase govern subsequent updates.
 
-The detailed source audit and acceptance matrix are in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). This is a design/documentation checkpoint only: no integer transfer API or per-handle scheduling reassignment is implemented or claimed here. Next: inspect integer facade/mutation-queue conventions, implement Stage 1 with trace-based tests, then refresh exact-head validation. Stage 2 remains separately gated.
+The earlier source audit is retained as history only; it is superseded by the implemented transfer contract and the cohort scheduling decision. See [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md).
 
 ## Integer definition transfer — initial implementation — 2026-12-09
 
 Stage 1 is now implemented on `development`: integer `MoveInstance` requires an explicit destination definition and state mapping, preserves handle/context identity and existing lifecycle-entry bookkeeping, and commits callback-originated requests at the FIFO mutation boundary. The destination definition's group/rate and existing cadence phase govern later updates. The target definition object is revalidated at commit; stale handles or invalid mappings do not mutate the source. Regression tests cover mapping, failure atomicity, callback-boundary behavior, and unregister ordering.
 
-This does not implement Stage 2 per-handle scheduling reassignment, full diagnostic parity, or equivalent-workload performance evidence. Exact-head .NET, Pages artifact, and Sith workflow results are pending; do not claim validation until inspected.
+No separate per-handle scheduler or cadence override is intended. Full diagnostic parity and equivalent-workload performance evidence remain open; validate those gates independently.
 
 ## Exact-head integer transfer test result — 2026-12-09
 
