@@ -124,3 +124,9 @@ The first integer definition-transfer slice is now implemented on `development`.
 Initial regression coverage is in `Tests/IntegerBacked/FSMRuntime_InstanceTransfer_Tests.cs`: explicit state mapping and identity preservation, missing mapping, missing destination state, callback-boundary commit/no double update/entry-bookkeeping preservation, and unregister-before-move ordering. The exact-head .NET run must complete before these tests are counted as passing.
 
 Stage 2 remains separate and unimplemented: per-handle scheduling-group reassignment with independent per-handle cadence ownership.
+
+## Exact-head integer transfer test result — 2026-12-09
+
+The initial implementation and transfer regression suite at development commit [e8ccff1](https://github.com/TrentBest/FSM_API/commit/e8ccff1f7e495076c8f0fb2f942f62478b145b2b) passed the .NET build/test job in [workflow #48225483771](https://github.com/TrentBest/FSM_API/actions/runs/48225483771): **523 passed, 0 failed, 0 skipped** on .NET 10, with the configured library target-framework build succeeding and zero build warnings/errors. The workflow's documentation-generation stage was still running when this note was added; do not treat the full workflow as complete until that stage concludes.
+
+The earlier test failure was an incorrect expectation: Unregister marks the active handle pending immediately, so a subsequent move request from that same callback is rejected before it can enter the queue. The regression now asserts this existing runtime contract. This is not a runtime defect or a change to unregister ordering.
