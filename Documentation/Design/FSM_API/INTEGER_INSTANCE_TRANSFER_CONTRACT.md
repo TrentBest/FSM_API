@@ -1,62 +1,98 @@
-# Integer-backed instance transfer — source audit and design gate
+# Integer-backed instance transfer — source audit and design contract
 
-**Status:** investigation recorded; no integer transfer API is claimed or implemented by this note.  
-**Reviewed against:** `development` at `94c881907570cece672f427ed4ae1ab01c546f69`.
+**Status:** design decision recorded; integer definition transfer and per-handle scheduling reassignment remain unimplemented.  
+**Reviewed against:** current `development` source following the two-operation design review.
 
-## Why a direct port is unsafe
+## Decision
 
-The string-backed public surface exposes:
+There are two different operations. They must not be collapsed into one overload or given the same name merely because both affect where an instance is processed.
+
+1. **Definition transfer** changes which registered FSM definition owns a live instance. It changes the behavior blueprint. This is the integer-backed counterpart to the established string-backed `MoveInstance(FSMHandle, string processingGroup)` behavior.
+2. **Per-handle scheduling reassignment** changes the processing group/cadence for one handle without changing its definition or state machine. This is a distinct capability and requires per-handle scheduler ownership.
+
+The established string API contract must not be silently changed to accommodate the integer model.
+
+## Source-backed baseline
+
+The string-backed public operation is:
 
 ```csharp
 FsmApi.Interaction.MoveInstance(FSMHandle instance, string processingGroup)
 ```
 
-Its implementation queues a deferred operation. At the commit boundary it:
+Its deferred commit locates a target definition with the same definition name in the requested processing group, requires the current state name to exist in that target, moves the handle between instance buckets, and rebinds its definition and processing-group references. The handle and caller-owned context survive. It does not replay the target state's Enter callback or invoke a dedicated migration hook; existing entry bookkeeping is retained. The target definition's process-rate/cadence governs subsequent scheduled updates.
 
-1. Locates the source bucket from the handle's current processing group and definition name.
-2. Locates a target bucket with the same definition name in the requested processing group.
-3. Requires the target definition to contain the handle's current state name.
-4. Removes the handle from the source bucket and adds it to the target bucket.
-5. Rebinds `handle.Definition` and `handle.ProcessingGroup` to the target definition/group.
-
-The handle and caller-owned context survive. The move does not call an explicit state migration hook or replay the target state's Enter callback. The target definition's process-rate/cadence configuration governs subsequent scheduled updates.
-
-The integer-backed runtime has a materially different ownership model:
+The integer runtime currently has a different ownership model:
 
 - `FSMRuntime` owns one definition slot per `FSM_ID`.
 - `FSM.ProcessingGroupID` and `FSM.ProcessRate` are definition properties.
-- `_processCounters` is indexed by definition ID.
-- `FSMHandleInt` derives its FSM identity from its readonly definition reference; it has no independent processing-group property.
-- `Update(groupId)` selects definitions by their `ProcessingGroupID`, then updates handles whose `FSM_ID` matches that definition.
+- `_processCounters` are indexed by definition ID.
+- `FSMHandleInt` obtains its FSM identity through its readonly definition reference and has no independent scheduling-group property.
+- `Update(groupId)` selects definitions by their group, then updates handles associated with each definition.
 
-Consequently, moving only an integer handle between groups is not representable in the current model. Reassigning a definition's group would move every instance of that definition and alter its cadence cohort. Rebinding a handle to another definition is a definition/state migration, not a simple group move.
+Therefore a definition transfer and a scheduling reassignment require different models and different acceptance criteria.
 
-## Required design decisions before implementation
+## Stage 1 — integer definition transfer
 
-1. **Operation identity:** decide whether the integer operation is a per-handle transfer to another registered definition, or whether the runtime should gain truly per-handle scheduling-group ownership. Do not call these equivalent designs.
-2. **State compatibility:** never infer semantic equivalence from equal numeric state IDs. If transferring between definitions, require an explicit source-state to target-state mapping (or a separately designed caller-asserted compatibility contract).
-3. **Lifecycle:** specify whether transfer invokes source Exit, target Enter, neither, or a dedicated migration callback. The string implementation currently preserves entry bookkeeping and does not replay Enter; that behavior must be explicitly assessed rather than accidentally copied.
-4. **Scheduling:** specify which definition's process rate/counter governs the handle after transfer, and whether its existing cadence phase is inherited or starts fresh.
-5. **Boundary ordering:** define FIFO behavior when transfer is requested alongside unregister/re-register, removal, threshold teardown, or multiple transfers in one update. Define the result if the target disappears before commit.
-6. **Failure surface:** distinguish synchronous validation errors from deferred commit diagnostics; rejected transfers must leave the source registration and handle state intact.
-7. **Identity and ownership:** define whether the same handle object and context survive, and ensure runtime membership, error-counter ownership, and handle IDs remain coherent.
+Implement the integer counterpart to the existing string definition transfer without weakening its contract.
+
+- Identify the destination definition explicitly; do not infer it from a group alone if that would be ambiguous.
+- Require an explicit source-state to destination-state mapping. Equal numeric state IDs do not establish semantic equivalence.
+- Preserve handle and caller-owned context identity when the transfer is accepted.
+- Define and test how runtime membership, definition ownership, handle IDs, error accounting, and pending state are rebound.
+- Match the established string lifecycle behavior initially: do not implicitly replay Exit/Enter callbacks. Preserve entry bookkeeping unless a separately reviewed breaking contract deliberately changes this.
+- After transfer, the destination definition's processing group and process rate govern scheduled updates. Specify whether cadence phase is inherited or reset; make the choice deterministic and testable.
+- Commit callback-originated transfers through the existing FIFO structural-mutation boundary. A rejected transfer must leave the source registration and handle state intact.
+
+This is a definition migration, not a per-handle scheduling-only move.
+
+## Stage 2 — per-handle scheduling reassignment
+
+Treat this as a separate future capability.
+
+- The handle retains its definition, current state, lifecycle bookkeeping, and context.
+- Scheduling-group membership and cadence ownership become per-handle rather than being inferred solely from the definition.
+- Define per-handle cadence counters and arrival-phase behavior.
+- Do not replay lifecycle callbacks for a pure scheduling reassignment.
+- Preserve the one-update-per-tick guarantee and deterministic FIFO mutation ordering.
+- Keep error-accounting ownership independent from scheduler counters.
+
+Do not implement Stage 2 as an undocumented side effect of Stage 1.
+
+## Shared ordering and failure contract
+
+For both operations, specify and test:
+- FIFO ordering with unregister, definition replacement, explicit removal, threshold teardown, and repeated transfer/reassignment requests.
+- Removal or unregistration precedence over stale queued requests.
+- Target removal/replacement before commit.
+- No duplicate update within a tick and no re-entrant update of the same runtime.
+- Deterministic validation and deferred-diagnostic behavior.
+- Stable handle/context identity where the operation promises preservation.
 
 ## Minimum acceptance tests
 
-- Compatible transfer preserves the specified handle/context identity and produces the documented lifecycle trace.
-- Missing target and incompatible/unmapped current state leave the source untouched.
-- Explicit state mapping is applied exactly once; equal numeric IDs without a mapping do not silently pass as compatible.
-- Target process-rate cadence and phase match the chosen contract.
-- Transfer during callbacks commits at the documented boundary and never updates one handle twice in one tick.
-- Transfer combined with unregister, replacement, removal, threshold teardown, and repeated transfer requests has deterministic FIFO outcomes.
-- Direct and scheduler-driven operations expose the documented validation/diagnostic behavior.
-- Equivalent string/integer traces are compared where the contract claims parity; intentional differences are listed in the public API contract and traceability matrix.
+### Stage 1
+- Explicit compatible mapping transfers to the intended destination definition exactly once.
+- Missing target, missing mapping, invalid mapping, and unmapped current state leave the source intact.
+- Equal numeric state IDs without an explicit mapping do not silently pass.
+- Handle/context identity, entry bookkeeping, lifecycle trace, error-accounting ownership, and destination cadence match the documented contract.
+- Callback-originated transfer commits at the documented boundary.
+- Ordering against unregister, replacement, removal, threshold teardown, and repeated requests is deterministic.
+- Equivalent string/integer traces are compared only for behavior the public contract claims to share.
 
-## Decision gate
+### Stage 2
+- A single handle changes scheduling group while retaining its definition and state.
+- Sibling handles of the same definition remain in their original scheduling cohort.
+- Per-handle cadence phase follows the selected arrival policy.
+- No lifecycle callbacks are replayed.
+- FIFO ordering, removal precedence, and one-update-per-tick behavior hold under callback-originated requests.
 
-Do not port PR #42's integer `MoveInstance` candidate wholesale. Its same-numeric-state check is not a sufficient compatibility guarantee, and its transfer semantics must be reconciled with the current definition-owned scheduler and cadence model.
+## Explicit non-goals
 
-The next implementation step is to choose the ownership model and lifecycle contract above, then implement the smallest coherent change on `development` with trace-based tests. Until then, integer instance transfer remains an explicit parity gap under [FSM_API 2.0.0 correctness and compatibility](https://github.com/TrentBest/FSM_API/issues/37).
+- Do not merge or port PR #42 wholesale. Its same-numeric-state compatibility check is insufficient.
+- Do not change the established string `MoveInstance` semantics as an implementation shortcut.
+- Do not claim full string/integer interaction parity from this work alone.
+- Do not imply thread safety; the structural queue defines callback/tick ordering, not cross-thread synchronization.
 
 ## Source locations
 
@@ -66,3 +102,7 @@ The next implementation step is to choose the ownership model and lifecycle cont
 - Integer definition group/cadence properties: `FSM_API/IntegerBacked/FSM.cs`.
 - Integer handle identity: `FSM_API/IntegerBacked/FSMHandle.cs`.
 - String transfer regression tests: `Tests/Interaction/FSM_API_Interaction_MoveInstance_Tests.cs`.
+
+## Implementation gate
+
+Stage 1 is the next runtime slice. Before coding, inspect the current facade and mutation-queue conventions, then implement the smallest coherent integer definition-rebind model and trace-based tests. Stage 2 remains separate until its per-handle scheduler model is designed. Issue [#37](https://github.com/TrentBest/FSM_API/issues/37) tracks the broader 2.0 correctness and compatibility contract; [#61](https://github.com/TrentBest/FSM_API/issues/61) tracks diagnostic parity.
