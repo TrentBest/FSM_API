@@ -45,14 +45,14 @@ The following differences are real public/observable differences and must not be
 4. Different deferred-cleanup owners and direct-handle cleanup timing.
 5. String definition counters use names; integer counters use numeric IDs. Identity reuse and lifecycle reset semantics therefore require separate tests.
 
-The integer error-accounting tests now cover runtime isolation, snapshot getters, direct-handle threshold timing, and a focused sibling-instance case proving that two distinct instance threshold crossings accumulate two definition failures without reaching a threshold of three. They do not yet establish the complete requested cross-representation fault-injection matrix across Enter, Update, Exit, transition condition, forced transition, invalid context, teardown exceptions, and multiple failing siblings in both representations. This document is a baseline contract, not an assertion that those acceptance criteria have all passed.
+The integer error-accounting tests now cover runtime isolation, snapshot getters, direct-handle threshold timing, and a focused sibling-instance case proving that two distinct instance threshold crossings accumulate two definition failures without reaching a threshold of three. The string-backed regression `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` explicitly verifies that both getters return the same live dictionary instances, external mutations affect accounting state, and global reset clears those dictionaries in place. Exact-head .NET validation at [run #48250612353](https://github.com/TrentBest/FSM_API/actions/runs/48250612353) passed 527/527 tests with zero failures, skips, warnings, or errors. These focused tests do not yet establish the complete requested cross-representation fault-injection matrix across Enter, Update, Exit, transition condition, forced transition, invalid context, teardown exceptions, and multiple failing siblings in both representations. This document is a baseline contract, not an assertion that those acceptance criteria have all passed.
 
 ## Required next tests
 
 - Inject failures independently at Enter, Update, Exit, transition-condition evaluation, forced transition, invalid-context handling, and teardown where the public operation supports the case.
 - Run each applicable case through scheduler-driven and direct-handle paths; assert diagnostic order, counter value, pending state, actual removal, definition unregistration, and behavior of later updates.
 - Extend the sibling-instance regression across both representations, including definition-threshold crossing, counter cleanup, and reset/teardown ordering.
-- Verify live-mutable string getter behavior and snapshot integer getter behavior explicitly; do not accidentally make one representation appear read-only when it is not.
+- Extend the sibling-instance regression across both representations, including definition-threshold crossing, counter cleanup, and reset/teardown ordering.
 - Verify per-handle and per-definition resets, global string reset, integer runtime isolation, and teardown cleanup even when Exit callbacks throw.
 - Run the full suite on the exact development head and update traceability, evidence, readiness, and generated docs only from observed results.
 
