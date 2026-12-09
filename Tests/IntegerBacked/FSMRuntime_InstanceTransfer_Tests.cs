@@ -111,7 +111,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
-        public void MoveInstance_QueuedAfterUnregisterIsIgnoredBecauseRemovalWins()
+        public void MoveInstance_AfterUnregisterRequestRejectsPendingHandle()
         {
             var runtime = new IntegerFSMRuntime();
             IntegerFSMHandle handle = null;
@@ -129,7 +129,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
             runtime.Update(3);
 
-            Assert.That(moveAccepted, Is.True, "The request was accepted into the FIFO queue.");
+            Assert.That(moveAccepted, Is.False, "Unregister marks the active handle pending immediately, so a later move request is rejected.");
             Assert.That(handle.IsDestroyed, Is.True, "Earlier unregistration removes the handle before the queued transfer.");
             Assert.That(runtime.GetHandleCount(7), Is.Zero);
         }
