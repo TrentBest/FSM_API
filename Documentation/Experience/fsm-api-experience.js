@@ -177,6 +177,62 @@
   }
 
 
+  // A browser teaching model for explicit integer definition transfer.
+  const transferRoot = document.querySelector("[data-fsm-transfer]");
+  if (transferRoot) {
+    const transfer = selector => transferRoot.querySelector(selector);
+    const mapButton = transfer("[data-transfer-map]");
+    const requestButton = transfer("[data-transfer-request]");
+    const commitButton = transfer("[data-transfer-commit]");
+    const resetButton = transfer("[data-transfer-reset]");
+    const logNode = transfer("[data-transfer-log]");
+    const sourceNode = transfer("[data-transfer-source]");
+    const targetNode = transfer("[data-transfer-target]");
+    const targetStateNode = transfer("[data-transfer-target-state]");
+    const handleNode = transfer("[data-transfer-handle]");
+    const contextNode = transfer("[data-transfer-context]");
+    const phaseNode = transfer("[data-transfer-phase]");
+    let mappingConfirmed = false;
+    let queued = false;
+    let transferred = false;
+
+    function renderTransfer(message) {
+      requestButton.disabled = !mappingConfirmed || queued || transferred;
+      commitButton.disabled = !queued;
+      mapButton.disabled = mappingConfirmed || queued || transferred;
+      sourceNode.textContent = transferred ? "Seedling FSM · #12 · source" : "Seedling FSM · #12";
+      targetNode.textContent = transferred ? "Mature Plant FSM · #24 · ACTIVE" : "Mature Plant FSM · #24";
+      targetStateNode.textContent = transferred ? "100 · Growing · ACTIVE" : "100 · Growing";
+      handleNode.textContent = "H-17 · unchanged";
+      contextNode.textContent = "Seedling #17 · unchanged";
+      phaseNode.textContent = "Phase 1 / 2 · retained";
+      logNode.textContent = message;
+    }
+
+    mapButton.addEventListener("click", () => {
+      mappingConfirmed = true;
+      renderTransfer("Explicit mapping confirmed: source state 10 maps to destination state 100. Equal numeric IDs are never assumed to be compatible.");
+    });
+    requestButton.addEventListener("click", () => {
+      if (!mappingConfirmed || transferred) return;
+      queued = true;
+      renderTransfer("Transfer requested. It is queued FIFO; the live handle continues the current tick and cannot be processed twice in that tick.");
+    });
+    commitButton.addEventListener("click", () => {
+      if (!queued || transferred) return;
+      queued = false;
+      transferred = true;
+      renderTransfer("End-of-tick commit: rebind H-17 from FSM #12 / state 10 to FSM #24 / state 100. Context and entry bookkeeping survive; no Exit or Enter is replayed. Destination group/rate and its existing cadence phase now govern later updates.");
+    });
+    resetButton.addEventListener("click", () => {
+      mappingConfirmed = false;
+      queued = false;
+      transferred = false;
+      renderTransfer("Reset. Confirm the explicit state mapping, queue the request, then commit it at the host's structural-mutation boundary.");
+    });
+    renderTransfer("Confirm the explicit state mapping, queue the request, then commit it at the host's structural-mutation boundary.");
+  }
+
   // The laboratory is a set of instrument stations, not a document that must be scrolled.
   const stationRail = document.querySelector("[data-station-nav]");
   if (stationRail) {
