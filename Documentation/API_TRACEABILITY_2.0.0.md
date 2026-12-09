@@ -263,3 +263,12 @@ The callback mutation-boundary slice is validated. Integer movement semantics, c
 ### Integer instance-transfer source audit — 2026-12-08
 
 The string implementation moves a live handle to a same-named definition in another processing group, requiring the current state name to exist in the destination. The integer runtime instead assigns group and process rate to the definition, stores cadence by FSM ID, and derives handle identity from a readonly definition reference. A per-handle group reassignment is therefore not expressible without changing scheduler ownership; rebinding to another definition is a state migration. Equal numeric state IDs are not sufficient compatibility evidence. The design gate and minimum acceptance matrix are recorded in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). No integer move API is currently claimed.
+
+## Transfer design decision — 2026-12-09
+
+The integer transfer gap is now split into two distinct operations:
+
+1. **Integer definition transfer (Stage 1):** the counterpart to the established string `MoveInstance` contract. It transfers a live handle to an explicitly identified destination definition, requires an explicit source-state → destination-state mapping, preserves handle/context identity, and initially preserves the string contract's no-implicit-Exit/Enter behavior and entry bookkeeping. Destination definition group/rate govern subsequent scheduled work. Exact cadence-phase policy remains an implementation decision that must be made explicit and tested.
+2. **Per-handle scheduling reassignment (Stage 2):** a separate future capability that changes one handle's scheduling cohort without changing its definition/state machine. It requires per-handle group/cadence ownership and must not be implemented as a side effect of definition transfer.
+
+The established string `MoveInstance(FSMHandle, string)` semantics are preserved; no compatibility shortcut may silently redefine them. Equal integer state IDs are not semantic compatibility. The source-backed decision and acceptance matrix are in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md). Stage 1 is the next runtime slice; neither stage is claimed implemented by this documentation update.
