@@ -182,3 +182,9 @@ FsmApi.Interact.Update("Update");
 No package publication, merge to `master`, or release is authorized by this contract.
 
 A transfer cannot escape a source definition whose error threshold has already scheduled unregistration, and it cannot target a definition already pending threshold unregistration. This guard accounts for the integer runtime's separate threshold-teardown queue in addition to FIFO structural mutations. See the transfer contract and its threshold-ordering regression.
+
+## Threshold-ordering exact-head validation — 2026-12-09
+
+The threshold-teardown precedence guard and its regression are validated at implementation checkpoint [de0f910](https://github.com/TrentBest/FSM_API/commit/de0f91047ef44870791f066a008dcca35da6cefe). Exact-head [.NET workflow #48227165725](https://github.com/TrentBest/FSM_API/actions/runs/48227165725) passed **525/525 tests**, 0 failed, 0 skipped; the configured library target-framework build succeeded with 0 warnings/errors. This supersedes the prior 524-test result.
+
+The Control Room Pages artifact at [workflow #48227125334](https://github.com/TrentBest/FSM_API/actions/runs/48227125334), source revision `8610ec4b478a5e1dd02b9e502c1ee4bc507b1795`, passed the deployment contract, browser behavior, source-link, DocFX, provenance, and Jazz Hands checks. Its deploy/publication jobs were skipped. The browser transfer station is a teaching model; no live Pages deployment or NuGet publication is claimed.
