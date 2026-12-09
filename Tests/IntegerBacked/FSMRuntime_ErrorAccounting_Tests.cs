@@ -127,6 +127,44 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void DefinitionFailureCount_AccumulatesAcrossDistinctThresholdCrossingInstances()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(CreateUpdateFailureDefinition(61008));
+                var first = runtime.CreateInstance(61008, new TestContext());
+                var second = runtime.CreateInstance(61008, new TestContext());
+
+                runtime.UpdateAll();
+
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(second.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61008), Is.True,
+                    "Two threshold-crossing instances must not reach a definition threshold of three.");
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty,
+                    "Instance counters are cleared when their handles are removed.");
+                Assert.That(runtime.GetDefinitionErrorCounts()[61008], Is.EqualTo(2),
+                    "Each distinct instance threshold crossing contributes one definition failure.");
+
+                runtime.ResetDefinitionErrorCount(61008);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(runtime.Contains(61008), Is.True,
+                    "Resetting a diagnostic counter must not unregister the definition.");
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void ManualConditionGuardFailure_IsDiagnosticOnlyAndDoesNotIncrementInstanceCount()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
