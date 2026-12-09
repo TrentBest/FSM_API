@@ -434,7 +434,7 @@ No merge to `master`, release, NuGet publication, Pages deployment, credential c
 
 ## Integer instance-transfer contract audit — 2026-12-08
 
-Reviewed the current string and integer implementations at development commit `94c881907570cece672f427ed4ae1ab01c546f69`. The string operation transfers a handle to a same-named definition in another group and checks that the current state name exists. The integer runtime has definition-owned `ProcessingGroupID`, `ProcessRate`, and cadence counters; the handle's definition reference is readonly and supplies its FSM ID. Thus a direct per-handle group move is not currently representable. Rebinding to another definition is a migration requiring explicit state mapping, lifecycle, scheduling/cadence, ownership, and deferred-ordering semantics.
+Historical pre-implementation audit at development commit `94c881907570cece672f427ed4ae1ab01c546f69`. Stage 1 has since added runtime-controlled integer handle definition rebinding with explicit state mapping. Definition-owned `ProcessingGroupID`, `ProcessRate`, and cadence counters remain; per-handle scheduling reassignment is still not representable and remains a separate Stage 2 design gate.
 
 The source audit and acceptance tests are recorded in [INTEGER_INSTANCE_TRANSFER_CONTRACT.md](Design/FSM_API/INTEGER_INSTANCE_TRANSFER_CONTRACT.md), commit [a2c5647](https://github.com/TrentBest/FSM_API/commit/a2c564787a5445df96a8a6a0bf71004775017a2c), and issue [#37 comment](https://github.com/TrentBest/FSM_API/issues/37#issuecomment-7534731941). This is a design gate, not implementation completion. No runtime API was changed.
 
