@@ -260,6 +260,7 @@
         byId("member-count").textContent = summary.methodCount + " / " + summary.fieldCount;
         byId("artifact-hash").textContent = manifest.artifact.sha256;
         byId("artifact-hash").title = manifest.artifact.sha256;
+        byId("artifact-mvid").textContent = "MVID " + manifest.artifact.mvid;
         byId("source-commit").textContent = manifest.artifact.sourceCommit.slice(0, 12);
         byId("source-commit").title = manifest.artifact.sourceCommit;
         if (manifest.artifact.workflowRun) {
