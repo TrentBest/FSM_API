@@ -61,6 +61,7 @@ Implemented on FSM_API `development`:
 - Deterministic semantic IDs derived from the exact artifact hash and metadata token.
 - Optional source repository, source commit, and workflow-run provenance.
 - A versioned, evidence-bearing first realm classification file; absent classifications remain unresolved and stale type-name mappings fail closed.
+- A static [Four Realms Atlas viewer](four-realms-atlas.html) consumes the exact manifest, exposes the four regions plus the unclassified Borderlands, and lets visitors inspect every TypeDef and its members.
 - A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
 
 Not yet implemented:
