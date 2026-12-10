@@ -1,57 +1,50 @@
 # FSM_API 2.0.0 — Development Readiness
 
-**Last reviewed:** 2026-12-10  
+**Last reviewed:** 2026-12-09 (local date; workflow evidence timestamps are UTC 2026-12-10)  
 **Branch:** `development`
 
-## Public API migration
+## Current verified checkpoint
 
-**Status: Implemented on development**
+The live `development` branch is identical to [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134).
 
-- The original string-backed public implementation is now `TheSingularityWorkshop.FSM_API.FsmApi`.
-- Its partial implementation and timer surface are consolidated under `FsmApi`.
-- The concise `FSM_API.FsmApi` namespace facade forwards to that authoritative implementation.
-- `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer` are exposed through the established namespace; the concise namespace exposes `Create`, `Interact`, `Transfer`, and `Error`.
-- Integer-backed execution remains a separate runtime with its own registry and identity model.
-- The repository name, NuGet package ID, and established namespaces have not been renamed.
+- [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. Package and DLL artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139) completed successfully. Workflow-contract validation, browser JavaScript syntax/behavior tests, source-link validation, DocFX generation, exact-source provenance, Jazz Hands stamping tests, and artifact upload passed. The deployment and CiAi publication jobs were skipped.
+- [Sith Policy #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665) completed its inventory evaluation successfully, but the result is **NON-COMPLIANT**: GitHub currently reports **28 branches**, not exactly `development` and `master`. A successful evaluator run is not policy compliance.
+- Codecov patch status for the exact development head is successful.
 
-## Validation
+These results establish a validated development build and Pages artifact. They do not establish a live Pages deployment, package publication, or release approval.
 
-The latest verified full development validation is [.NET workflow run #992](https://github.com/TrentBest/FSM_API/actions/runs/43697312085), on exact commit `4298f7eb002129b09c2e1bc4e1defd0f0f6c7d35`.
+## Public API and runtime status
 
-- `build_test_and_package`: completed successfully.
-  - Dependency restore: passed.
-  - .NET 10 build and test step: passed (**489 passed, 0 failed, 0 skipped**).
-  - NuGet package artifact generation: passed.
-  - DLL and NuGet artifact uploads: passed.
-- `build_documentation`: completed successfully.
-  - Local documentation link validation: passed.
-  - DocFX generation: passed.
-  - Documentation artifact upload: passed.
-- `publish_nuget`: skipped; no publication was performed.
-- `sith_branch_policy`: skipped on this ordinary development validation; this run is not evidence of Sith compliance.
-- The commit's Codecov patch status is successful.
-
-This records workflow/job outcomes and the exact test totals reported by the successful .NET 10 test step.
+**Implemented on development:**
+- `TheSingularityWorkshop.FSM_API.FsmApi` is the authoritative string-backed API type; the concise `FSM_API.FsmApi` facade forwards to the same implementation.
+- The established namespace exposes `Create`, `Interaction`, `Error`, `Internal`, and explicit `Transfer`; the concise facade exposes `Create`, `Interact`, `Transfer`, and `Error`.
+- String-backed and integer-backed runtimes retain independent registries and identity models. Definition conversion is explicit; it is not live-instance migration.
+- The integer runtime uses bounded direct-indexed arrays, per-definition cadence, FIFO callback-originated structural mutations at the end-of-tick boundary, and explicit definition-cohort instance transfer with a state-ID mapping.
+- Integer definition replacement is deliberately destructive: old handles are detached and destroyed; handle-preserving rebinding is not promised.
+- The Behavior Control Room and five-beat cinematic are implemented as browser-side teaching models. They do not execute the .NET assembly in the browser and are not benchmark evidence.
 
 ## Remaining 2.0 release gates
 
-1. Complete string/integer behavioral parity across lifecycle, transitions, invalidation, mutation, exceptions, and destruction.
-2. Complete and verify error-policy and threshold parity across both runtimes.
-3. Specify deterministic identity, reverse mapping, persistence, and versioning contracts.
-4. Produce reproducible performance benchmarks with equivalent workloads and historical comparisons.
-5. Finish implementation-linked Workshop documentation, API reference, examples, and visual explanations.
-6. Review all evidence and obtain explicit owner authorization before release or NuGet publication.
+1. Complete the capability inventory and equivalent observable trace matrix across both representations.
+2. Resolve or explicitly retain the diagnostic/error-accounting differences and complete issue [#61](https://github.com/TrentBest/FSM_API/issues/61)'s fault-injection matrix.
+3. Complete identity, allocation/reuse, persistence, serialization, versioning, and compiler round-trip contracts.
+4. Produce reproducible, equivalent-workload performance evidence; do not infer speedups from browser teaching models.
+5. Complete consumer compatibility and public API/member documentation audits, including executable examples.
+6. Keep target-framework evidence precise: all six configured library targets compile; the automated NUnit suite executes on .NET 10 only.
+7. Reconcile surplus branches and protect canonical refs before publication.
+
+The umbrella correctness and compatibility work remains open in [issue #37](https://github.com/TrentBest/FSM_API/issues/37). Error-accounting parity remains open in [issue #61](https://github.com/TrentBest/FSM_API/issues/61).
 
 ## Branch and publication gate
 
-The live branch inventory checked on 2026-11-27 contains **23 branches**: `master`, `development`, and 21 additional branches. The latest evidence refresh commit (`b79bd725dae58c65b19eee9d31b237605657aac0`) records `branch_count: 23` and `status: NON-COMPLIANT`; the live branch listing independently returns the same 23 branches. The canonical two-branch policy is therefore confirmed non-compliant. No surplus branch has been deleted as part of this review; branch deletion remains owner-controlled.
+The current inventory is **28 refs**: the two canonical branches plus 26 noncanonical refs. There are **13 open PRs**; their 13 distinct head branches must be preserved. The other 13 noncanonical refs have no open PR head and require individual source/history review before any owner-controlled deletion. An unpaired branch is not automatically obsolete.
 
-The .NET 10 validation run above skipped its embedded Sith policy job, so it is not evidence of branch compliance. Publication must remain blocked until a fresh live inventory proves that exactly `master` and `development` exist and the explicit owner authorization requirement is independently met.
+No branch was deleted, merged, or rewritten in this review. No merge to `master`, NuGet publication, release, Pages deployment, credential change, or PR closure is authorized or performed. The package project metadata remains `1.0.13`; no package was published.
 
 ## Release boundary
 
-All migration work is isolated to `development`. No merge to `master`, package publication, deployment, or release is authorized by this readiness report.
-
+All work remains on `development`. The exact-two-branch publication gate remains closed. Pages deployment remains separately gated behind an explicit owner-authorized manual dispatch and a live exact-two-branch check.
 
 ## Review update — 2026-11-26
 
