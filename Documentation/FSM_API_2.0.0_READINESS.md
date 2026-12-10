@@ -1,6 +1,6 @@
 # FSM_API 2.0.0 — Development Readiness
 
-**Last reviewed:** 2026-12-07  
+**Last reviewed:** 2026-12-10  
 **Branch:** `development`
 
 ## Public API migration
@@ -503,3 +503,22 @@ The transfer contract, public API contract, and README now state this explicitly
 ## Global diagnostic reset contract regression — 2026-12-09
 
 Corrected the string-backed reset test to match implementation: `FsmApi.Error.Reset()` clears instance and definition counters but does **not** reset the shared threshold configuration. Renamed the test to `Reset_ClearsAllErrorCountsWithoutChangingThresholdConfiguration`, added explicit assertions that thresholds remain at the configured values, and restored prior thresholds in a `finally` block to prevent cross-test contamination. Exact-head .NET test job [#48255810784](https://github.com/TrentBest/FSM_API/actions/runs/48255810784) at [commit 81c5ed8](https://github.com/TrentBest/FSM_API/commit/81c5ed81ba2dffc045bbb7fce0afb4b55f3f6422) passed **527/527 tests**, 0 failed, 0 skipped, 0 build warnings, and 0 errors. Documentation generation and Pages artifact validation for this exact revision are still pending; NuGet publication was skipped. This adds reset-scope evidence but does not close issue #61's cross-representation fault-injection matrix.
+
+
+## Review update — 2026-12-10: error teardown hardening
+
+Source review identified a string-runtime lifecycle defect: threshold cleanup could mark a registered handle destroyed without removing it from its definition bucket, and a throwing user `Exit` callback could interrupt counter cleanup. Definition teardown could also stop after the first sibling's throwing `Exit` callback.
+
+The implementation now:
+- Routes registered threshold-crossing handles through the registry-aware destruction path.
+- Preserves standalone-handle error reporting without emitting a misleading unregistered-handle warning.
+- Reports teardown callback exceptions while guaranteeing instance-counter cleanup.
+- Continues definition teardown across siblings when one `Exit` callback throws.
+
+Exact-head implementation validation at [47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502](https://github.com/TrentBest/FSM_API/commit/47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502):
+- [.NET run #48447011160](https://github.com/TrentBest/FSM_API/actions/runs/48447011160): **530 passed, 0 failed, 0 skipped**; all six configured library target frameworks compiled; 0 build warnings and 0 errors; DocFX generation succeeded; NuGet package artifact generation succeeded; publication skipped.
+- [Pages artifact run #48447011470](https://github.com/TrentBest/FSM_API/actions/runs/48447011470): workflow contract, interactive JavaScript, behavior tests, source links, DocFX, provenance, Jazz Hands checks/stamping, and artifact upload succeeded. Deployment skipped.
+
+The focused regression tests are `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows`, `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows`, and `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`. The API traceability and [error-accounting contract](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md) now identify these behaviors and tests.
+
+**Remaining release gates:** issue #61 remains open for the full cross-representation fault-injection matrix, direct-versus-scheduled lifecycle traces, and diagnostic parity decisions. Issue #37 remains open for the broader 2.0 capability inventory, identity/serialization/compiler contracts, consumer compatibility, and equivalent-workload performance evidence. The live branch inventory remains 28 refs, not the required two; cleanup remains owner-controlled. Package version remains 1.0.13. No merge, publication, deployment, branch deletion, or credential change occurred.
