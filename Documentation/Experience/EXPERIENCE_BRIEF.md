@@ -40,7 +40,7 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 
 ## Current exact evidence
 
-Current `development` head: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). A compare confirms that this commit and the live `development` branch are identical.
+Last exact-head code validation checkpoint: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent `development` commits are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
 
 - [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661): all six configured library target frameworks compiled; .NET 10 tests **534 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. NuGet/DLL artifacts were generated; NuGet publication was skipped.
 - [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. Deployment and CiAi publication were skipped.
