@@ -884,3 +884,29 @@ The exact FSM_API development checkpoint `b842d00c1e3ea29487693eff5d864b55f0cd74
 - [Documentation Pages #47758801060](https://github.com/TrentBest/FSM_API/actions/runs/47758801060) — passed artifact validation and upload; deployment was not performed.
 
 No branch was deleted, no PR was merged, no release or NuGet publication occurred, and no Pages deployment was initiated.
+
+
+## Live inventory refresh — 2026-12-09
+
+This snapshot supersedes the older branch-count tables above. The GitHub branch search returned **28 refs**:
+
+- Canonical: `development`, `master`.
+- **13 open PRs** with 13 distinct head branches; preserve all of them. Open PRs: #18, #20, #22, #25, #42, #43, #46, #49, #51, #53, #54, #57, and #58. PR #54 is stacked on #53; PR #43 is stacked on #42.
+- **13 unpaired noncanonical refs** with no open PR head:
+  - `AddingUnitTests` — 2 commits ahead / 1,133 behind; interaction/internal/test-project/state-test changes.
+  - `RefactoringToHashBacking` — 2 ahead / 1,029 behind; hash-backed core FSM/handle/state/transition/interaction/context changes.
+  - `WindowsFormsEditor` — 2 ahead / 1,226 behind; separate Windows Forms editor project and resources.
+  - `chore/quiet-test-xml-doc-warnings` — 2 ahead / 297 behind; test-project configuration only.
+  - `feature/net10-validation-lane` — 2 ahead / 313 behind; .NET workflow and test-project configuration.
+  - `fix/context-validity-execution-gate` — 17 ahead / 534 behind; FSM/handle/internal validity behavior and update tests.
+  - `fix/integer-array-capacity-boundary` — 8 ahead / 313 behind; integer FSM/runtime capacity and contract tests.
+  - `fix/integer-backed-array-capacity-boundary` — 3 ahead / 266 behind; integer FSM/runtime capacity and contract tests.
+  - `fix/manual-any-state-evaluation` — 15 ahead / 731 behind; FSM/handle transition evaluation and tests.
+  - `fix/pages-jazz-hands-docfx-fragment` — 4 ahead / 276 behind; Pages workflow and Jazz Hands stamping/tests.
+  - `fix/sith-policy-fail-closed` — 2 ahead / 303 behind; Sith workflow only.
+  - `test/integer-scheduler-parity` — 2 ahead / 309 behind; integer scheduler parity tests.
+  - `test/integer-scheduler-parity-development` — 1 ahead / 266 behind; integer scheduler parity tests.
+
+These are GitHub compare results against current `development`, not a deletion authorization or a finding that every ahead commit remains useful. Some changes may already be represented by newer development source; each branch still needs exact-content/history reconciliation before it can be called redundant. Do not merge an entire stale branch to preserve a useful subset. No branch was deleted, merged, or rewritten in this refresh.
+
+**Publication consequence:** 28 refs do not satisfy the permanent two-branch rule. The Sith evaluator can complete successfully while reporting NON-COMPLIANT. NuGet and Pages publication gates must remain closed until a fresh live inventory contains exactly `development` and `master`, followed by explicit owner authorization.
