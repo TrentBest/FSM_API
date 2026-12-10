@@ -551,5 +551,104 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 "The teardown exception must remain observable through diagnostics.");
         }
 
+
+        [Test]
+        public void DirectHandleUpdate_UpdateFailure_QueuesThresholdCleanupAndStopsLaterCallbacks()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var updateFailure = new InvalidOperationException("string update callback failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("DirectUpdateFailure", 0, "Update")
+                    .State("Active", null, _ =>
+                    {
+                        updateCalls++;
+                        throw updateFailure;
+                    }, null)
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "Next", _ =>
+                    {
+                        guardCalls++;
+                        return true;
+                    })
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "DirectUpdateFailure",
+                    new MockStateContext("Active", "DirectUpdateFailure"));
+
+                handle.Update();
+
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsPendingDestruction, Is.True,
+                    "The threshold must suspend the handle immediately while structural removal is deferred.");
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.EqualTo(1));
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.Zero,
+                    "A threshold-crossing Update failure must stop later transition callbacks.");
+
+                handle.Update();
+                Assert.That(updateCalls, Is.EqualTo(1),
+                    "A handle pending deferred teardown must not execute again.");
+
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(handle.IsPendingDestruction, Is.False);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(_capturedExceptions, Does.Contain(updateFailure));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void InteractionUpdate_UpdateFailure_DrainsThresholdCleanupAtTickBoundary()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateFailure = new InvalidOperationException("scheduled string update callback failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ScheduledUpdateFailure", -1, "Update")
+                    .State("Active", null, _ => throw updateFailure, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ScheduledUpdateFailure",
+                    new MockStateContext("Active", "ScheduledUpdateFailure"));
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The scheduler must drain threshold teardown at the end of its update call.");
+                Assert.That(handle.IsPendingDestruction, Is.False);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(_capturedExceptions, Does.Contain(updateFailure));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
