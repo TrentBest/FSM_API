@@ -20,13 +20,13 @@
   "FSM_API.FsmApi+Create": {
     "realm": "Creatonia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.cs`. Concise public creation facade exposes CreateFiniteStateMachine, CreateInstance, RegisterDefinition, and CreateProcessingGroup."
+      "Source: `FSM_API/FsmApi.Namespace.cs`. Concise public creation facade exposes CreateFiniteStateMachine, CreateInstance, RegisterDefinition, and CreateProcessingGroup."
     ]
   },
   "TheSingularityWorkshop.FSM_API.FsmApi+Create": {
     "realm": "Creatonia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Established-namespace creation facade exposes CreateFiniteStateMachine, CreateInstance, and CreateProcessingGroup."
+      "Source: `FSM_API/FSM_API.Create.cs`. Established-namespace creation facade exposes CreateFiniteStateMachine, CreateInstance, and CreateProcessingGroup."
     ]
   },
   "TheSingularityWorkshop.FSM_API.IntegerBacked.FsmApi+Create": {
@@ -44,13 +44,13 @@
   "TheSingularityWorkshop.FSM_API.FsmApi+Error": {
     "realm": "Erroratia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Established-namespace diagnostic facade exposes threshold configuration, callback error reporting, counter inspection, and reset operations."
+      "Source: `FSM_API/FSM_API.Error.cs`. Established-namespace diagnostic facade exposes threshold configuration, callback error reporting, counter inspection, and reset operations."
     ]
   },
   "TheSingularityWorkshop.FSM_API.FsmApi+Error+InternalApiErrorEventHandler": {
     "realm": "Erroratia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Typed delegate defines the internal API diagnostic notification callback contract."
+      "Source: `FSM_API/FSM_API.Error.cs`. Typed delegate defines the internal API diagnostic notification callback contract."
     ]
   },
   "TheSingularityWorkshop.FSM_API.FSMHandle": {
@@ -110,19 +110,19 @@
   "TheSingularityWorkshop.FSM_API.FsmApi+Interaction+FSMTimers": {
     "realm": "Updatia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. String runtime timer surface exposes UpdateTimers, ResetFloatTimer, ResetIntTimer, and timer mutation operations."
+      "Source: `FSM_API/FSM_API.Interaction.cs`. String runtime timer surface exposes UpdateTimers, ResetFloatTimer, ResetIntTimer, and timer mutation operations."
     ]
   },
   "FSM_API.FsmApi+Interact": {
     "realm": "Updatia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.cs`. Concise interaction facade exposes Update, UpdateAllIntegerBacked, MoveInstance, Unregister, DestroyInstance, and runtime state/transition mutation."
+      "Source: `FSM_API/FsmApi.Namespace.cs`. Concise interaction facade exposes Update, UpdateAllIntegerBacked, MoveInstance, Unregister, DestroyInstance, and runtime state/transition mutation."
     ]
   },
   "TheSingularityWorkshop.FSM_API.FsmApi+Interaction": {
     "realm": "Updatia",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Established interaction facade exposes processing-group Update, instance movement, destruction, and runtime state/transition mutation."
+      "Source: `FSM_API/FSM_API.Interaction.cs`. Established interaction facade exposes processing-group Update, instance movement, destruction, and runtime state/transition mutation."
     ]
   },
   "TheSingularityWorkshop.FSM_API.IntegerBacked.FsmApi+Interaction": {
@@ -134,13 +134,13 @@
   "TheSingularityWorkshop.FSM_API.FsmApi+Internal": {
     "realm": "Internaly",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Internal module owns registry/bucket access, deferred mutation queues, TickAll, reset, and internal inspection helpers."
+      "Source: `FSM_API/FSM_API.Internal.cs`. Internal module owns registry/bucket access, deferred mutation queues, TickAll, reset, and internal inspection helpers."
     ]
   },
   "TheSingularityWorkshop.FSM_API.FsmApi+Internal+FsmBucket": {
     "realm": "Internaly",
     "evidence": [
-      "Source: `FSM_API/FsmApi.Namespace.cs`. Internal bucket groups an FSM definition with its live instance handles."
+      "Source: `FSM_API/FSM_API.Internal.cs`. Internal bucket groups an FSM definition with its live instance handles."
     ]
   },
   "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMUtilitiesInt": {
