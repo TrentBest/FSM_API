@@ -395,3 +395,19 @@ The transfer contract, public API contract, and README now state this explicitly
 ## Global diagnostic reset contract regression — 2026-12-09
 
 Corrected the string-backed reset test to match implementation: `FsmApi.Error.Reset()` clears instance and definition counters but does **not** reset the shared threshold configuration. Renamed the test to `Reset_ClearsAllErrorCountsWithoutChangingThresholdConfiguration`, added explicit assertions that thresholds remain at the configured values, and restored prior thresholds in a `finally` block to prevent cross-test contamination. Exact-head .NET test job [#48255810784](https://github.com/TrentBest/FSM_API/actions/runs/48255810784) at [commit 81c5ed8](https://github.com/TrentBest/FSM_API/commit/81c5ed81ba2dffc045bbb7fce0afb4b55f3f6422) passed **527/527 tests**, 0 failed, 0 skipped, 0 build warnings, and 0 errors. Documentation generation and Pages artifact validation for this exact revision are still pending; NuGet publication was skipped. This adds reset-scope evidence but does not close issue #61's cross-representation fault-injection matrix.
+
+
+## Error teardown hardening — 2026-12-10
+
+Source review found that string-backed threshold cleanup called `FSMHandle.DestroyHandle()` directly, which did not remove a registered handle from its definition bucket. An `Exit` callback exception could also interrupt cleanup and leave the instance diagnostic counter behind. Definition teardown iterated siblings directly, so one throwing `Exit` callback could prevent later siblings from being destroyed and the definition from being unregistered.
+
+The implementation now routes registered instance cleanup through `Interaction.DestroyInstance`, detaches the handle before invoking user teardown, reports teardown exceptions through `OnInternalApiError`, and clears the instance counter in a `finally` block. Standalone handles passed to `InvokeInstanceError` remain supported without a spurious unregistered-handle warning. Definition destruction uses the same safe per-instance path so one failing sibling cannot strand the rest.
+
+Regression coverage added:
+- `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows`
+- `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows`
+- `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`
+
+Exact-head [.NET run #48447011160](https://github.com/TrentBest/FSM_API/actions/runs/48447011160) validated implementation commit [47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502](https://github.com/TrentBest/FSM_API/commit/47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502): **530 passed, 0 failed, 0 skipped**, all six configured library target frameworks built, and 0 warnings/0 errors. DocFX generation and artifact upload completed successfully; NuGet publication was skipped. Exact-head [FSM_API Pages artifact run #48447011470](https://github.com/TrentBest/FSM_API/actions/runs/48447011470) passed its workflow contract, browser JavaScript and behavior checks, source-link validation, DocFX generation, provenance, Jazz Hands tests/stamping, and artifact upload. The `github-pages` artifact was 68,662,755 bytes with SHA-256 `59b55ebbd149f1e6cd8baa00e61295d55a1aabc7afe003d5df8b0a8ec054e630`. This is an artifact build, not a deployment.
+
+The live branch inventory remains 28 refs rather than the required `development` + `master` pair. No branch was deleted. Package version remains 1.0.13. Issue #61 remains open because the complete cross-representation fault-injection matrix and direct/scheduled trace parity are not yet established. No merge to `master`, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
