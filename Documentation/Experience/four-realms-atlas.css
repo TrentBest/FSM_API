@@ -405,3 +405,8 @@ footer span { color: #5c6a73; margin: 0 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.source-line { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+.source-line code { color: #b5c8d0; font-size: .66rem; }
+.source-line a { color: #e4c98f; font-size: .66rem; text-decoration: none; }
+.source-line a:hover { text-decoration: underline; }
