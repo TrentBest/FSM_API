@@ -36,6 +36,7 @@ var assembly = metadata.GetAssemblyDefinition();
 var module = metadata.GetModuleDefinition();
 var mvid = metadata.GetGuid(module.Mvid).ToString("D");
 var types = new List<TypeRecord>();
+var matchedClassifications = new HashSet<string>(StringComparer.Ordinal);
 
 foreach (var typeHandle in metadata.TypeDefinitions)
 {
@@ -48,6 +49,11 @@ foreach (var typeHandle in metadata.TypeDefinitions)
 
     var fullName = GetTypeFullName(metadata, typeHandle);
     classifications.TryGetValue(fullName, out var classification);
+    if (classification is not null)
+    {
+        matchedClassifications.Add(fullName);
+    }
+
     var fields = type.GetFields()
         .Select(handle =>
         {
@@ -97,6 +103,12 @@ foreach (var typeHandle in metadata.TypeDefinitions)
         classification is null ? "unclassified" : "classified",
         fields,
         methods));
+}
+
+var unmatchedClassifications = classifications.Keys.Except(matchedClassifications, StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+if (unmatchedClassifications.Length > 0)
+{
+    throw new InvalidDataException("Classification file contains type names absent from this assembly: " + string.Join(", ", unmatchedClassifications));
 }
 
 types = types.OrderBy(type => type.MetadataToken).ToList();
