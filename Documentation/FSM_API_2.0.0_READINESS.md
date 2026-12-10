@@ -522,3 +522,21 @@ Exact-head implementation validation at [47be5f98c9d4d2b8f943cb5e2d072e1b30ffe50
 The focused regression tests are `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows`, `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows`, and `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`. The API traceability and [error-accounting contract](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md) now identify these behaviors and tests.
 
 **Remaining release gates:** issue #61 remains open for the full cross-representation fault-injection matrix, direct-versus-scheduled lifecycle traces, and diagnostic parity decisions. Issue #37 remains open for the broader 2.0 capability inventory, identity/serialization/compiler contracts, consumer compatibility, and equivalent-workload performance evidence. The live branch inventory remains 28 refs, not the required two; cleanup remains owner-controlled. Package version remains 1.0.13. No merge, publication, deployment, branch deletion, or credential change occurred.
+
+
+## Review update — 2026-12-10: state-update error accounting parity
+
+A further cross-runtime audit found that string-backed `FSM.Step` caught `OnUpdate` exceptions as generic diagnostics, bypassing instance counters and thresholds even when a live handle owned the step. The integer-backed runtime already routes live-handle update callback failures through its runtime-owned instance error reporter.
+
+The string-backed path now routes live-handle `OnUpdate` exceptions through `FsmApi.Error.InvokeInstanceError`. A threshold crossing marks the handle pending immediately, blocks subsequent update/manual-transition work, and queues structural removal. Direct handle updates wait for the deferred queue; scheduled `Interaction.Update` drains it at the tick boundary. Definition-only `FSM.Step` calls without an owning handle remain diagnostic-only.
+
+Regression tests:
+- `DirectHandleUpdate_UpdateFailure_QueuesThresholdCleanupAndStopsLaterCallbacks`
+- `InteractionUpdate_UpdateFailure_DrainsThresholdCleanupAtTickBoundary`
+- The prior teardown tests continue to prove registry/counter cleanup after throwing `Exit` callbacks and sibling continuation.
+
+Exact-head [.NET run #48448059030](https://github.com/TrentBest/FSM_API/actions/runs/48448059030) at [commit 8b606a910696a18d9bd6fe704d6220ad2cb7f592](https://github.com/TrentBest/FSM_API/commit/8b606a910696a18d9bd6fe704d6220ad2cb7f592) passed **532/532 tests**, 0 failed, 0 skipped; all six configured target frameworks compiled with 0 warnings and 0 errors. NuGet artifact generation succeeded; publication was skipped. Pages artifact validation for the latest documentation revision remains pending.
+
+The string and integer runtimes now have focused coverage for update callback failure, threshold cleanup timing, multi-instance definition accounting, and teardown exceptions. This is still not complete parity: transition-condition and transition-Exit failures are diagnostic-only in both runtimes, and issue #61's full fault-injection matrix, reset/teardown ordering, and equivalent direct/scheduled traces remain open. Issue #37 remains open for the broader capability, identity/serialization/compiler, consumer compatibility, and performance evidence gates.
+
+The live branch inventory remains 28 refs rather than exactly `development` + `master`; surplus-branch cleanup remains owner-controlled. Package version remains 1.0.13. No merge to `master`, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
