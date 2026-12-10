@@ -3,7 +3,7 @@
 **Visitor identity:** FSM_API — Behavior Control Room  
 **Owning repository:** [TrentBest/FSM_API](https://github.com/TrentBest/FSM_API)  
 **Coordinator:** [StoryBuilder](https://github.com/TrentBest/StoryBuilder)  
-**Status:** Source and exact-head build/Pages artifact are verified at `ea604cd137539306302f183d9c421ba44c46b134`; the public destination remains intentionally undeployed and unverified.
+**Status:** Source and exact-head build/Pages artifact are verified at `f4bc518b8382c9942104e5b68ed64455b7e52a5d`; the public destination remains intentionally undeployed and unverified.
 
 ## Domain and purpose
 
@@ -282,13 +282,14 @@ The threshold-teardown precedence guard and its regression are validated at impl
 The Control Room Pages artifact at [workflow #48227125334](https://github.com/TrentBest/FSM_API/actions/runs/48227125334), source revision `8610ec4b478a5e1dd02b9e502c1ee4bc507b1795`, passed the deployment contract, browser behavior, source-link, DocFX, provenance, and Jazz Hands checks. Its deploy/publication jobs were skipped. The browser transfer station is a teaching model; no live Pages deployment or NuGet publication is claimed.
 
 
-## Superseding evidence refresh — 2026-12-09
+## Superseding evidence refresh — 2026-12-09 (local; UTC workflow records 2026-12-10)
 
 This section supersedes earlier branch-count and exact-head statements above; older checkpoints remain historical evidence.
 
-- Exact current source: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134).
-- .NET: [run #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661), 534/534 tests, all six library target frameworks compiled, zero warnings/errors.
-- Pages: [run #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139), artifact validation and upload passed; deployment skipped.
-- Sith: [run #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665), evaluator completed but the 28-ref inventory is non-compliant.
+- Latest exact-head validated checkpoint: [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
+- .NET: [run #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723), 534/534 tests, all six library target frameworks compiled, zero warnings/errors; DocFX documentation generation passed.
+- Pages: [run #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160), browser behavior, contract, source links, DocFX, provenance, Jazz Hands, and artifact upload passed; artifact size 68,666,559 bytes. Deployment skipped.
+- Sith: [run #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728), inventory evaluation completed; the live inventory is 28 refs and does not satisfy the exact-two-branch policy.
 - 13 open PRs remain. Their head branches are preserved. The 13 unpaired refs are not presumed safe to delete; compare results and source/history review belong in the branch reconciliation ledger.
-- No release, NuGet publication, Pages deployment, merge to `master`, credential change, or branch deletion is included.
+- The Behavior Control Room remains a validated artifact, not a live route. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified`.
+- No release, NuGet publication, Pages deployment, merge to `master`, credential change, PR closure, or branch deletion is included.
