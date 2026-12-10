@@ -455,7 +455,7 @@ Exact-head [.NET run #48449117573](https://github.com/TrentBest/FSM_API/actions/
 
 This is the current status snapshot. Earlier dated sections are retained as historical evidence; where they conflict with this section or the current source, this section supersedes them.
 
-**Current development head:** [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134); a direct compare reports the live `development` ref as identical.
+**Last exact-head code validation checkpoint:** [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent commits on `development` in this review are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
 
 ### Exact-head validation
 
