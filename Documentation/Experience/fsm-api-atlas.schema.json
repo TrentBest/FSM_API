@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TrentBest/FSM_API/blob/development/Documentation/Experience/fsm-api-atlas.schema.json",
+  "title": "FSM_API binary-derived atlas manifest",
+  "description": "Machine-readable metadata inventory extracted from one exact compiled FSM_API assembly. Unclassified types are retained rather than guessed into a realm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact", "tool", "summary", "types", "assemblyReferences"],
+  "properties": {
+    "schema": { "const": "fsm-api.atlas.v1" },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fileName", "assemblyName", "assemblyVersion", "mvid", "sha256", "sourceRepository", "sourceCommit", "workflowRun"],
+      "properties": {
+        "fileName": { "type": "string", "minLength": 1 },
+        "assemblyName": { "type": "string", "minLength": 1 },
+        "assemblyVersion": { "type": "string", "minLength": 1 },
+        "mvid": { "type": "string", "format": "uuid" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "sourceRepository": { "type": ["string", "null"] },
+        "sourceCommit": { "type": ["string", "null"] },
+        "workflowRun": { "type": ["string", "null"] }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extractorVersion", "classificationFile", "classificationSha256"],
+      "properties": {
+        "extractorVersion": { "type": "string", "minLength": 1 },
+        "classificationFile": { "type": ["string", "null"] },
+        "classificationSha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["typeCount", "classifiedTypeCount", "unclassifiedTypeCount", "fieldCount", "methodCount"],
+      "properties": {
+        "typeCount": { "type": "integer", "minimum": 0 },
+        "classifiedTypeCount": { "type": "integer", "minimum": 0 },
+        "unclassifiedTypeCount": { "type": "integer", "minimum": 0 },
+        "fieldCount": { "type": "integer", "minimum": 0 },
+        "methodCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/typeRecord" }
+    },
+    "assemblyReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "culture"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "culture": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "typeRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticId", "metadataToken", "fullName", "namespace", "attributes", "baseTypeMetadataToken", "interfaceMetadataTokens", "realm", "classificationEvidence", "classificationStatus", "fields", "methods"],
+      "properties": {
+        "semanticId": { "$ref": "#/$defs/sha256" },
+        "metadataToken": { "type": "integer", "minimum": 1 },
+        "fullName": { "type": "string", "minLength": 1 },
+        "namespace": { "type": "string" },
+        "attributes": { "type": "string" },
+        "baseTypeMetadataToken": { "type": ["integer", "null"] },
+        "interfaceMetadataTokens": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true },
+        "realm": { "enum": ["Creatonia", "Erroratia", "Internaly", "Updatia", null] },
+        "classificationEvidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "classificationStatus": { "enum": ["classified", "unclassified"] },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/memberRecord" } },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/memberRecord" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "classificationStatus": { "const": "classified" } } },
+          "then": {
+            "properties": {
+              "realm": { "enum": ["Creatonia", "Erroratia", "Internaly", "Updatia"] },
+              "classificationEvidence": { "minItems": 1 }
+            }
+          },
+          "else": {
+            "properties": {
+              "realm": { "type": "null" },
+              "classificationEvidence": { "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "memberRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metadataToken", "name", "attributes", "signatureSha256", "relativeVirtualAddress"],
+      "properties": {
+        "metadataToken": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "attributes": { "type": "string" },
+        "signatureSha256": { "type": "string", "pattern": "^([a-f0-9]{64})?$" },
+        "relativeVirtualAddress": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}
