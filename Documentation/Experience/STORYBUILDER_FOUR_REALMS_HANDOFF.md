@@ -60,7 +60,7 @@ Implemented on FSM_API `development`:
 - Exact assembly SHA-256 and MVID capture.
 - Deterministic semantic IDs derived from the exact artifact hash and metadata token.
 - Optional source repository, source commit, and workflow-run provenance.
-- Explicit evidence-bearing realm classifications; absent classifications remain unresolved.
+- A versioned, evidence-bearing first realm classification file; absent classifications remain unresolved and stale type-name mappings fail closed.
 - A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
 
 Not yet implemented:
