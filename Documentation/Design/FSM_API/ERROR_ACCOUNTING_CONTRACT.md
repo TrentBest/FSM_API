@@ -68,3 +68,30 @@ These focused tests do not yet establish the complete requested cross-representa
 - Run the full suite on the exact development head and update traceability, evidence, readiness, and generated docs only from observed results.
 
 No package identity or version change is implied. This contract does not authorize publication, deployment, or changes to `master`.
+
+
+## Fault-injection coverage map — source review 2026-12-09
+
+The following map records the focused tests currently present on `development`. A test proves only the behavior named by its assertions; the presence of a test in both representations is not by itself a parity proof.
+
+| Fault / boundary | String-backed evidence | Integer-backed evidence | Current conclusion |
+|---|---|---|---|
+| State `Update` callback throws | `DirectHandleUpdate_UpdateFailure_QueuesThresholdCleanupAndStopsLaterCallbacks`; `InteractionUpdate_UpdateFailure_DrainsThresholdCleanupAtTickBoundary` | `HandleUpdate_ReportsDirectAndScheduledFailuresExactlyOnce`; `DirectHandleUpdate_ThresholdCrossingWaitsForOwningRuntimeUpdate`; `Update_ReportsOriginalCallbackExceptionToDiagnosticSubscribers` | Both report callback failures and account for instance failures. Direct-handle cleanup boundaries differ and must remain explicit. |
+| Initial `Enter` callback throws | No focused string-backed accounting test is identified in the current focused error suite | `Initialize_InitialEntryFailure_PropagatesWithoutRuntimeErrorAccounting` | Integer initialization propagates the failure without runtime accounting. A paired string/integer trace is still required before claiming equivalent behavior. |
+| Forced target-state `Enter` throws | No focused paired string-backed accounting test is identified in the current focused error suite | `ResetFSMInstance_TargetEntryFailure_PropagatesAndRemainsDiagnosticOnly`; `TransitionTo_ReportsFailureToOwningRuntimeAndRethrows` | Integer forced-transition failure is diagnostic/propagating but does not increment the instance counter. Pair the equivalent string operation and assert event order and later lifecycle. |
+| Manual transition-condition guard throws | `DestroyingDefinitionDuringThrowingManualGuardStopsRemainingCandidates` covers re-entrant destruction during a throwing manual guard; a paired counter/diagnostic assertion is not established here | `ManualConditionGuardFailure_IsDiagnosticOnlyAndDoesNotIncrementInstanceCount`; `EvaluateConditions_WhenGuardThrows_ContinuesToLaterCandidate` | Integer guard failures are diagnostic-only and do not increment instance accounting. Complete the paired trace and assert whether later candidates run. |
+| `Exit` throws during removal/teardown | `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows`; `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows` | `RemoveInstance_ExitFailureIsDiagnosticOnlyAndDoesNotPreventTeardown` | Both runtimes have cleanup-after-Exit-failure coverage. Exact diagnostic ordering, sibling ordering, and direct-versus-scheduled parity remain to be compared. |
+| Context becomes invalid | `InvalidContext_SuspendsRegisteredHandle_AndResumesSameInstance`; `InvalidatingDuringOnUpdate_StopsTransitionEvaluationForThatTick`; `InvalidatingDuringTransitionGuard_PreventsExitAndTransitionCommit` | `UpdateAll_SkipsInvalidContexts`; `UpdateAll_InvalidationDuringOnUpdateStopsTransitionAndResumesSameHandle`; `UpdateAll_InvalidationDuringTransitionGuardPreventsExitAndCommit` | Invalidity is an execution-eligibility gate, not a callback failure. Suspension/resumption should not increment error counters. |
+| Multiple sibling instances cross thresholds | `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings` | `DefinitionFailureCount_AccumulatesAcrossDistinctThresholdCrossingInstances`; `DefinitionThreshold_CumulatesOneFailurePerRemovedInstance` | Each threshold-crossing instance contributes to definition-level accounting. Full equivalent trace ordering remains a release gate. |
+| Reset after threshold crossing | `GlobalReset_DoesNotCancelQueuedThresholdTeardown` | `ResetInstanceErrorCount_DoesNotCancelPendingThresholdRemoval` | Reset clears counters but does not revoke lifecycle work already queued by the runtime. |
+
+### Remaining discriminating work
+
+1. Add paired string/integer tests for initial entry failure and forced target-entry failure, including diagnostic payload identity, propagation/swallowing, counter values, and the next scheduled update.
+2. Compare manual guard failure traces: diagnostic event count/order, whether later candidate guards run, and whether any counter changes.
+3. Compare Exit-failure traces for explicit instance removal, definition unregister/replacement, and threshold-driven cleanup with multiple siblings.
+4. Run the same applicable fault through direct-handle and scheduler-driven entry points. Assert the exact moment the handle becomes pending, the moment it is detached/destroyed, and whether definition unregistration occurs.
+5. Keep context invalidation separate from error accounting; assert that invalidation alone does not create a diagnostic or threshold count.
+6. Preserve runtime-local integer counter ownership and the legacy string getter/reset semantics unless a deliberate public contract change is separately designed.
+
+The exact implementation and test names above were inspected on `development` after the validated code checkpoint `ea604cd137539306302f183d9c421ba44c46b134`. The subsequent current-head changes are documentation-only. No full parity sign-off is implied.
