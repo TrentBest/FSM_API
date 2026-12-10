@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const atlas = require("../Documentation/Experience/four-realms-atlas-core.js");
 
 const manifest = {
@@ -82,5 +83,13 @@ assert.throws(() => atlas.validateManifest(duplicate), /unique/);
 const inconsistent = structuredClone(manifest);
 inconsistent.summary.methodCount = 99;
 assert.throws(() => atlas.validateManifest(inconsistent), /does not reconcile/);
+
+if (process.argv[2]) {
+    const builtManifest = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+    assert.equal(atlas.validateManifest(builtManifest), true);
+    const summary = atlas.summarizeManifest(builtManifest);
+    assert.equal(summary.classifiedTypeCount + summary.unclassifiedTypeCount, summary.typeCount);
+    console.log("Built atlas verified:", summary.typeCount, "types;", summary.classifiedTypeCount, "classified;", summary.unclassifiedTypeCount, "unclassified.");
+}
 
 console.log("Four Realms atlas core: deterministic layout, metadata relationships, and fail-closed manifest checks passed.");
