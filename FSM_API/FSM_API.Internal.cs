@@ -253,8 +253,22 @@ namespace TheSingularityWorkshop.FSM_API
                     var bucket = Internal.GetBuckets()[handle.ProcessingGroup][handle.Definition.Name];
                     if (bucket.Instances.Remove(handle))
                     {
-                        handle.DestroyHandle();
-                        Error.GetErrorCounts().Remove(handle);
+                        try
+                        {
+                            handle.DestroyHandle();
+                        }
+                        catch (Exception ex)
+                        {
+                            // Teardown callbacks are user code. A failing Exit callback must not
+                            // leave the detached handle's diagnostic counter behind.
+                            Error.InvokeInternalApiError(
+                                $"Error during teardown of FSM '{handle.Name}' in processing group '{handle.ProcessingGroup}'.",
+                                ex);
+                        }
+                        finally
+                        {
+                            Error.ResetInstanceErrorCount(handle);
+                        }
                     }
                     else
                     {
