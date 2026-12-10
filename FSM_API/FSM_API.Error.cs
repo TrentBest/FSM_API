@@ -131,9 +131,35 @@ namespace TheSingularityWorkshop.FSM_API
                         // This InvokeDefinitionError will generate its own message, including the definition's name and group.
                         InvokeDefinitionError(handle.Definition.Name, processGroup);
 
-                        // Use the registry-aware teardown path so the handle is detached
-                        // from its bucket and its counter is cleared even if user Exit code throws.
-                        Interaction.DestroyInstance(handle);
+                        // Registered handles must be detached from their owning bucket.
+                        // Standalone handles are also supported by this diagnostic API and
+                        // retain direct teardown without a spurious "not registered" warning.
+                        var isRegistered =
+                            Internal.GetBuckets().TryGetValue(handle.ProcessingGroup, out var groupBuckets) &&
+                            groupBuckets.TryGetValue(handle.Definition.Name, out var definitionBucket) &&
+                            definitionBucket.Instances.Contains(handle);
+
+                        if (isRegistered)
+                        {
+                            Interaction.DestroyInstance(handle);
+                        }
+                        else
+                        {
+                            try
+                            {
+                                handle.DestroyHandle();
+                            }
+                            catch (Exception ex)
+                            {
+                                InvokeInternalApiError(
+                                    $"Error during teardown of standalone FSM handle '{handle.Name}'.",
+                                    ex);
+                            }
+                            finally
+                            {
+                                ResetInstanceErrorCount(handle);
+                            }
+                        }
                     });
                 }
             }
