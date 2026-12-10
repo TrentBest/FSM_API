@@ -451,42 +451,32 @@ The public XML documentation for `FsmApi.Error.Reset()` now explicitly states th
 Exact-head [.NET run #48449117573](https://github.com/TrentBest/FSM_API/actions/runs/48449117573) at [commit 9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb](https://github.com/TrentBest/FSM_API/commit/9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb) passed **534/534 tests**, 0 failed, 0 skipped; all six configured library target frameworks compiled with 0 warnings and 0 errors. NuGet artifact generation succeeded; publication was skipped. The Pages artifact for the subsequent documentation revision remains pending; no deployment occurred.
 
 
-## Superseding exact-head refresh — 2026-12-09 (local)
+## Superseding exact-head refresh — 2026-12-09 (local; UTC workflow records 2026-12-10)
 
-This is the current status snapshot. Earlier dated sections are retained as historical evidence; where they conflict with this section or the current source, this section supersedes them.
+This section supersedes earlier status snapshots. Historical entries remain as dated evidence.
 
-**Last exact-head code validation checkpoint:** [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent commits on `development` in this review are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
+**Latest exact-head validated development checkpoint:** [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
 
 ### Exact-head validation
 
-- [.NET #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661) completed successfully. The solution build compiled all six configured library target frameworks. The .NET 10 test suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. Package and DLL artifacts were uploaded; NuGet publication was skipped.
-- [Pages #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139) completed successfully. Contract validation, interactive JavaScript syntax and behavior tests, documentation-link validation, DocFX generation, exact-source provenance, Jazz Hands tests/stamping, and Pages artifact upload all passed. Deployment and CiAi publication were skipped.
-- [Sith #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665) completed its evaluation successfully. The live inventory is **28 refs**, so policy status is **NON-COMPLIANT**; the evaluator's green job is not a compliance pass.
-- Codecov patch status is successful for this exact head.
+- [.NET #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. Documentation generation, package generation, and artifact uploads passed. NuGet publication was skipped.
+- [Pages #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160) completed successfully. Workflow contract, browser behavior, source links, DocFX, exact-source provenance, Jazz Hands tests/stamping, and artifact upload passed. The `github-pages` artifact is **68,666,559 bytes**. Deployment and CiAi publication were skipped.
+- [Sith #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728) completed its inventory evaluation. The live inventory is **28 refs**, so the permanent exact-two-branch rule remains **NON-COMPLIANT**.
+- Codecov patch status is successful for this checkpoint.
 
-### Current runtime and contract correction
+### Current implementation and release gates
 
-The integer runtime's callback mutation work is now implemented on current `development`; older paragraphs in this ledger describing the mutation slice as entirely unintegrated are superseded. Source-backed current behavior:
+The current source-backed behavior is described in [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md) and [FSM_API_2.0.0_PUBLIC_API_CONTRACT.md](FSM_API_2.0.0_PUBLIC_API_CONTRACT.md). Integer callback-originated structural mutations are FIFO-queued at the end-of-tick boundary; definition replacement remains destructive; explicit integer definition-cohort transfer preserves the live handle/context and requires a state mapping. This is not thread safety.
 
-- `IntegerBacked.FSMRuntime` snapshots definitions/handles at tick start and rejects nested updates.
-- Callback/lifecycle-originated registration/replacement, unregistration, and instance transfer requests enter a FIFO structural-mutation queue and commit at the end-of-tick boundary. The active handle is marked pending when its own definition is replaced/unregistered; other tick-start siblings may finish the current tick.
-- Integer `MoveInstance` transfers a live handle between compatible definition cohorts using an explicit current-state mapping, preserving handle/context identity and lifecycle-entry bookkeeping. It does not create a per-handle scheduler.
-- Definition replacement remains **destructive**: the old handles are detached and destroyed; no implicit state matching or handle-preserving rebind is promised.
-- This callback serialization is not thread safety. Hosts must serialize runtime interaction.
+- [Issue #37](https://github.com/TrentBest/FSM_API/issues/37) remains open for the complete capability/parity matrix, identity/serialization/versioning, consumer compatibility, executable examples, and reproducible performance evidence.
+- [Issue #61](https://github.com/TrentBest/FSM_API/issues/61) remains open for the complete cross-runtime callback fault-injection matrix and direct-versus-scheduled diagnostic/cleanup semantics.
+- Six library TFMs compile; NUnit execution is on .NET 10 only.
+- Package metadata remains `1.0.13`; no package was published.
 
-The current source-backed member and evidence map is [API_TRACEABILITY_2.0.0.md](API_TRACEABILITY_2.0.0.md); the public contract is [FSM_API_2.0.0_PUBLIC_API_CONTRACT.md](FSM_API_2.0.0_PUBLIC_API_CONTRACT.md).
+### Branch and Pages status
 
-### Current release blockers
+The live branch inventory contains **28 refs**: `development`, `master`, 13 distinct open-PR head branches, and 13 unpaired noncanonical refs. All open-PR heads remain preserved. The unpaired refs and current compare evidence are recorded in [BRANCH_RECONCILIATION.md](BRANCH_RECONCILIATION.md); none is automatically safe to delete.
 
-- [Issue #37](https://github.com/TrentBest/FSM_API/issues/37) remains open for the complete capability inventory, parity traces, identity/serialization/versioning, consumer compatibility, executable examples, and reproducible performance evidence.
-- [Issue #61](https://github.com/TrentBest/FSM_API/issues/61) remains open for the complete cross-runtime callback fault-injection matrix and direct-versus-scheduled diagnostic/cleanup semantics. The current error contract documents real differences in counter ownership, getter semantics, reset scope, and cleanup timing; these must not be described as full parity.
-- The library builds for `net10.0;net6.0;netcoreapp3.1;netstandard2.1;netstandard2.0;net47`; automated NUnit execution remains .NET 10 only.
-- Package project metadata remains `1.0.13`; no publication is authorized.
-
-### Current branch and Pages status
-
-GitHub reports **28 refs**: `development`, `master`, 13 distinct open-PR head branches, and 13 unpaired noncanonical refs. Preserve every open-PR head. The unpaired refs are listed with current compare results in [BRANCH_RECONCILIATION.md](BRANCH_RECONCILIATION.md); none is automatically safe to delete. No branch was deleted or rewritten.
-
-The Behavior Control Room and five-beat arrival are validated browser-side teaching content, not execution of the C# assembly and not benchmark evidence. The Pages artifact is verified, but no public deployment or live-route observation exists. StoryBuilder must retain `canonicalRoute: null` and `readiness: unverified` until an owner-authorized deployment and independent route check occur.
+The Behavior Control Room and cinematic are validated browser-side teaching content, not execution of the C# assembly and not benchmark evidence. The Pages artifact is verified, but no public deployment or live-route observation exists. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified`.
 
 No merge to `master`, release, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
