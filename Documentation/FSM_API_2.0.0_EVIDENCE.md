@@ -431,3 +431,10 @@ The diagnostic matrix remains incomplete. Transition-condition and transition-Ex
 ## Exact-head Pages artifact validation — 2026-12-10
 
 The Pages artifact workflow for documentation revision [bda7840118c66ac5b24082967ca75e12ac63dc09](https://github.com/TrentBest/FSM_API/commit/bda7840118c66ac5b24082967ca75e12ac63dc09) completed successfully in [run #48448365308](https://github.com/TrentBest/FSM_API/actions/runs/48448365308). Contract validation, interactive JavaScript checks, browser behavior tests, source-link validation, DocFX generation, exact build provenance, Jazz Hands artifact tests/stamping, and upload all passed. The `github-pages` artifact is 68,657,968 bytes with SHA-256 `2ab23ab63460777b7ff9b163a9adfd0ef73ca19bba1b7706fc3fba7cda4a705e`. The manual publication gate was skipped; no Pages deployment occurred.
+
+
+## Final evidence/readiness revision validation — 2026-12-10
+
+The final evidence/readiness documentation revision [703f5792232e3557a764abef07b6ab7d8af7a3a2](https://github.com/TrentBest/FSM_API/commit/703f5792232e3557a764abef07b6ab7d8af7a3a2) was independently revalidated:
+- [.NET run #48448588958](https://github.com/TrentBest/FSM_API/actions/runs/48448588958): **532 passed, 0 failed, 0 skipped**, all six library target frameworks compiled, 0 warnings and 0 errors; DocFX documentation generation and artifact upload succeeded. NuGet publication was skipped.
+- [Pages artifact run #48448589302](https://github.com/TrentBest/FSM_API/actions/runs/48448589302): contract, interactive JavaScript, browser behavior, source links, DocFX, provenance, Jazz Hands, and artifact upload all passed. The artifact is 68,666,767 bytes with SHA-256 `26e023dfeadbe5d00343dc3c5c659ab87f5fd94085d006b5e3ebcc0bafd29570`. The publication/deployment job was skipped.
