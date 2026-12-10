@@ -5,12 +5,12 @@
 
 ## Current verified checkpoint
 
-Last exact-head code validation checkpoint: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent `development` commits in this review are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
+Latest exact-head validated development checkpoint: [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
 
-- [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. Package and DLL artifacts were generated; NuGet publication was skipped.
-- [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139) completed successfully. Workflow-contract validation, browser JavaScript syntax/behavior tests, source-link validation, DocFX generation, exact-source provenance, Jazz Hands stamping tests, and artifact upload passed. The deployment and CiAi publication jobs were skipped.
-- [Sith Policy #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665) completed its inventory evaluation successfully, but the result is **NON-COMPLIANT**: GitHub currently reports **28 branches**, not exactly `development` and `master`. A successful evaluator run is not policy compliance.
-- Codecov patch status for the exact development head is successful.
+- [.NET workflow #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. The documentation build also completed successfully. Package and DLL artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160) completed successfully. Workflow-contract validation, browser JavaScript syntax/behavior tests, source-link validation, DocFX generation, exact-source provenance, Jazz Hands stamping tests, and artifact upload passed. The `github-pages` artifact is **68,666,559 bytes**. Deployment and CiAi publication jobs were skipped.
+- [Sith Policy #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728) completed its inventory evaluation. The live branch inventory is **28 refs**, so the exact-two-branch rule remains **NON-COMPLIANT**. A successful evaluator job is not policy compliance.
+- Codecov patch status is successful for this checkpoint.
 
 These results establish a validated development build and Pages artifact. They do not establish a live Pages deployment, package publication, or release approval.
 
