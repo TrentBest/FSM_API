@@ -1,0 +1,152 @@
+{
+  "TheSingularityWorkshop.FSM_API.FSMBuilder": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Definition builder API exposes State, Transition, AnyTransition, Build, and BuildDefinition operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FSMModifier": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Definition modification API exposes WithState, WithTransition, WithModifiedState, WithModifiedTransition, and ModifyDefinition operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMBuilderInt": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Integer-backed definition builder exposes State, Transition, AnyTransition, BuildDefinition, and integer state validation."
+    ]
+  },
+  "FSM_API.FsmApi+Create": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Concise public creation facade exposes CreateFiniteStateMachine, CreateInstance, RegisterDefinition, and CreateProcessingGroup."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Create": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Established-namespace creation facade exposes CreateFiniteStateMachine, CreateInstance, and CreateProcessingGroup."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FsmApi+Create": {
+    "realm": "Creatonia",
+    "evidence": [
+      "Integer-backed creation facade exposes CreateFiniteStateMachine, RegisterDefinition, and CreateInstance."
+    ]
+  },
+  "FSM_API.FsmApi+Error": {
+    "realm": "Erroratia",
+    "evidence": [
+      "Concise diagnostic facade exposes thresholds, internal diagnostic notifications, error reporting, counter inspection, and reset operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Error": {
+    "realm": "Erroratia",
+    "evidence": [
+      "Established-namespace diagnostic facade exposes threshold configuration, callback error reporting, counter inspection, and reset operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Error+InternalApiErrorEventHandler": {
+    "realm": "Erroratia",
+    "evidence": [
+      "Typed delegate defines the internal API diagnostic notification callback contract."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FSMHandle": {
+    "realm": "Updatia",
+    "evidence": [
+      "Live string-backed instance exposes Update, TransitionTo, ResetFSMInstance, ExitState, DestroyHandle, and EvaluateConditions lifecycle operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMHandle": {
+    "realm": "Updatia",
+    "evidence": [
+      "Live integer-backed instance exposes Initialize, Update, EvaluateConditions, TransitionTo, ResetFSMInstance, ExitState, and DestroyHandle lifecycle operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMHandleInt": {
+    "realm": "Updatia",
+    "evidence": [
+      "Explicit integer-handle type is the registered instance identity consumed by the integer runtime's update, move, and destroy operations."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMRuntime": {
+    "realm": "Updatia",
+    "evidence": [
+      "Runtime coordinator owns Update, UpdateAll, ShouldProcess, definition cohort scheduling, callback mutation boundaries, and pending lifecycle processing."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FSMState": {
+    "realm": "Updatia",
+    "evidence": [
+      "State implementation executes the Enter, Update, and Exit lifecycle callbacks."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FSMTransition": {
+    "realm": "Updatia",
+    "evidence": [
+      "Transition implementation stores source/target state identities and evaluates transition conditions."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMState": {
+    "realm": "Updatia",
+    "evidence": [
+      "Integer state implementation executes Enter, Update, and Exit lifecycle callbacks using integer state identity."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMTransition": {
+    "realm": "Updatia",
+    "evidence": [
+      "Integer transition implementation stores integer source/target identities and evaluates its guard."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMTimersInt": {
+    "realm": "Updatia",
+    "evidence": [
+      "Integer runtime timer surface updates, resets, adds, and removes float/int timers."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Interaction+FSMTimers": {
+    "realm": "Updatia",
+    "evidence": [
+      "String runtime timer surface exposes UpdateTimers, ResetFloatTimer, ResetIntTimer, and timer mutation operations."
+    ]
+  },
+  "FSM_API.FsmApi+Interact": {
+    "realm": "Updatia",
+    "evidence": [
+      "Concise interaction facade exposes Update, UpdateAllIntegerBacked, MoveInstance, Unregister, DestroyInstance, and runtime state/transition mutation."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Interaction": {
+    "realm": "Updatia",
+    "evidence": [
+      "Established interaction facade exposes processing-group Update, instance movement, destruction, and runtime state/transition mutation."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FsmApi+Interaction": {
+    "realm": "Updatia",
+    "evidence": [
+      "Integer interaction facade exposes Update, UpdateAll, DestroyInstance, MoveInstance, Unregister, and definition lookup."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Internal": {
+    "realm": "Internaly",
+    "evidence": [
+      "Internal module owns registry/bucket access, deferred mutation queues, TickAll, reset, and internal inspection helpers."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.FsmApi+Internal+FsmBucket": {
+    "realm": "Internaly",
+    "evidence": [
+      "Internal bucket groups an FSM definition with its live instance handles."
+    ]
+  },
+  "TheSingularityWorkshop.FSM_API.IntegerBacked.FSMUtilitiesInt": {
+    "realm": "Internaly",
+    "evidence": [
+      "Integer utility surface centralizes FSM/state/processing-group identity validation and registry lookup helpers."
+    ]
+  }
+}
