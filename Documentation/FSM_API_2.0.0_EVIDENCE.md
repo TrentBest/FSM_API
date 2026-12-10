@@ -426,3 +426,8 @@ Regression coverage:
 Exact-head [.NET run #48448059030](https://github.com/TrentBest/FSM_API/actions/runs/48448059030) at [commit 8b606a910696a18d9bd6fe704d6220ad2cb7f592](https://github.com/TrentBest/FSM_API/commit/8b606a910696a18d9bd6fe704d6220ad2cb7f592) passed **532/532 tests**, 0 failed, 0 skipped; all six configured library target frameworks compiled with 0 warnings and 0 errors. NuGet artifact generation succeeded and publication was skipped. The exact Pages artifact for this final documentation revision is still to be validated; no deployment has occurred.
 
 The diagnostic matrix remains incomplete. Transition-condition and transition-Exit failures currently remain diagnostic-only in both representations; additional parity decisions and direct/scheduled trace coverage remain open under issue #61. Package version remains 1.0.13, the live branch inventory remains 28 refs, and no merge, publication, deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Exact-head Pages artifact validation — 2026-12-10
+
+The Pages artifact workflow for documentation revision [bda7840118c66ac5b24082967ca75e12ac63dc09](https://github.com/TrentBest/FSM_API/commit/bda7840118c66ac5b24082967ca75e12ac63dc09) completed successfully in [run #48448365308](https://github.com/TrentBest/FSM_API/actions/runs/48448365308). Contract validation, interactive JavaScript checks, browser behavior tests, source-link validation, DocFX generation, exact build provenance, Jazz Hands artifact tests/stamping, and upload all passed. The `github-pages` artifact is 68,657,968 bytes with SHA-256 `2ab23ab63460777b7ff9b163a9adfd0ef73ca19bba1b7706fc3fba7cda4a705e`. The manual publication gate was skipped; no Pages deployment occurred.
