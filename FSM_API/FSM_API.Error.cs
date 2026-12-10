@@ -131,11 +131,9 @@ namespace TheSingularityWorkshop.FSM_API
                         // This InvokeDefinitionError will generate its own message, including the definition's name and group.
                         InvokeDefinitionError(handle.Definition.Name, processGroup);
 
-                        // Note: The try-finally block for handle.DestroyHandle() and _errorCounts.Remove(handle)
-                        // was discussed in previous turns to ensure cleanup even on destruction failure.
-                        // I'm keeping the structure as you provided here, but for robustness, consider adding it back.
-                        handle.DestroyHandle(); // This will unregister the handle
-                        _errorCounts.Remove(handle); // Clean up error count for this handle
+                        // Use the registry-aware teardown path so the handle is detached
+                        // from its bucket and its counter is cleared even if user Exit code throws.
+                        Interaction.DestroyInstance(handle);
                     });
                 }
             }
