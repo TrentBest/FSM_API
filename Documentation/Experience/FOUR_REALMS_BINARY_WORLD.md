@@ -107,20 +107,20 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - It reads the exact compiled DLL with PE/CLI metadata APIs and inventories TypeDefs, fields, methods, base-type tokens, interface tokens, assembly references, MVID, assembly version, and SHA-256.
 - Type semantic IDs are deterministic for the exact artifact and metadata token. A new DLL hash creates a new atlas edition; metadata tokens are not treated as permanent cross-build identities.
 - Optional source repository, source commit, and workflow-run provenance are supplied by CI.
-- Realm classification is explicit and opt-in through a separate JSON mapping. Only `Creatonia`, `Erroratia`, `Internaly`, and `Updatia` are accepted; every unclassified type remains visible and unresolved rather than being guessed into a nation.
+- Realm classification is supplied by the versioned [evidence-bearing classification file](fsm-api-atlas-classification.v1.json), governed by its [schema](fsm-api-atlas-classification.schema.json). The first rule set explicitly classifies the creation facades/builders, diagnostic facades, runtime lifecycle/scheduling surfaces, and internal registry utilities. Only `Creatonia`, `Erroratia`, `Internaly`, and `Updatia` are accepted; every unclassified type remains visible and unresolved rather than being guessed into a nation.
 - The versioned manifest contract is [`fsm-api-atlas.schema.json`](fsm-api-atlas.schema.json).
 
 **Still open**
-- Complete the source-backed type-to-realm classification matrix, including contested/shared cases.
+- Expand and review the source-backed type-to-realm classification matrix, including contested/shared cases; the first 25 explicit type rules are a deliberately conservative starting set, not a claim that every type has one exclusive responsibility.
 - Add IL decoding and static method-reference edges, PE section strata, and optional matching PDB/SourceLink provenance.
 - Decide and version the deterministic spatial layout algorithm. No layout or game geometry is implied by metadata extraction alone.
 
 ### Phase 1 — static atlas proof
 
 **Implementation now in progress**
-- CI builds the isolated cartographer against the .NET 10 SDK and runs it against the exact `FSM_API.dll` produced by that same build.
+- CI builds the isolated cartographer against the .NET 10 SDK and runs it against the exact `FSM_API.dll` produced by that same build, supplying the versioned four-realm classification file.
 - CI generates the manifest twice and compares the files byte-for-byte before upload.
-- CI validates artifact identity, MVID, source commit, non-empty metadata inventory, count consistency, and unique semantic IDs.
+- CI validates both schema documents as JSON, classification rule shape, artifact identity, MVID, source commit, non-empty metadata inventory, count consistency, evidence-bearing realm assignments, and unique semantic IDs. The extractor rejects classification entries whose type names do not exist in the exact assembly.
 - The generated `fsm-api-atlas` is a separate workflow artifact; it is not packed into NuGet and is not automatically deployed to Pages.
 
 **Acceptance still required**
