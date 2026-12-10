@@ -368,8 +368,11 @@ namespace TheSingularityWorkshop.FSM_API
         /// <list type="number">
         ///     <item><description>
         ///         **1. Run Current State's Update:** Execute the current state's
-        ///         `Update` action. Exceptions are reported through
-        ///         <see cref="FsmApi.Error.InvokeInternalApiError(string, Exception)"/>.
+        ///         `Update` action. When this step belongs to a live handle, callback
+        ///         exceptions enter that handle's cumulative instance-error accounting;
+        ///         a threshold crossing suspends the handle immediately and queues teardown.
+        ///         A definition-only step without an owning handle reports through the
+        ///         internal diagnostic event.
         ///     </description></item>
         ///     <item><description>
         ///         **2. Check Any-State Transitions:** Evaluate global transitions in
