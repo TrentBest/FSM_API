@@ -69,7 +69,9 @@ jobs:
         import json
         from pathlib import Path
 
+        schema = json.loads(Path("Documentation/Experience/fsm-api-atlas.schema.json").read_text(encoding="utf-8"))
         manifest = json.loads(Path("atlas-output/fsm-api-atlas.json").read_text(encoding="utf-8"))
+        assert schema["properties"]["schema"]["const"] == "fsm-api.atlas.v1"
         assert manifest["schema"] == "fsm-api.atlas.v1"
         assert manifest["artifact"]["sha256"]
         assert manifest["artifact"]["mvid"]
@@ -80,6 +82,12 @@ jobs:
         )
         semantic_ids = [item["semanticId"] for item in manifest["types"]]
         assert len(semantic_ids) == len(set(semantic_ids))
+        allowed_realms = {"Creatonia", "Erroratia", "Internaly", "Updatia"}
+        for item in manifest["types"]:
+            if item["classificationStatus"] == "classified":
+                assert item["realm"] in allowed_realms and item["classificationEvidence"]
+            else:
+                assert item["realm"] is None and not item["classificationEvidence"]
         print(
             "Atlas verified:",
             manifest["summary"]["typeCount"], "types;",
