@@ -188,6 +188,9 @@
         for (const node of byId("node-layer").querySelectorAll(".node")) {
             node.classList.toggle("selected", node.getAttribute("data-semantic-id") === semanticId);
         }
+        for (const button of byId("type-index-list").querySelectorAll("button")) {
+            button.setAttribute("aria-pressed", String(button.getAttribute("data-semantic-id") === semanticId));
+        }
 
         byId("selection-hint").hidden = true;
         byId("type-inspector").hidden = false;
@@ -238,6 +241,7 @@
             const item = htmlElement("li");
             const button = htmlElement("button");
             button.type = "button";
+            button.setAttribute("data-semantic-id", type.semanticId);
             button.setAttribute("aria-pressed", String(type.semanticId === selectedId));
             button.append(
                 htmlElement("span", "", type.fullName),
@@ -256,6 +260,13 @@
         byId("member-count").textContent = summary.methodCount + " / " + summary.fieldCount;
         byId("artifact-hash").textContent = manifest.artifact.sha256;
         byId("artifact-hash").title = manifest.artifact.sha256;
+        byId("source-commit").textContent = manifest.artifact.sourceCommit.slice(0, 12);
+        byId("source-commit").title = manifest.artifact.sourceCommit;
+        if (manifest.artifact.workflowRun) {
+            const buildLink = byId("build-run");
+            buildLink.href = manifest.artifact.workflowRun;
+            buildLink.hidden = false;
+        }
     }
 
     async function start() {
@@ -277,7 +288,7 @@
 
         const source = manifest.artifact.sourceCommit;
         const run = manifest.artifact.workflowRun;
-        const runLabel = run ? " · build evidence linked" : "";
+        const runLabel = run ? " · build run available" : "";
         setStatus(
             summary.typeCount + " types mapped · " + summary.classifiedTypeCount +
             " assigned by explicit evidence · " + summary.unclassifiedTypeCount +
