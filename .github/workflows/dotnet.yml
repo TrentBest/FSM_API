@@ -82,7 +82,11 @@ jobs:
         assert manifest["artifact"]["sha256"]
         assert manifest["artifact"]["mvid"]
         assert manifest["artifact"]["sourceCommit"] == __import__("os").environ["SOURCE_COMMIT"]
+        assert manifest["tool"]["classificationFile"] == "fsm-api-atlas-classification.v1.json"
+        assert manifest["tool"]["classificationSha256"]
         assert manifest["summary"]["typeCount"] > 0
+        assert manifest["summary"]["classifiedTypeCount"] == len(classifications)
+        assert manifest["summary"]["unclassifiedTypeCount"] == manifest["summary"]["typeCount"] - len(classifications)
         assert manifest["summary"]["typeCount"] == (
             manifest["summary"]["classifiedTypeCount"] + manifest["summary"]["unclassifiedTypeCount"]
         )
