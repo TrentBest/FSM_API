@@ -130,16 +130,14 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - The first verified manifest artifact is **27,007 bytes**; the atlas viewer Pages artifact is being validated separately. This artifact evidence is not a public deployment.
 
 **Remaining Phase 1 work**
-- CI builds the isolated cartographer against the .NET 10 SDK and runs it against the exact `FSM_API.dll` produced by that same build, supplying the versioned four-realm classification file.
-- CI generates the manifest twice and compares the files byte-for-byte before upload.
-- CI validates both schema documents as JSON, classification rule shape, artifact identity, MVID, source commit, non-empty metadata inventory, count consistency, evidence-bearing realm assignments, and unique semantic IDs. The extractor rejects classification entries whose type names do not exist in the exact assembly.
-- The generated `fsm-api-atlas` is a separate workflow artifact; it is not packed into NuGet and is not automatically deployed to Pages.
+- Confirm the exact-head Pages run passes the new atlas asset-copy, viewer-core, generated-manifest, DocFX, provenance-stamping, and artifact-upload checks.
+- Review the 25 initial realm assignments against their source files and expand the map only when a type has a defensible primary responsibility. Keep shared and compiler-generated structures unresolved when appropriate.
+- Add IL decoding and static method-reference edges as a separately labelled relationship kind; do not conflate them with base-type/interface metadata or runtime traces.
+- Add optional matching PDB/SourceLink evidence and PE section strata in later extractor versions.
 
-**Acceptance still required**
-- The current Pages run must pass the exact-head build, viewer-core tests, manifest validation, DocFX, provenance stamping, and artifact upload.
-- Every displayed location must resolve to a real metadata entity in the pinned DLL.
-- The viewer is a static 2D inspection plate; the cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
-- A successful Pages artifact build is not deployment.
+**Acceptance boundary**
+- The current viewer is a static 2D inspection plate with an accessible type index; the cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
+- A successful Pages artifact build is not deployment, and no public route is claimed.
 
 ### Phase 2 — cinematic + playable slice
 - StoryBuilder authors the four-nation arrival and the first visitor mission.
