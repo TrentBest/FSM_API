@@ -72,8 +72,12 @@ jobs:
         from pathlib import Path
 
         schema = json.loads(Path("Documentation/Experience/fsm-api-atlas.schema.json").read_text(encoding="utf-8"))
+        classification_schema = json.loads(Path("Documentation/Experience/fsm-api-atlas-classification.schema.json").read_text(encoding="utf-8"))
+        classifications = json.loads(Path("Documentation/Experience/fsm-api-atlas-classification.v1.json").read_text(encoding="utf-8"))
         manifest = json.loads(Path("atlas-output/fsm-api-atlas.json").read_text(encoding="utf-8"))
         assert schema["properties"]["schema"]["const"] == "fsm-api.atlas.v1"
+        assert classification_schema["patternProperties"]["^.+$"]["properties"]["realm"]["enum"] == ["Creatonia", "Erroratia", "Internaly", "Updatia"]
+        assert all(item["realm"] in {"Creatonia", "Erroratia", "Internaly", "Updatia"} and item["evidence"] for item in classifications.values())
         assert manifest["schema"] == "fsm-api.atlas.v1"
         assert manifest["artifact"]["sha256"]
         assert manifest["artifact"]["mvid"]
