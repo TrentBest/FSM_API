@@ -411,3 +411,18 @@ Regression coverage added:
 Exact-head [.NET run #48447011160](https://github.com/TrentBest/FSM_API/actions/runs/48447011160) validated implementation commit [47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502](https://github.com/TrentBest/FSM_API/commit/47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502): **530 passed, 0 failed, 0 skipped**, all six configured library target frameworks built, and 0 warnings/0 errors. DocFX generation and artifact upload completed successfully; NuGet publication was skipped. Exact-head [FSM_API Pages artifact run #48447011470](https://github.com/TrentBest/FSM_API/actions/runs/48447011470) passed its workflow contract, browser JavaScript and behavior checks, source-link validation, DocFX generation, provenance, Jazz Hands tests/stamping, and artifact upload. The `github-pages` artifact was 68,662,755 bytes with SHA-256 `59b55ebbd149f1e6cd8baa00e61295d55a1aabc7afe003d5df8b0a8ec054e630`. This is an artifact build, not a deployment.
 
 The live branch inventory remains 28 refs rather than the required `development` + `master` pair. No branch was deleted. Package version remains 1.0.13. Issue #61 remains open because the complete cross-representation fault-injection matrix and direct/scheduled trace parity are not yet established. No merge to `master`, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## String update-callback error accounting — 2026-12-10
+
+The cross-runtime audit found that string-backed `FSM.Step` caught `OnUpdate` exceptions and emitted only a generic internal diagnostic. The integer-backed runtime routes live-handle update callback failures through its per-instance error reporter. This was a real behavior mismatch: string handles could continue through transition evaluation without incrementing their configured instance-error count.
+
+The string path now routes a live handle's `OnUpdate` exception through `FsmApi.Error.InvokeInstanceError`. When the instance threshold is reached, the handle is marked pending immediately, further update/manual-transition operations are suspended, and structural removal is deferred. Direct `FSMHandle.Update()` calls require the deferred queue to drain; `FsmApi.Interaction.Update()` drains it at the end of its scheduled tick. Definition-only `FSM.Step` calls without an owning handle retain generic internal diagnostics. This preserves the string runtime's deferred mutation boundary while matching the integer runtime's instance-accounting intent.
+
+Regression coverage:
+- `DirectHandleUpdate_UpdateFailure_QueuesThresholdCleanupAndStopsLaterCallbacks`
+- `InteractionUpdate_UpdateFailure_DrainsThresholdCleanupAtTickBoundary`
+
+Exact-head [.NET run #48448059030](https://github.com/TrentBest/FSM_API/actions/runs/48448059030) at [commit 8b606a910696a18d9bd6fe704d6220ad2cb7f592](https://github.com/TrentBest/FSM_API/commit/8b606a910696a18d9bd6fe704d6220ad2cb7f592) passed **532/532 tests**, 0 failed, 0 skipped; all six configured library target frameworks compiled with 0 warnings and 0 errors. NuGet artifact generation succeeded and publication was skipped. The exact Pages artifact for this final documentation revision is still to be validated; no deployment has occurred.
+
+The diagnostic matrix remains incomplete. Transition-condition and transition-Exit failures currently remain diagnostic-only in both representations; additional parity decisions and direct/scheduled trace coverage remain open under issue #61. Package version remains 1.0.13, the live branch inventory remains 28 refs, and no merge, publication, deployment, credential change, PR closure, or branch deletion occurred.
