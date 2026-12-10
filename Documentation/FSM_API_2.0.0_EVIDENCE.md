@@ -438,3 +438,14 @@ The Pages artifact workflow for documentation revision [bda7840118c66ac5b2408296
 The final evidence/readiness documentation revision [703f5792232e3557a764abef07b6ab7d8af7a3a2](https://github.com/TrentBest/FSM_API/commit/703f5792232e3557a764abef07b6ab7d8af7a3a2) was independently revalidated:
 - [.NET run #48448588958](https://github.com/TrentBest/FSM_API/actions/runs/48448588958): **532 passed, 0 failed, 0 skipped**, all six library target frameworks compiled, 0 warnings and 0 errors; DocFX documentation generation and artifact upload succeeded. NuGet publication was skipped.
 - [Pages artifact run #48448589302](https://github.com/TrentBest/FSM_API/actions/runs/48448589302): contract, interactive JavaScript, browser behavior, source links, DocFX, provenance, Jazz Hands, and artifact upload all passed. The artifact is 68,666,767 bytes with SHA-256 `26e023dfeadbe5d00343dc3c5c659ab87f5fd94085d006b5e3ebcc0bafd29570`. The publication/deployment job was skipped.
+
+
+## Counter-reset versus pending-teardown ordering — 2026-12-10
+
+Added paired string/integer regressions proving that resetting counters does not cancel lifecycle removal already queued by a threshold crossing:
+- `GlobalReset_DoesNotCancelQueuedThresholdTeardown` resets both string counter dictionaries after a direct handle update crosses threshold, then drains the deferred queue and verifies the handle is still destroyed. The deferred definition-level failure is counted after the reset boundary.
+- `ResetInstanceErrorCount_DoesNotCancelPendingThresholdRemoval` resets the integer runtime's instance counter after direct-handle threshold crossing, then advances the owning runtime and verifies pending removal still completes while the definition-level count remains independently recorded.
+
+The public XML documentation for `FsmApi.Error.Reset()` now explicitly states that reset clears counters but does not reset thresholds or cancel already-queued teardown. The source-backed [error-accounting contract](Design/FSM_API/ERROR_ACCOUNTING_CONTRACT.md) and [API traceability inventory](API_TRACEABILITY_2.0.0.md) record this boundary.
+
+Exact-head [.NET run #48449117573](https://github.com/TrentBest/FSM_API/actions/runs/48449117573) at [commit 9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb](https://github.com/TrentBest/FSM_API/commit/9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb) passed **534/534 tests**, 0 failed, 0 skipped; all six configured library target frameworks compiled with 0 warnings and 0 errors. NuGet artifact generation succeeded; publication was skipped. The Pages artifact for the subsequent documentation revision remains pending; no deployment occurred.
