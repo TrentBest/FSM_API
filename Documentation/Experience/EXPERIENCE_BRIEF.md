@@ -30,7 +30,7 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 | Surface | Classification | Boundary |
 |---|---|---|
 | C# FSM_API library and public facade | Implemented | Source and API contract are authoritative |
-| .NET 10 regression suite | Verified at exact source revision | 534/534 passed on the current development head; all six configured library targets compile, but runtime tests run on .NET 10 only |
+| .NET 10 regression suite | Verified at exact source revision | 534/534 passed at the latest exact-head validated checkpoint; subsequent development changes are documentation-only. All six configured library targets compile, but runtime tests run on .NET 10 only |
 | Behavior Control Room browser stations | Implemented teaching models | They do not load or execute the .NET assembly in the browser |
 | Cinematic arrival | Implemented | Five captioned beats, skip/replay, focus handoff, reduced motion; no autoplay audio |
 | Pages artifact | Verified at exact source revision | Build/artifact upload is not a deployment or live-route observation |
