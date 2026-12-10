@@ -27,7 +27,7 @@ This document records the behavior currently implemented on `development`. It se
 
 ### String-backed
 
-The instance counter is removed by the threshold cleanup action after the handle is destroyed. The definition counter is cleared by explicit `ResetDefinitionErrorCount`, the global `Reset`, or the definition-removal cleanup path. Global `FsmApi.Error.Reset()` clears both counter dictionaries but deliberately leaves the shared `InstanceErrorThreshold` and `DefinitionErrorThreshold` configuration unchanged. Because the public getters return live dictionaries, callers can mutate or clear internal accounting state; that mutability is observable behavior, not a read-only guarantee.
+The instance counter is cleared after threshold cleanup. For a registered handle, cleanup first detaches it from its definition bucket and then attempts `DestroyHandle`; an exception from user `Exit` code is reported through `OnInternalApiError` and does not prevent counter cleanup. Standalone handles passed directly to `InvokeInstanceError` retain direct teardown without a misleading registry warning, and their counter is also cleared. The definition counter is cleared by explicit `ResetDefinitionErrorCount`, the global `Reset`, or the definition-removal cleanup path. Global `FsmApi.Error.Reset()` clears both counter dictionaries but deliberately leaves the shared `InstanceErrorThreshold` and `DefinitionErrorThreshold` configuration unchanged. Because the public getters return live dictionaries, callers can mutate or clear internal accounting state; that mutability is observable behavior, not a read-only guarantee.
 
 ### Integer-backed
 
@@ -45,14 +45,22 @@ The following differences are real public/observable differences and must not be
 4. Different deferred-cleanup owners and direct-handle cleanup timing.
 5. String definition counters use names; integer counters use numeric IDs. Identity reuse and lifecycle reset semantics therefore require separate tests.
 
-The integer error-accounting tests now cover runtime isolation, snapshot getters, direct-handle threshold timing, and a focused sibling-instance case proving that two distinct instance threshold crossings accumulate two definition failures without reaching a threshold of three. The string-backed regression `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` explicitly verifies that both getters return the same live dictionary instances, external mutations affect accounting state, and global reset clears those dictionaries in place. Exact-head .NET validation at [run #48250612353](https://github.com/TrentBest/FSM_API/actions/runs/48250612353) passed 527/527 tests with zero failures, skips, warnings, or errors. These focused tests do not yet establish the complete requested cross-representation fault-injection matrix across Enter, Update, Exit, transition condition, forced transition, invalid context, teardown exceptions, and multiple failing siblings in both representations. This document is a baseline contract, not an assertion that those acceptance criteria have all passed.
+The integer error-accounting tests cover runtime isolation, snapshot getters, direct-handle threshold timing, and sibling-instance definition-failure accumulation. The string-backed tests cover live mutable getters, in-place global reset, reset threshold preservation, sibling-instance definition-failure accumulation, and teardown failure behavior. In particular:
+
+- `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows` proves a threshold-crossing registered handle is removed from its bucket and its instance counter is cleared even when its `Exit` callback throws; the original exception remains observable through diagnostics.
+- `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows` proves definition destruction continues through remaining siblings and unregisters the definition after one sibling's `Exit` callback fails.
+- `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings` proves separate string handles sharing one definition each contribute one definition failure.
+- `ErrorCountGetters_ExposeLiveMutableDictionaries_AndResetClearsThemInPlace` verifies live getter identity, caller mutation, and in-place global reset.
+
+Exact-head [.NET run #48447011160](https://github.com/TrentBest/FSM_API/actions/runs/48447011160) at [commit 47be5f9](https://github.com/TrentBest/FSM_API/commit/47be5f98c9d4d2b8f943cb5e2d072e1b30ffe502) passed **530/530 tests**, 0 failed, 0 skipped, with all six configured library target frameworks built and 0 warnings/errors. The separate exact-head [Pages artifact run #48447011470](https://github.com/TrentBest/FSM_API/actions/runs/48447011470) passed contract validation, browser behavior, DocFX generation, provenance stamping, Jazz Hands checks, and artifact upload. NuGet publication and Pages deployment were skipped.
+
+These focused tests do not yet establish the complete requested cross-representation fault-injection matrix across Enter, Update, Exit, transition condition, forced transition, invalid context, direct versus scheduler-driven calls, teardown exceptions, and multiple failing siblings in both representations. This document remains a source-backed baseline, not an assertion that issue #61 or full diagnostic parity is complete.
 
 ## Required next tests
 
 - Inject failures independently at Enter, Update, Exit, transition-condition evaluation, forced transition, invalid-context handling, and teardown where the public operation supports the case.
 - Run each applicable case through scheduler-driven and direct-handle paths; assert diagnostic order, counter value, pending state, actual removal, definition unregistration, and behavior of later updates.
-- Extend the sibling-instance regression across both representations, including definition-threshold crossing, counter cleanup, and reset/teardown ordering.
-- Extend the sibling-instance regression across both representations, including definition-threshold crossing, counter cleanup, and reset/teardown ordering.
+- Extend sibling-instance coverage across both representations, including definition-threshold crossing, counter cleanup, and reset/teardown ordering.
 - Verify per-handle and per-definition resets, global string reset, integer runtime isolation, and teardown cleanup even when Exit callbacks throw.
 - Run the full suite on the exact development head and update traceability, evidence, readiness, and generated docs only from observed results.
 
