@@ -73,7 +73,9 @@ jobs:
         run: node --check Documentation/Experience/fsm-api-experience.js
 
       - name: Validate Four Realms atlas JavaScript
-        run: node --check Documentation/Experience/four-realms-atlas.js
+        run: |
+          node --check Documentation/Experience/four-realms-atlas-core.js
+          node --check Documentation/Experience/four-realms-atlas.js
 
       - name: Test interactive experience behavior
         run: node scripts/test_fsm_api_experience.cjs
@@ -135,6 +137,7 @@ jobs:
               assert (root / name).is_file(), f"Missing atlas viewer asset: {name}"
           print("Pages atlas verified:", manifest["summary"]["typeCount"], "types; source", manifest["artifact"]["sourceCommit"])
           PY
+          node scripts/test_four_realms_atlas.cjs _site/Documentation/Experience/fsm-api-atlas.json
 
       - name: Add exact build provenance to the Pages artifact
         env:
