@@ -41,6 +41,7 @@ title: FSM_API — Behavior Control Room
       <span><i aria-hidden="true"></i> Interactive teaching environment</span>
       <span>FSM_API · .NET 10 development line</span>
       <a href="build.json">Inspect this artifact's exact build identity ↗</a>
+      <a href="Documentation/Experience/four-realms-atlas.html">Enter the Four Realms atlas ↗</a>
     </div>
   </header>
 
