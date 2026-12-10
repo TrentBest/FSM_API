@@ -162,6 +162,9 @@ namespace TheSingularityWorkshop.FSM_API
         /// </summary>
         public bool IsDestroyed { get; private set; } = false;
 
+        /// <summary>Indicates that threshold-triggered teardown is queued for deferred processing.</summary>
+        internal bool IsPendingDestruction { get; set; }
+
         // Prevent teardown from invoking Exit recursively when an Exit callback destroys its own definition.
         private bool _isExecutingExitCallback;
         internal bool HasExitedCurrentState { get; set; }
@@ -242,7 +245,7 @@ namespace TheSingularityWorkshop.FSM_API
         {
             // Manual stepping must honor IsValid just like scheduled ticks. A caller-owned
             // context may be temporarily unavailable; that suspends computation, not lifecycle.
-            if (IsDestroyed || Context == null || !Context.IsValid)
+            if (IsDestroyed || IsPendingDestruction || Context == null || !Context.IsValid)
             {
                 return;
             }
@@ -260,7 +263,7 @@ namespace TheSingularityWorkshop.FSM_API
                         currentState.Enter(Context);
                         // An Enter callback may destroy this definition and its handle.
                         // Teardown owns the final lifecycle state; do not continue this update.
-                        if (IsDestroyed)
+                        if (IsDestroyed || IsPendingDestruction)
                         {
                             return;
                         }
@@ -408,6 +411,7 @@ namespace TheSingularityWorkshop.FSM_API
             // Mark the handle first so re-entrant callbacks and a scheduler snapshot cannot
             // execute it again after explicit teardown begins.
             IsDestroyed = true;
+            IsPendingDestruction = false;
 
             if (Definition != null && !string.IsNullOrEmpty(CurrentState))
             {
