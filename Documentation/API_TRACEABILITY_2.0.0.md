@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Public API Traceability
 
 **Status:** Current source-backed inventory; not a parity sign-off.  
-**Reviewed:** 2026-12-09 (runtime source unchanged since exact-head code validation at `ea604cd137539306302f183d9c421ba44c46b134`; later commits are documentation-only)  
+**Reviewed:** 2026-12-09 (exact-head .NET/Pages validation at `f4bc518b8382c9942104e5b68ed64455b7e52a5d`; later documentation changes are source-linked)
 **Branch:** `development`
 
 This document maps the concise `FSM_API.FsmApi` consumer facade to the authoritative string-backed implementation, the independent integer-backed runtime, and the available verification/documentation evidence. It is intentionally explicit about gaps. A public method existing is not proof of behavioral parity.
