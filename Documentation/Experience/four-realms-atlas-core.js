@@ -119,8 +119,8 @@
             ordered.forEach((type, index) => {
                 const angle = angleOffset + index * GOLDEN_ANGLE;
                 const radius = group === "unclassified"
-                    ? 48 + Math.sqrt(index + 1) * 28
-                    : 34 + Math.sqrt(index + 1) * 38;
+                    ? 44 + Math.sqrt(index + 1) * 24
+                    : 28 + Math.sqrt(index + 1) * 28;
                 positions.set(type.semanticId, {
                     x: Math.round((centerX + Math.cos(angle) * radius) * 100) / 100,
                     y: Math.round((centerY + Math.sin(angle) * radius) * 100) / 100,
