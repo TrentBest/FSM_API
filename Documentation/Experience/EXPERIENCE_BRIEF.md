@@ -40,14 +40,14 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 
 ## Current exact evidence
 
-Last exact-head code validation checkpoint: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent `development` commits are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
+Latest exact-head validated development checkpoint: [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
 
-- [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661): all six configured library target frameworks compiled; .NET 10 tests **534 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. NuGet/DLL artifacts were generated; NuGet publication was skipped.
-- [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. Deployment and CiAi publication were skipped.
-- [Sith Policy #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665): evaluator completed, but the live inventory is **28 refs**, so the exact-two-branch policy remains non-compliant.
-- The live branch listing contains 28 refs: 2 canonical refs, 13 open-PR head branches, and 13 unpaired noncanonical refs. All open-PR heads are preserved; the unpaired refs require individual review. No branch deletion occurred.
+- [.NET workflow #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723): all six configured library target frameworks compiled; .NET 10 tests **534 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. Documentation generation passed. Package/DLL artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. Artifact size: **68,666,559 bytes**. Deployment was skipped.
+- [Sith Policy #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728): inventory evaluation completed; the live branch inventory remains **28 refs**, so the exact-two-branch rule is not satisfied.
+- The current inventory contains 28 refs: 2 canonical refs, 13 open-PR head branches, and 13 unpaired noncanonical refs. All open-PR heads are preserved; unpaired refs require individual review. No branch deletion occurred.
 
-The Pages experience remains a validated artifact, not a live deployment. The StoryBuilder destination remains `canonicalRoute: null` and `readiness: unverified`.
+The Pages experience remains a validated artifact, not a live deployment. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified`.
 
 ## Publication and visitor trust
 
