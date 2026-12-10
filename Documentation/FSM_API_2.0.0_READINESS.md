@@ -5,7 +5,7 @@
 
 ## Current verified checkpoint
 
-The live `development` branch is identical to [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134).
+Last exact-head code validation checkpoint: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). Subsequent `development` commits in this review are documentation/evidence-only; runtime and Pages source are unchanged, but no exact-head workflow run has yet been observed for the newer documentation revision.
 
 - [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. Package and DLL artifacts were generated; NuGet publication was skipped.
 - [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139) completed successfully. Workflow-contract validation, browser JavaScript syntax/behavior tests, source-link validation, DocFX generation, exact-source provenance, Jazz Hands stamping tests, and artifact upload passed. The deployment and CiAi publication jobs were skipped.
