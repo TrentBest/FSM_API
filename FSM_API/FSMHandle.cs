@@ -319,7 +319,7 @@ namespace TheSingularityWorkshop.FSM_API
                 throw new ArgumentException("Target state name cannot be null or empty.", nameof(nextStateName));
             }
 
-            if (IsDestroyed || Context == null || !Context.IsValid)
+            if (IsDestroyed || IsPendingDestruction || Context == null || !Context.IsValid)
             {
                 return;
             }
@@ -357,7 +357,7 @@ namespace TheSingularityWorkshop.FSM_API
         /// </remarks>
         public void ResetFSMInstance()
         {
-            if (IsDestroyed || Context == null || !Context.IsValid)
+            if (IsDestroyed || IsPendingDestruction || Context == null || !Context.IsValid)
             {
                 return;
             }
@@ -450,7 +450,7 @@ namespace TheSingularityWorkshop.FSM_API
         {
             // Manual evaluation follows the same precedence as scheduled stepping:
             // Any-State transitions first, then transitions originating in CurrentState.
-            if (IsDestroyed || Context == null || !Context.IsValid)
+            if (IsDestroyed || IsPendingDestruction || Context == null || !Context.IsValid)
             {
                 return;
             }
@@ -478,14 +478,14 @@ namespace TheSingularityWorkshop.FSM_API
                     FsmApi.Error.InvokeInternalApiError(
                         $"Error evaluating manual transition condition from '{CurrentState}' to '{transition.To}' in FSM '{Name}'. Exception: {ex.Message}",
                         ex);
-                    if (IsDestroyed || !Context.IsValid)
+                    if (IsDestroyed || IsPendingDestruction || !Context.IsValid)
                     {
                         return;
                     }
                     continue;
                 }
 
-                if (IsDestroyed || !Context.IsValid)
+                if (IsDestroyed || IsPendingDestruction || !Context.IsValid)
                 {
                     return;
                 }
