@@ -540,3 +540,16 @@ Exact-head [.NET run #48448059030](https://github.com/TrentBest/FSM_API/actions/
 The string and integer runtimes now have focused coverage for update callback failure, threshold cleanup timing, multi-instance definition accounting, and teardown exceptions. This is still not complete parity: transition-condition and transition-Exit failures are diagnostic-only in both runtimes, and issue #61's full fault-injection matrix, reset/teardown ordering, and equivalent direct/scheduled traces remain open. Issue #37 remains open for the broader capability, identity/serialization/compiler, consumer compatibility, and performance evidence gates.
 
 The live branch inventory remains 28 refs rather than exactly `development` + `master`; surplus-branch cleanup remains owner-controlled. Package version remains 1.0.13. No merge to `master`, NuGet publication, Pages deployment, credential change, PR closure, or branch deletion occurred.
+
+
+## Review update — 2026-12-10: reset/teardown ordering
+
+Paired string and integer regressions now characterize the ordering when a caller resets diagnostics after a threshold crossing but before deferred/runtime-owned removal:
+- String global reset clears both counter dictionaries but does not cancel queued teardown; the handle is still removed when the deferred queue drains, and the deferred definition failure is recorded after the reset.
+- Integer per-instance reset clears that counter but does not cancel the runtime's pending removal; the owning runtime still destroys the handle at its next update boundary while definition-level accounting remains independent.
+
+The public XML docs for `FsmApi.Error.Reset()`, the source-backed error-accounting contract, and API traceability now state this explicitly.
+
+Exact-head [.NET run #48449117573](https://github.com/TrentBest/FSM_API/actions/runs/48449117573) at [commit 9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb](https://github.com/TrentBest/FSM_API/commit/9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb) passed **534/534 tests**, 0 failed, 0 skipped, with all six configured target frameworks compiled and 0 warnings/errors. NuGet publication was skipped. Pages artifact validation for this new documentation revision is pending.
+
+Issue #61 remains open for the full callback fault-injection matrix, direct-versus-scheduled trace parity beyond the covered update/teardown paths, and complete sibling/reset/teardown combinations. Issue #37 remains open for the broader 2.0 capability, identity/serialization/compiler, consumer compatibility, and equivalent-workload performance gates. The branch inventory and publication restrictions remain unchanged.
