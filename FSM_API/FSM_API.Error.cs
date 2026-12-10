@@ -95,6 +95,11 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
+                if (handle.IsDestroyed || handle.IsPendingDestruction)
+                {
+                    return;
+                }
+
                 int newCount;
                 if (_errorCounts.TryGetValue(handle, out int currentCount))
                 {
@@ -115,6 +120,10 @@ namespace TheSingularityWorkshop.FSM_API
 
                 if (newCount >= InstanceErrorThreshold)
                 {
+                    // Mark the handle immediately so the active step cannot continue into
+                    // later callbacks while deferred structural removal is waiting to drain.
+                    handle.IsPendingDestruction = true;
+
                     // Defer shutdown to avoid re-entrancy issues during error handling or updates
                     Internal.GetDeferred().Enqueue(() =>
                     {
