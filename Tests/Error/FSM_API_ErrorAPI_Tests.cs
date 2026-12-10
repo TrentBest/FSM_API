@@ -431,5 +431,45 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             }
         }
 
+
+        [Test]
+        public void DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var definition = new FSM { Name = "SharedStringDefinition" };
+                var firstHandle = new FSMHandle(
+                    definition,
+                    new MockStateContext("Active", definition.Name));
+                var secondHandle = new FSMHandle(
+                    definition,
+                    new MockStateContext("Active", definition.Name));
+
+                FsmApi.Error.InvokeInstanceError(firstHandle, "first instance failure", null);
+                FsmApi.Error.InvokeInstanceError(secondHandle, "second instance failure", null);
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(firstHandle), Is.False,
+                    "The first threshold-crossing handle must have its instance counter cleared.");
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(secondHandle), Is.False,
+                    "The second threshold-crossing handle must have its instance counter cleared.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()[definition.Name], Is.EqualTo(2),
+                    "Each distinct threshold-crossing instance contributes one definition failure.");
+                Assert.That(definition.Name, Is.EqualTo("SharedStringDefinition"),
+                    "Both handles must contribute against the same definition identity.");
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
