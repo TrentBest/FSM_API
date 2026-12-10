@@ -15,6 +15,10 @@
     });
     const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
+    function compareOrdinal(left, right) {
+        return left < right ? -1 : left > right ? 1 : 0;
+    }
+
     function hashString(value) {
         let hash = 2166136261;
         for (let index = 0; index < value.length; index += 1) {
@@ -115,7 +119,7 @@
         for (const [group, members] of groups.entries()) {
             const [centerX, centerY] = CENTERS[group];
             const angleOffset = (hashString(group) % 360) * Math.PI / 180;
-            const ordered = members.slice().sort((left, right) => left.fullName.localeCompare(right.fullName, "en"));
+            const ordered = members.slice().sort((left, right) => compareOrdinal(left.fullName, right.fullName));
             ordered.forEach((type, index) => {
                 const angle = angleOffset + index * GOLDEN_ANGLE;
                 const radius = group === "unclassified"
@@ -156,9 +160,9 @@
         }
 
         return edges.sort((left, right) =>
-            left.from.localeCompare(right.from) ||
-            left.to.localeCompare(right.to) ||
-            left.kind.localeCompare(right.kind));
+            compareOrdinal(left.from, right.from) ||
+            compareOrdinal(left.to, right.to) ||
+            compareOrdinal(left.kind, right.kind));
     }
 
     return Object.freeze({
