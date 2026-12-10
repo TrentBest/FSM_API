@@ -81,7 +81,7 @@ foreach (var typeHandle in metadata.TypeDefinitions)
         .OrderBy(token => token)
         .ToArray();
 
-    var baseTypeToken = type.BaseType.IsNil ? null : MetadataTokens.GetToken(type.BaseType);
+    int? baseTypeToken = type.BaseType.IsNil ? null : MetadataTokens.GetToken(type.BaseType);
     var semanticId = StableId(assemblyHash, MetadataTokens.GetToken(typeHandle));
 
     types.Add(new TypeRecord(
@@ -129,8 +129,8 @@ var manifest = new AtlasManifest(
         types.Count,
         types.Count(type => type.ClassificationStatus == "classified"),
         types.Count(type => type.ClassificationStatus == "unclassified"),
-        types.Sum(type => type.Fields.Length),
-        types.Sum(type => type.Methods.Length)),
+        types.Sum(type => type.Fields.Count),
+        types.Sum(type => type.Methods.Count)),
     types,
     assemblyReferences);
 
