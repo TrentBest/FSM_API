@@ -32,6 +32,8 @@ on:
       - "api/**"
       - "scripts/validate_doc_links.py"
       - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/test_four_realms_atlas.cjs"
+      - "tools/FsmApi.Atlas/**"
       - "scripts/validate_pages_workflow.py"
       - "scripts/stamp_pages_jazz_hands.py"
       - "scripts/tests/**"
