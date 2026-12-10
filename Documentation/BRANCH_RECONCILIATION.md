@@ -910,3 +910,19 @@ This snapshot supersedes the older branch-count tables above. The GitHub branch 
 These GitHub compare results use `development` at `1e799536932e964f77ab9486f6fb7f18f72c2bdf` as their base, before the later documentation-only commits in this review. They are not a deletion authorization or a finding that every ahead commit remains useful. Some changes may already be represented by newer development source; each branch still needs exact-content/history reconciliation before it can be called redundant. Do not merge an entire stale branch to preserve a useful subset. No branch was deleted, merged, or rewritten in this refresh.
 
 **Publication consequence:** 28 refs do not satisfy the permanent two-branch rule. The Sith evaluator can complete successfully while reporting NON-COMPLIANT. NuGet and Pages publication gates must remain closed until a fresh live inventory contains exactly `development` and `master`, followed by explicit owner authorization.
+
+
+## Open-PR head comparison refresh — 2026-12-09
+
+The following open-PR head comparisons use the live `development` ref at the time of this check (documentation-only follow-ups through `f990f956badd01a8156c6e638c93811c8d05f9b5`). These comparisons are triage evidence, not merge recommendations.
+
+| PR | Head branch | Compare with development | Changed files | Review note |
+|---|---|---:|---:|---|
+| [#42](https://github.com/TrentBest/FSM_API/pull/42) | `fix/integer-definition-reregistration` | 140 ahead / 314 behind | 27 | Draft and heavily diverged. Current development already has its own FIFO integer mutation boundary and explicit cohort transfer, but replacement remains destructive. Use PR #42 as a design/test reference only; do not merge wholesale. |
+| [#43](https://github.com/TrentBest/FSM_API/pull/43) | `docs/fsm-api-theory-and-living-svg` | 225 ahead / 314 behind | 48 | Draft and stacked on #42. Preserve its unique documentation/visual ideas for selective review; do not merge the stack wholesale. |
+| [#53](https://github.com/TrentBest/FSM_API/pull/53) | `experience/control-room-pages` | 34 ahead / 279 behind | 15 | Draft. The Behavior Control Room is already present on development; compare remaining unique changes before any integration decision. |
+| [#54](https://github.com/TrentBest/FSM_API/pull/54) | `experience/fsm-api-cinematic-arrival` | 37 ahead / 279 behind | 15 | Draft and stacked on #53. The cinematic arrival is already present on development; do not merge the stacked branch blindly. |
+| [#57](https://github.com/TrentBest/FSM_API/pull/57) | `fix/integer-array-capacity-current` | 4 ahead / 273 behind | 4 | Draft. Bounded integer array-capacity work is present on development; review the four remaining file deltas before disposition. |
+| [#58](https://github.com/TrentBest/FSM_API/pull/58) | `test/integer-scheduler-parity-current` | 1 ahead / 273 behind | 1 | Draft. Scheduler parity tests are present on development; review the remaining test delta before disposition. |
+
+The remaining open PRs (#18, #20, #22, #25, #46, and #49) remain preserved. No PR was merged or closed. A high ahead count on a stale base does not prove the whole branch should be merged; preserve individual useful commits and tests through selective review only.
