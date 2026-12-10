@@ -1,6 +1,6 @@
 # The Four Realms — Binary-Derived FSM_API World
 
-**Status:** Owner-directed concept; Phase 0 inventory contract and Phase 1 extractor scaffold are implemented on `development`. Exact-head validation is pending; no world map, realm classification, cinematic, playable FPS, or deployment is claimed.
+**Status:** Phase 0 inventory contract and the first Phase 1 metadata atlas are implemented on `development`. The first classified manifest and interactive 2D viewer are generated/validated by CI; the latest Pages artifact run is pending. No cinematic-to-FPS runtime or public deployment is claimed.
 **Owning domain:** FSM_API supplies assembly facts and runtime semantics. StoryBuilder owns shared-world narrative and visitor journey. Renderer, Visualize, Physics, and host repositories retain their respective presentation, visualization, simulation, and hosting responsibilities.
 
 ## Vision
@@ -117,17 +117,29 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 ### Phase 1 — static atlas proof
 
-**Implementation now in progress**
+**Implemented vertical slice**
+- The exact .NET 10 build produces a versioned metadata manifest with 66 TypeDefs, 484 methods, and 174 fields in the current development assembly.
+- The first evidence-bearing rule set classifies 25 types: Creatonia 6, Erroratia 3, Internaly 3, and Updatia 13. The remaining 41 stay in the Borderlands as unclassified.
+- The verified edition pins assembly version `1.0.13.0`, MVID `e1ee492e-37b7-4a47-a22b-e6660095ab7a`, SHA-256 `c0f67c71d3cb9b33ff93a0429e3b435963b05f8721f0a8c6fc3fdefa854553ff`, source commit `583c8b74c002cd3279c609ff9c1a074c829e95e8`, and workflow run [#48486078013](https://github.com/TrentBest/FSM_API/actions/runs/48486078013).
+- The first interactive plate is [The Four Realms Atlas](four-realms-atlas.html). Its layout algorithm (`0.1.0`) is deterministic for the pinned manifest; it shows the four nations, the unclassified Borderlands, an accessible searchable type index, and an inspector for exact metadata identity and members.
+- Map lines are restricted to resolved base-type and interface metadata relationships. No IL call graph or runtime execution is implied.
+- The Pages workflow independently builds the exact assembly, generates the manifest into the Pages artifact, and validates the viewer and generated manifest through the same tested core.
+
+**Exact-head engineering evidence**
+- .NET run [#48486078013](https://github.com/TrentBest/FSM_API/actions/runs/48486078013) passed **534/534 tests**, built the cartographer, generated two byte-identical manifests, uploaded the atlas artifact, and reported **0 build warnings / 0 errors**. Its manifest summary is 66 types, 25 classified, 41 unclassified, 484 methods, and 174 fields.
+- The first verified manifest artifact is **27,007 bytes**; the atlas viewer Pages artifact is being validated separately. This artifact evidence is not a public deployment.
+
+**Remaining Phase 1 work**
 - CI builds the isolated cartographer against the .NET 10 SDK and runs it against the exact `FSM_API.dll` produced by that same build, supplying the versioned four-realm classification file.
 - CI generates the manifest twice and compares the files byte-for-byte before upload.
 - CI validates both schema documents as JSON, classification rule shape, artifact identity, MVID, source commit, non-empty metadata inventory, count consistency, evidence-bearing realm assignments, and unique semantic IDs. The extractor rejects classification entries whose type names do not exist in the exact assembly.
 - The generated `fsm-api-atlas` is a separate workflow artifact; it is not packed into NuGet and is not automatically deployed to Pages.
 
 **Acceptance still required**
-- Exact-head CI must pass before the extractor is considered validated.
+- The current Pages run must pass the exact-head build, viewer-core tests, manifest validation, DocFX, provenance stamping, and artifact upload.
 - Every displayed location must resolve to a real metadata entity in the pinned DLL.
-- A two-dimensional, color-coded map must be generated from this manifest before claiming a visual atlas.
-- This is the smallest proof that the concept is genuinely binary-derived.
+- The viewer is a static 2D inspection plate; the cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
+- A successful Pages artifact build is not deployment.
 
 ### Phase 2 — cinematic + playable slice
 - StoryBuilder authors the four-nation arrival and the first visitor mission.
@@ -161,5 +173,5 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - No fake call graph or runtime trace.
 - No new FSM_API package dependency on StoryBuilder, Renderer, Visualize, Physics, or a game engine.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization implied.
-- The metadata extractor and manifest schema are implemented as a first engineering slice; the complete cartography pipeline and visitor experience remain unimplemented.
+- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, and Pages artifact integration are implemented as a first engineering slice; IL/PDB cartography and the playable visitor experience remain unimplemented.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization is implied.
