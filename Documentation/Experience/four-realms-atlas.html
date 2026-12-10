@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore a deterministic metadata atlas extracted from the exact compiled FSM_API assembly.">
+  <title>The Four Realms — FSM_API Atlas</title>
+  <link rel="stylesheet" href="./four-realms-atlas.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="back-link" href="../../index.html">FSM_API <span>/</span> Documentation</a>
+    <p class="overline">A binary-derived cartography experiment</p>
+    <h1>The Four Realms</h1>
+    <p class="lede">A world shaped by the compiled assembly itself. Every city is a real metadata type; every displayed road is a real base-type or interface relationship.</p>
+    <div class="masthead-note"><span class="signal"></span> STATIC METADATA ATLAS <span class="separator">·</span> NOT A RUNTIME TRACE</div>
+  </header>
+
+  <section class="provenance" aria-label="Atlas provenance">
+    <div><span class="meta-label">Assembly</span><strong id="assembly-name">Loading…</strong></div>
+    <div><span class="meta-label">Edition</span><strong id="assembly-version">—</strong></div>
+    <div><span class="meta-label">Types</span><strong id="type-count">—</strong></div>
+    <div><span class="meta-label">Methods / Fields</span><strong id="member-count">—</strong></div>
+    <div class="hash-block"><span class="meta-label">Artifact SHA-256</span><code id="artifact-hash">—</code></div>
+  </section>
+
+  <main>
+    <div class="atlas-heading">
+      <div>
+        <p class="overline">The cartographer's plate</p>
+        <h2>Choose a nation. Find a city.</h2>
+      </div>
+      <p id="atlas-status" class="status" role="status" aria-live="polite">Reading the pinned assembly manifest…</p>
+    </div>
+
+    <div class="map-layout">
+      <section class="map-panel" aria-label="Four realms map">
+        <svg id="atlas-map" viewBox="0 0 1200 800" role="img" aria-labelledby="map-title map-description">
+          <title id="map-title">The Four Realms metadata atlas</title>
+          <desc id="map-description">Four classified regions surround an observatory of unresolved types. Lines show only extracted base-type and interface metadata relationships.</desc>
+          <defs>
+            <radialGradient id="map-glow"><stop offset="0" stop-color="#d9c18b" stop-opacity=".12"/><stop offset="1" stop-color="#d9c18b" stop-opacity="0"/></radialGradient>
+            <linearGradient id="river-glow" x1="0" x2="1"><stop offset="0" stop-color="#79b8c8" stop-opacity=".08"/><stop offset=".5" stop-color="#79b8c8" stop-opacity=".55"/><stop offset="1" stop-color="#79b8c8" stop-opacity=".08"/></linearGradient>
+          </defs>
+          <rect x="0" y="0" width="1200" height="800" rx="24" class="map-ground"/>
+          <circle cx="600" cy="410" r="360" fill="url(#map-glow)"/>
+          <g id="region-layer"></g>
+          <g id="relationship-layer"></g>
+          <g id="node-layer"></g>
+          <g id="map-label-layer"></g>
+        </svg>
+        <div class="map-legend" id="map-legend" aria-label="Realm legend"></div>
+        <p class="map-footnote">The layout is deterministic for this atlas edition and layout version. Lines represent base-type or interface metadata only; they do not represent method calls or observed execution.</p>
+      </section>
+
+      <aside class="inspector" aria-labelledby="inspector-heading">
+        <p class="overline">Field notes</p>
+        <h2 id="inspector-heading">Selected city</h2>
+        <p id="selection-hint" class="selection-hint">Select a city on the map or choose a type from the index below.</p>
+        <div id="type-inspector" hidden>
+          <span id="type-realm" class="realm-tag"></span>
+          <h3 id="type-name"></h3>
+          <p id="type-namespace" class="namespace"></p>
+          <dl class="identity-list">
+            <div><dt>Metadata token</dt><dd id="type-token"></dd></div>
+            <div><dt>Semantic ID</dt><dd id="type-id"></dd></div>
+            <div><dt>Base type token</dt><dd id="type-base"></dd></div>
+            <div><dt>Interfaces</dt><dd id="type-interfaces"></dd></div>
+          </dl>
+          <section id="evidence-section" class="evidence-section">
+            <h4>Classification evidence</h4>
+            <ul id="type-evidence"></ul>
+          </section>
+          <details class="member-details">
+            <summary>Fields <span id="field-count-label"></span></summary>
+            <ul id="type-fields"></ul>
+          </details>
+          <details class="member-details">
+            <summary>Methods <span id="method-count-label"></span></summary>
+            <ul id="type-methods"></ul>
+          </details>
+        </div>
+      </aside>
+    </div>
+
+    <section class="type-index" aria-labelledby="index-heading">
+      <div class="index-heading">
+        <div>
+          <p class="overline">The complete inventory</p>
+          <h2 id="index-heading">Every city has an address.</h2>
+        </div>
+        <label class="search-label" for="type-search">Find a type
+          <input id="type-search" type="search" placeholder="Search namespace or type…" autocomplete="off">
+        </label>
+      </div>
+      <p class="index-note">Unclassified types are intentionally retained here. They may be shared infrastructure, compiler-generated structures, or responsibilities that cross realm boundaries.</p>
+      <ul id="type-index-list" class="type-index-list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Atlas schema <code>fsm-api.atlas.v1</code> <span>·</span> Layout algorithm <code>0.1.0</code></p>
+    <p>FSM_API owns the extracted facts. StoryBuilder owns the world’s narrative. This page is an inspectable static projection, not an executing FSM runtime.</p>
+  </footer>
+
+  <script src="./four-realms-atlas-core.js" defer></script>
+  <script src="./four-realms-atlas.js" defer></script>
+</body>
+</html>
