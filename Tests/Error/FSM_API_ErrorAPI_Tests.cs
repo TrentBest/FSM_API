@@ -471,5 +471,85 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             }
         }
 
+
+        [Test]
+        public void InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var exitFailure = new InvalidOperationException("Exit callback failed during threshold teardown.");
+                FsmApi.Create.CreateFiniteStateMachine("ThresholdExitFailure", -1, "Update")
+                    .State("Active", null, null, _ => throw exitFailure)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ThresholdExitFailure",
+                    new MockStateContext("Active", "ThresholdExitFailure"));
+
+                FsmApi.Error.InvokeInstanceError(handle, "trigger threshold teardown", null);
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The threshold-crossing handle must complete teardown even when Exit throws.");
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero,
+                    "Threshold teardown must unregister the handle from its definition bucket.");
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "The instance diagnostic counter must be cleared after teardown failure.");
+                Assert.That(FsmApi.Interaction.Exists("ThresholdExitFailure", "Update"), Is.True,
+                    "A below-threshold definition must remain registered after one instance is removed.");
+                Assert.That(_capturedExceptions, Does.Contain(exitFailure),
+                    "The original Exit exception must be reported through the diagnostic event.");
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows()
+        {
+            var exitCalls = 0;
+            var exitFailure = new InvalidOperationException("First sibling Exit callback failed.");
+
+            FsmApi.Create.CreateFiniteStateMachine("SiblingExitFailure", -1, "Update")
+                .State("Active", null, null, _ =>
+                {
+                    exitCalls++;
+                    if (exitCalls == 1)
+                    {
+                        throw exitFailure;
+                    }
+                })
+                .WithInitialState("Active")
+                .BuildDefinition();
+
+            var first = FsmApi.Create.CreateInstance(
+                "SiblingExitFailure",
+                new MockStateContext("Active", "SiblingExitFailure"));
+            var second = FsmApi.Create.CreateInstance(
+                "SiblingExitFailure",
+                new MockStateContext("Active", "SiblingExitFailure"));
+
+            FsmApi.Interaction.DestroyFiniteStateMachine("SiblingExitFailure", "Update");
+
+            Assert.That(first.IsDestroyed, Is.True);
+            Assert.That(second.IsDestroyed, Is.True,
+                "One failing Exit callback must not prevent sibling teardown.");
+            Assert.That(exitCalls, Is.EqualTo(2));
+            Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+            Assert.That(FsmApi.Interaction.Exists("SiblingExitFailure", "Update"), Is.False,
+                "The definition must be unregistered after every sibling has been detached.");
+            Assert.That(_capturedExceptions, Does.Contain(exitFailure),
+                "The teardown exception must remain observable through diagnostics.");
+        }
+
     }
 }
