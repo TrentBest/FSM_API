@@ -13,6 +13,8 @@ on:
       - "api/**"
       - "scripts/validate_doc_links.py"
       - "scripts/test_fsm_api_experience.cjs"
+      - "scripts/test_four_realms_atlas.cjs"
+      - "tools/FsmApi.Atlas/**"
       - "scripts/validate_pages_workflow.py"
       - "scripts/stamp_pages_jazz_hands.py"
       - "scripts/tests/**"
@@ -68,8 +70,14 @@ jobs:
       - name: Validate interactive experience JavaScript
         run: node --check Documentation/Experience/fsm-api-experience.js
 
+      - name: Validate Four Realms atlas JavaScript
+        run: node --check Documentation/Experience/four-realms-atlas.js
+
       - name: Test interactive experience behavior
         run: node scripts/test_fsm_api_experience.cjs
+
+      - name: Test deterministic Four Realms atlas core
+        run: node scripts/test_four_realms_atlas.cjs
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -84,6 +92,47 @@ jobs:
 
       - name: Generate the FSM_API documentation site
         run: docfx build
+
+      - name: Build the exact FSM_API assembly and atlas cartographer
+        run: |
+          set -euo pipefail
+          dotnet build FSM_API/FSM_API.csproj --configuration Release --framework net10.0
+          dotnet build tools/FsmApi.Atlas/FsmApi.Atlas.csproj --configuration Release
+
+      - name: Generate the atlas consumed by the Pages experience
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site/Documentation/Experience
+          dotnet run --project tools/FsmApi.Atlas/FsmApi.Atlas.csproj --configuration Release --no-build -- \
+            --assembly FSM_API/bin/Release/net10.0/FSM_API.dll \
+            --output _site/Documentation/Experience/fsm-api-atlas.json \
+            --source-repository "$REPOSITORY" \
+            --source-commit "$SOURCE_SHA" \
+            --workflow-run "$SERVER_URL/$REPOSITORY/actions/runs/$RUN_ID" \
+            --classification Documentation/Experience/fsm-api-atlas-classification.v1.json
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("_site/Documentation/Experience")
+          manifest = json.loads((root / "fsm-api-atlas.json").read_text(encoding="utf-8"))
+          rules = json.loads(Path("Documentation/Experience/fsm-api-atlas-classification.v1.json").read_text(encoding="utf-8"))
+          assert manifest["schema"] == "fsm-api.atlas.v1"
+          assert manifest["artifact"]["sourceCommit"] == os.environ["SOURCE_SHA"]
+          assert manifest["summary"]["classifiedTypeCount"] == len(rules)
+          assert manifest["summary"]["typeCount"] == (
+              manifest["summary"]["classifiedTypeCount"] + manifest["summary"]["unclassifiedTypeCount"]
+          )
+          for name in ("four-realms-atlas.html", "four-realms-atlas.css", "four-realms-atlas-core.js", "four-realms-atlas.js"):
+              assert (root / name).is_file(), f"Missing atlas viewer asset: {name}"
+          print("Pages atlas verified:", manifest["summary"]["typeCount"], "types; source", manifest["artifact"]["sourceCommit"])
+          PY
 
       - name: Add exact build provenance to the Pages artifact
         env:
