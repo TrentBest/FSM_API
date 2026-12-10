@@ -430,16 +430,22 @@ namespace TheSingularityWorkshop.FSM_API
             }
             catch (Exception ex)
             {
-                FsmApi.Error.InvokeInternalApiError(
-                    $"Error during Update logic of state '{current}' in FSM '{Name}'. Exception: {ex.Message}",
-                    ex
-                );
-
+                var message = $"Error during Update logic of state '{current}' in FSM '{Name}'. Exception: {ex.Message}";
+                if (instanceHandle != null)
+                {
+                    // Keep string-backed callback failures on the same per-instance
+                    // accounting path as integer-backed runtime updates.
+                    FsmApi.Error.InvokeInstanceError(instanceHandle, message, ex, ProcessingGroup);
+                }
+                else
+                {
+                    FsmApi.Error.InvokeInternalApiError(message, ex);
+                }
             }
 
-            // State callbacks are user code. A callback may close the execution gate
-            // without destroying the handle; stop this step at that callback boundary.
-            if (!ctx.IsValid || (instanceHandle != null && instanceHandle.IsDestroyed))
+            // A threshold-crossing callback failure marks the handle pending immediately.
+            // Do not run transition guards or later callbacks before deferred teardown.
+            if (!ctx.IsValid || (instanceHandle != null && (instanceHandle.IsDestroyed || instanceHandle.IsPendingDestruction)))
             {
                 return;
             }
