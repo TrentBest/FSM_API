@@ -40,6 +40,61 @@ jobs:
         dotnet build FSM_API.sln --no-restore --configuration Release
         dotnet test Tests/FSM_API.Tests.csproj --no-build --configuration Release --framework net10.0 --collect:"XPlat Code Coverage" --results-directory ./TestResults --logger "trx;LogFileName=testresults.trx"
       
+    - name: Build isolated assembly cartographer
+      run: dotnet build tools/FsmApi.Atlas/FsmApi.Atlas.csproj --configuration Release
+
+    - name: Generate and verify deterministic FSM_API atlas
+      env:
+        SOURCE_REPOSITORY: ${{ github.repository }}
+        SOURCE_COMMIT: ${{ github.sha }}
+        SERVER_URL: ${{ github.server_url }}
+        RUN_ID: ${{ github.run_id }}
+      run: |
+        set -euo pipefail
+        mkdir -p atlas-output
+        dotnet run --project tools/FsmApi.Atlas/FsmApi.Atlas.csproj --configuration Release --no-build -- \
+          --assembly FSM_API/bin/Release/net10.0/FSM_API.dll \
+          --output atlas-output/fsm-api-atlas.json \
+          --source-repository "$SOURCE_REPOSITORY" \
+          --source-commit "$SOURCE_COMMIT" \
+          --workflow-run "$SERVER_URL/$SOURCE_REPOSITORY/actions/runs/$RUN_ID"
+        dotnet run --project tools/FsmApi.Atlas/FsmApi.Atlas.csproj --configuration Release --no-build -- \
+          --assembly FSM_API/bin/Release/net10.0/FSM_API.dll \
+          --output /tmp/fsm-api-atlas-repeat.json \
+          --source-repository "$SOURCE_REPOSITORY" \
+          --source-commit "$SOURCE_COMMIT" \
+          --workflow-run "$SERVER_URL/$SOURCE_REPOSITORY/actions/runs/$RUN_ID"
+        cmp atlas-output/fsm-api-atlas.json /tmp/fsm-api-atlas-repeat.json
+        python3 - <<'PY'
+        import json
+        from pathlib import Path
+
+        manifest = json.loads(Path("atlas-output/fsm-api-atlas.json").read_text(encoding="utf-8"))
+        assert manifest["schema"] == "fsm-api.atlas.v1"
+        assert manifest["artifact"]["sha256"]
+        assert manifest["artifact"]["mvid"]
+        assert manifest["artifact"]["sourceCommit"] == __import__("os").environ["SOURCE_COMMIT"]
+        assert manifest["summary"]["typeCount"] > 0
+        assert manifest["summary"]["typeCount"] == (
+            manifest["summary"]["classifiedTypeCount"] + manifest["summary"]["unclassifiedTypeCount"]
+        )
+        semantic_ids = [item["semanticId"] for item in manifest["types"]]
+        assert len(semantic_ids) == len(set(semantic_ids))
+        print(
+            "Atlas verified:",
+            manifest["summary"]["typeCount"], "types;",
+            manifest["summary"]["methodCount"], "methods;",
+            manifest["summary"]["fieldCount"], "fields;",
+            manifest["summary"]["unclassifiedTypeCount"], "unclassified types."
+        )
+        PY
+
+    - name: Upload binary-derived atlas artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: fsm-api-atlas
+        path: atlas-output/fsm-api-atlas.json
+
     - name: Pack NuGet Package
       run: |
         dotnet pack FSM_API/FSM_API.csproj \
