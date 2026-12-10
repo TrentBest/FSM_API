@@ -646,5 +646,54 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             }
         }
 
+
+        [Test]
+        public void GlobalReset_DoesNotCancelQueuedThresholdTeardown()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateFailure = new InvalidOperationException("queued teardown survives global counter reset");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ResetBeforeTeardown", 0, "Update")
+                    .State("Active", null, _ => throw updateFailure, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ResetBeforeTeardown",
+                    new MockStateContext("Active", "ResetBeforeTeardown"));
+
+                handle.Update();
+
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.True);
+                Assert.That(handle.IsDestroyed, Is.False);
+                FsmApi.Error.Reset();
+
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(handle.IsDestroyed, Is.False,
+                    "Reset clears counters but does not cancel already-queued structural teardown.");
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.EqualTo(1));
+
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["ResetBeforeTeardown"], Is.EqualTo(1),
+                    "The deferred threshold action reports its definition failure after the reset boundary.");
+                Assert.That(_capturedExceptions, Does.Contain(updateFailure));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
