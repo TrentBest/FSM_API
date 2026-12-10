@@ -308,6 +308,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+
+        [Test]
+        public void ResetInstanceErrorCount_DoesNotCancelPendingThresholdRemoval()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(CreateUpdateFailureDefinition(61009));
+                var handle = runtime.CreateInstance(61009, new TestContext());
+
+                Assert.DoesNotThrow(() => handle.Update());
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsDestroyed, Is.False);
+
+                runtime.ResetInstanceErrorCount(handle);
+
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(handle.IsDestroyed, Is.False,
+                    "Resetting a counter does not cancel lifecycle work already pending on the runtime.");
+
+                runtime.UpdateAll();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts()[61009], Is.EqualTo(1),
+                    "The definition-level failure remains independently accounted after instance reset.");
+                Assert.That(runtime.Contains(61009), Is.True);
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
