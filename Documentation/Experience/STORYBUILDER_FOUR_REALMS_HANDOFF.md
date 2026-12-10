@@ -1,0 +1,85 @@
+# StoryBuilder Handoff — FSM_API Four Realms
+
+**Destination ID:** `fsm-api-four-realms`  
+**Domain owner:** FSM_API  
+**Narrative owner:** StoryBuilder  
+**Status:** Partial / engineering foundation in progress  
+**Canonical Pages route:** Not assigned; no deployment is claimed.
+
+## Shared authority
+
+This experience consumes two distinct authorities:
+
+1. **FSM_API atlas manifest** — technical facts extracted from one exact compiled assembly. The manifest schema is [`fsm-api-atlas.schema.json`](fsm-api-atlas.schema.json). Its artifact SHA-256, MVID, source commit, and workflow run identify the edition.
+2. **StoryBuilder-authored narrative records** — realm names, place identities, scene order, beats, captions, visitor choices, chronology, and continuity.
+
+The atlas must never become a story database, and StoryBuilder must never infer code facts from a scene description. A story record may refer to an atlas entity by `semanticId`; it must not copy or silently rewrite the entity's metadata identity.
+
+## Visitor journey contract
+
+Use the shared StoryBuilder [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md). The opening should be repository-specific, user-paced, caption-complete, skippable, replayable, and followed by a real exploration mode.
+
+| Scene | Story purpose | Evidence boundary |
+|---|---|---|
+| The Assembly Awakens | Reveal the exact built assembly as the source of the atlas edition. | Verified only when the manifest is generated from the same pinned build; otherwise planned. |
+| The Four Banners | Introduce Creatonia, Erroratia, Internaly, and Updatia as the four authored regions. | Their names are owner-authored narrative; technical membership is classified only by explicit evidence-bearing rules. |
+| Choose a Gate | Let the visitor enter a region and reach a real type identity. | A city must resolve to a TypeDef in the pinned manifest. |
+| Inside the Machine | Inspect methods, fields, base types, and interfaces. | Display metadata tokens and signatures as artifact-specific facts; do not imply source lines or execution where they are absent. |
+| The Observatory | Compare the fantasy projection with the raw manifest and provenance. | Show the artifact hash, MVID, source revision, and extraction tool version. |
+
+The cinematic-to-FPS handoff is a planned visitor experience, not a capability of the current extractor. A keyboard-accessible non-FPS inspection path is required alongside the playable mode.
+
+## Atlas consumption rules
+
+- Pin the exact atlas artifact and source revision used by each destination edition.
+- Validate the manifest against the versioned schema before importing it.
+- Use `semanticId` as the reference from narrative places/scenes to metadata entities.
+- Preserve `metadataToken` as an artifact-local locator only. Never treat it as a durable identity across builds.
+- Preserve `classificationStatus`, `realm`, and `classificationEvidence`. Unclassified types remain visible in the Observatory and must not be silently assigned.
+- Treat base-type and interface metadata tokens as metadata relationships. Do not label them as runtime calls.
+- Later IL-derived call references must carry a relationship kind and provenance and must be labelled static references, not observed execution.
+- Runtime traces, if added, are a separate evidence layer with their own exact run identity.
+- Keep the atlas manifest as an immutable build artifact. StoryBuilder owns authored interpretation and visitor continuity, not the binary extraction process.
+
+## Destination register declaration
+
+The StoryBuilder destination register should declare:
+
+- `id`: `fsm-api-four-realms`
+- `owner`: `TrentBest/FSM_API`
+- `readiness`: `partial`
+- `canonicalRoute`: `null` until an authorized deployment and independent route observation
+- `narrativeRole`: a high-fantasy first-person cartographic journey through the real structure of the FSM_API assembly
+- `handoff`: FSM_API owns the compiled-artifact atlas and runtime truth; StoryBuilder owns the shared world, scene grammar, place identities, and continuity; Renderer/Visualize/Physics/host retain their respective implementation domains.
+
+## Current implementation and honest limitations
+
+Implemented on FSM_API `development`:
+- An isolated .NET 10 cartographer under `tools/FsmApi.Atlas`, outside the runtime package.
+- Type, method, field, base-type, interface, and assembly-reference metadata extraction.
+- Exact assembly SHA-256 and MVID capture.
+- Deterministic semantic IDs derived from the exact artifact hash and metadata token.
+- Optional source repository, source commit, and workflow-run provenance.
+- Explicit evidence-bearing realm classifications; absent classifications remain unresolved.
+- A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
+
+Not yet implemented:
+- IL decoding and static method-reference graph.
+- PE section strata and matching PDB/SourceLink source mapping.
+- A source-backed classification file covering the actual assembly.
+- The deterministic spatial layout and rendered atlas.
+- The cinematic, playable FPS, accessible alternate exploration UI, and deployed Pages destination.
+
+The browser world must not be described as live, the atlas must not be described as a runtime trace, and a successful build/artifact upload must not be described as a Pages deployment.
+
+## Ownership boundaries
+
+- FSM_API: assembly identity, extraction, schema, classification evidence, runtime semantics, technical claims.
+- StoryBuilder: authored narrative, scene/beat records, realm/place continuity, destination register, visitor journey.
+- Renderer: rendering implementation and visual output.
+- Visualize: graph/atlas visualization semantics and inspection.
+- Physics: collision and movement simulation if required.
+- Host/Pages: browser input, focus, asset loading, accessibility, performance, route, and runtime.
+- CiAi/Gauntlet: build, validation, provenance, policy, and adversarial evidence.
+
+No StoryBuilder runtime dependency is added to FSM_API. This handoff is a contract for coordination, not a claim that the repositories are already integrated at runtime.
