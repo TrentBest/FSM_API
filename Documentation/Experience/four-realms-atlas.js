@@ -230,7 +230,7 @@
                     (type.realm || "unclassified").toLowerCase().includes(query) ||
                     type.methods.some(method => method.name.toLowerCase().includes(query));
             })
-            .sort((left, right) => left.fullName.localeCompare(right.fullName, "en"));
+            .sort((left, right) => left.fullName < right.fullName ? -1 : left.fullName > right.fullName ? 1 : 0);
 
         if (filtered.length === 0) {
             target.appendChild(htmlElement("li", "empty-index", "No types match that search."));
