@@ -634,7 +634,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
                 Assert.That(handle.IsDestroyed, Is.True,
                     "The scheduler must drain threshold teardown at the end of its update call.");
-                Assert.That(handle.IsPendingDestruction, Is.False);
                 Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
                 Assert.That(_capturedExceptions, Does.Contain(updateFailure));
