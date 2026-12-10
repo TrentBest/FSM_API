@@ -255,13 +255,13 @@ namespace TheSingularityWorkshop.FSM_API
                     return;
                 }
 
-                // Call DestroyHandle on all instances before clearing
-                foreach (var instance in bucket.Instances)
+                // Detach and tear down each instance independently. Internal.DestroyInstance
+                // isolates user Exit callback failures so one broken instance cannot strand
+                // its siblings or prevent definition unregistration.
+                foreach (var instance in bucket.Instances.ToList())
                 {
-                    instance.DestroyHandle(); // Call DestroyHandle to trigger OnExit logic
-                    Error.GetErrorCounts().Remove(instance);
+                    Internal.DestroyInstance(instance);
                 }
-                bucket.Instances.Clear();
 
                 // Clean up the definition's error count
                 Error.GetDefinitionErrorCounts().Remove(fsmName);
