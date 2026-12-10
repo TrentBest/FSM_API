@@ -3,7 +3,7 @@
 **Visitor identity:** FSM_API — Behavior Control Room  
 **Owning repository:** [TrentBest/FSM_API](https://github.com/TrentBest/FSM_API)  
 **Coordinator:** [StoryBuilder](https://github.com/TrentBest/StoryBuilder)  
-**Status:** In progress; integrated source and exact-head artifact evidence exist, but the public destination is not deployed.
+**Status:** Source and exact-head build/Pages artifact are verified at `ea604cd137539306302f183d9c421ba44c46b134`; the public destination remains intentionally undeployed and unverified.
 
 ## Domain and purpose
 
@@ -30,25 +30,24 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 | Surface | Classification | Boundary |
 |---|---|---|
 | C# FSM_API library and public facade | Implemented | Source and API contract are authoritative |
-| .NET 10 regression suite | Verified at exact source revision | Current integrated checkpoint passed 505/505; configured target frameworks compile, but runtime tests run on .NET 10 only |
+| .NET 10 regression suite | Verified at exact source revision | 534/534 passed on the current development head; all six configured library targets compile, but runtime tests run on .NET 10 only |
 | Behavior Control Room browser stations | Implemented teaching models | They do not load or execute the .NET assembly in the browser |
 | Cinematic arrival | Implemented | Five captioned beats, skip/replay, focus handoff, reduced motion; no autoplay audio |
 | Pages artifact | Verified at exact source revision | Build/artifact upload is not a deployment or live-route observation |
-| NuGet package | Existing published 1.x boundary | Project metadata remains 1.0.13; artifact generation does not authorize publication |
-| String/integer runtime parity | Partial / open | Differences in mutation, diagnostics, lifecycle and scheduler surfaces remain documented gates |
+| NuGet package | Publication not authorized | Project metadata remains 1.0.13; artifact generation does not authorize publication |
+| String/integer runtime parity | Partial / open | Observable differences in capability, diagnostics, error cleanup, and API surfaces remain documented gates |
 | Performance claims | Not established by this Pages experience | Use separately controlled benchmarks and preserve historical measurements' context |
 
 ## Current exact evidence
 
-Implementation checkpoint: [`04aa16a4410c0d4a9974ca63676fca14c2c063eb`](https://github.com/TrentBest/FSM_API/commit/04aa16a4410c0d4a9974ca63676fca14c2c063eb).
+Current `development` head: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134). A compare confirms that this commit and the live `development` branch are identical.
 
-Documentation/evidence checkpoint: [`900e0960297cf4faec05812e5c68e2a811d9ca92`](https://github.com/TrentBest/FSM_API/commit/900e0960297cf4faec05812e5c68e2a811d9ca92).
+- [.NET workflow #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661): all six configured library target frameworks compiled; .NET 10 tests **534 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. NuGet/DLL artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. Deployment and CiAi publication were skipped.
+- [Sith Policy #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665): evaluator completed, but the live inventory is **28 refs**, so the exact-two-branch policy remains non-compliant.
+- The live branch listing contains 28 refs: 2 canonical refs, 13 open-PR head branches, and 13 unpaired noncanonical refs. All open-PR heads are preserved; the unpaired refs require individual review. No branch deletion occurred.
 
-- [.NET workflow #47696571550](https://github.com/TrentBest/FSM_API/actions/runs/47696571550): six configured target frameworks compiled; .NET 10 tests 505 passed, 0 failed, 0 skipped; 0 warnings/errors. NuGet and DLL artifacts were generated/uploaded; publication was skipped.
-- [Pages workflow #47696571961](https://github.com/TrentBest/FSM_API/actions/runs/47696571961): browser behavior, workflow contract, source links, DocFX, provenance, Jazz Hands stamping, and artifact upload passed. Deployment was skipped.
-- The latest documentation-only follow-up was committed as [`edcf06fa1c93034ea65b5994b10d91d2579fe662`](https://github.com/TrentBest/FSM_API/commit/edcf06fa1c93034ea65b5994b10d91d2579fe662). Its .NET, Pages, and Sith push workflows were queued/pending when this brief was authored; do not transfer the prior exact-head pass to that later revision.
-
-The live branch inventory has 34 refs rather than the required `development` + `master`. The manual Pages publication gate therefore fails closed. No branch deletion is performed by this experience workflow.
+The Pages experience remains a validated artifact, not a live deployment. The StoryBuilder destination remains `canonicalRoute: null` and `readiness: unverified`.
 
 ## Publication and visitor trust
 
@@ -281,3 +280,15 @@ The transfer station is not a browser execution of the C# runtime. Its controlle
 The threshold-teardown precedence guard and its regression are validated at implementation checkpoint [de0f910](https://github.com/TrentBest/FSM_API/commit/de0f91047ef44870791f066a008dcca35da6cefe). Exact-head [.NET workflow #48227165725](https://github.com/TrentBest/FSM_API/actions/runs/48227165725) passed **525/525 tests**, 0 failed, 0 skipped; the configured library target-framework build succeeded with 0 warnings/errors. This supersedes the prior 524-test result.
 
 The Control Room Pages artifact at [workflow #48227125334](https://github.com/TrentBest/FSM_API/actions/runs/48227125334), source revision `8610ec4b478a5e1dd02b9e502c1ee4bc507b1795`, passed the deployment contract, browser behavior, source-link, DocFX, provenance, and Jazz Hands checks. Its deploy/publication jobs were skipped. The browser transfer station is a teaching model; no live Pages deployment or NuGet publication is claimed.
+
+
+## Superseding evidence refresh — 2026-12-09
+
+This section supersedes earlier branch-count and exact-head statements above; older checkpoints remain historical evidence.
+
+- Exact current source: [`ea604cd137539306302f183d9c421ba44c46b134`](https://github.com/TrentBest/FSM_API/commit/ea604cd137539306302f183d9c421ba44c46b134).
+- .NET: [run #48449375661](https://github.com/TrentBest/FSM_API/actions/runs/48449375661), 534/534 tests, all six library target frameworks compiled, zero warnings/errors.
+- Pages: [run #48449376139](https://github.com/TrentBest/FSM_API/actions/runs/48449376139), artifact validation and upload passed; deployment skipped.
+- Sith: [run #48449375665](https://github.com/TrentBest/FSM_API/actions/runs/48449375665), evaluator completed but the 28-ref inventory is non-compliant.
+- 13 open PRs remain. Their head branches are preserved. The 13 unpaired refs are not presumed safe to delete; compare results and source/history review belong in the branch reconciliation ledger.
+- No release, NuGet publication, Pages deployment, merge to `master`, credential change, or branch deletion is included.
