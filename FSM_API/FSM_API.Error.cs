@@ -316,8 +316,9 @@ namespace TheSingularityWorkshop.FSM_API
             /// </summary>
             /// <remarks>
             /// This method clears all accumulated instance-specific and definition-specific error counts.
-            /// It is typically used for internal cleanup or to provide a fresh state, for example,
-            /// at the start of new test runs or when explicitly resetting the FSM API's error tracking.
+            /// It does not reset the shared threshold configuration or cancel teardown actions that
+            /// have already been queued. A pending handle can therefore still be destroyed after its
+            /// counters have been reset.
             /// </remarks>
             public static void Reset()
             {
