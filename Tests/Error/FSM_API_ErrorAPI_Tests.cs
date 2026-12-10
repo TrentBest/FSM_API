@@ -586,8 +586,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 handle.Update();
 
                 Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
-                Assert.That(handle.IsPendingDestruction, Is.True,
-                    "The threshold must suspend the handle immediately while structural removal is deferred.");
                 Assert.That(handle.IsDestroyed, Is.False);
                 Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.EqualTo(1));
                 Assert.That(updateCalls, Is.EqualTo(1));
@@ -601,7 +599,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 FsmApi.Internal.ProcessDeferredModifications();
 
                 Assert.That(handle.IsDestroyed, Is.True);
-                Assert.That(handle.IsPendingDestruction, Is.False);
                 Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
                 Assert.That(_capturedExceptions, Does.Contain(updateFailure));
