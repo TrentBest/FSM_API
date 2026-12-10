@@ -1,6 +1,6 @@
 # The Four Realms — Binary-Derived FSM_API World
 
-**Status:** Owner-directed concept; design proposal, not implemented.
+**Status:** Owner-directed concept; Phase 0 inventory contract and Phase 1 extractor scaffold are implemented on `development`. Exact-head validation is pending; no world map, realm classification, cinematic, playable FPS, or deployment is claimed.
 **Owning domain:** FSM_API supplies assembly facts and runtime semantics. StoryBuilder owns shared-world narrative and visitor journey. Renderer, Visualize, Physics, and host repositories retain their respective presentation, visualization, simulation, and hosting responsibilities.
 
 ## Vision
@@ -101,16 +101,32 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 ## Phased implementation
 
 ### Phase 0 — inspect and specify
-- Inventory actual namespaces, types, methods, fields, properties, nested/generated types and IL bodies from the current development build.
-- Produce a classification matrix with explicit evidence and unresolved cases.
-- Define the versioned atlas manifest and deterministic layout contract.
-- Decide whether extraction belongs in a development tool, test utility, or separately owned tool; do not burden the runtime package with an unrelated renderer or game engine.
+
+**Implemented foundation**
+- The extractor is isolated at `tools/FsmApi.Atlas`; it is a .NET 10 development utility, not a dependency of the FSM_API runtime or NuGet package.
+- It reads the exact compiled DLL with PE/CLI metadata APIs and inventories TypeDefs, fields, methods, base-type tokens, interface tokens, assembly references, MVID, assembly version, and SHA-256.
+- Type semantic IDs are deterministic for the exact artifact and metadata token. A new DLL hash creates a new atlas edition; metadata tokens are not treated as permanent cross-build identities.
+- Optional source repository, source commit, and workflow-run provenance are supplied by CI.
+- Realm classification is explicit and opt-in through a separate JSON mapping. Only `Creatonia`, `Erroratia`, `Internaly`, and `Updatia` are accepted; every unclassified type remains visible and unresolved rather than being guessed into a nation.
+- The versioned manifest contract is [`fsm-api-atlas.schema.json`](fsm-api-atlas.schema.json).
+
+**Still open**
+- Complete the source-backed type-to-realm classification matrix, including contested/shared cases.
+- Add IL decoding and static method-reference edges, PE section strata, and optional matching PDB/SourceLink provenance.
+- Decide and version the deterministic spatial layout algorithm. No layout or game geometry is implied by metadata extraction alone.
 
 ### Phase 1 — static atlas proof
-- Generate a machine-readable atlas from a pinned FSM_API build.
-- Render a two-dimensional, color-coded region map with clickable type/city entries.
-- Verify every displayed location resolves to a real metadata entity in the exact pinned DLL.
-- Verify deterministic output and provenance.
+
+**Implementation now in progress**
+- CI builds the isolated cartographer against the .NET 10 SDK and runs it against the exact `FSM_API.dll` produced by that same build.
+- CI generates the manifest twice and compares the files byte-for-byte before upload.
+- CI validates artifact identity, MVID, source commit, non-empty metadata inventory, count consistency, and unique semantic IDs.
+- The generated `fsm-api-atlas` is a separate workflow artifact; it is not packed into NuGet and is not automatically deployed to Pages.
+
+**Acceptance still required**
+- Exact-head CI must pass before the extractor is considered validated.
+- Every displayed location must resolve to a real metadata entity in the pinned DLL.
+- A two-dimensional, color-coded map must be generated from this manifest before claiming a visual atlas.
 - This is the smallest proof that the concept is genuinely binary-derived.
 
 ### Phase 2 — cinematic + playable slice
@@ -145,4 +161,5 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - No fake call graph or runtime trace.
 - No new FSM_API package dependency on StoryBuilder, Renderer, Visualize, Physics, or a game engine.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization implied.
-- This is a design brief; no implementation or Pages deployment is claimed yet.
+- The metadata extractor and manifest schema are implemented as a first engineering slice; the complete cartography pipeline and visitor experience remain unimplemented.
+- No NuGet publication, merge, deployment, master change, branch deletion, or release authorization is implied.
