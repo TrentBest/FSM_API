@@ -11,6 +11,43 @@ The assembly is the atlas source. A versioned cartography pipeline inspects the 
 
 **Governing distinction:** binary evidence determines structure; StoryBuilder determines narrative meaning; the visitor-facing world is a projection, never a new authority for code facts.
 
+## The mythos grows from the engineering
+
+The world must not merely receive fantasy names after the engineering is finished. Each meaningful implementation change should leave a corresponding, explainable mark in the world's history. The story is the human interpretation of a real technical event—not a substitute for it.
+
+### The Cartographer's Wake — provisional story seed
+
+Before the Cartographer's Wake, the Four Realms were known only through inherited maps and disputed boundaries. The Binary Cartographer's first successful reading of the compiled artifact did not create the world; it revealed that the world had always been larger and more complicated than the old maps admitted.
+
+The first atlas records **66 cities** (actual TypeDefs), with **25 surveyed into the four nations** and **41 still in the Borderlands**. Those 41 are not cursed, broken, or abandoned. They are unclaimed because the evidence does not yet justify a border. The Cartographer refuses to invent a history for a place it has not understood.
+
+This gives the first visitor a meaningful mission: help the Cartographer replace inherited assumptions with verifiable knowledge. Every new classification must earn its banner. Every newly decoded relationship must earn its road. Every unresolved structure remains a real frontier, not a defect to hide.
+
+### Evidence-to-mythos ledger
+
+| Engineering fact or change | In-world consequence | Truth boundary |
+|---|---|---|
+| A new DLL hash/MVID produces a distinct atlas edition | A new **Chronicle** is struck; the world remembers which build it describes | The Chronicle is a versioned projection, not a claim that source history changed in-world |
+| 25 types have evidence-backed realm assignments; 41 remain unclassified | The Four Banners govern surveyed cities; the Borderlands remain open frontier | Nation membership follows the classification file and its evidence |
+| Base-type relationships are extracted | **Lineage roads** connect cities through ancestry | These are type inheritance relationships, not calls or travel routes |
+| Interface relationships are extracted | **Oath-bridges** connect cities that implement a shared contract | These are interface implementation relationships, not proof of runtime interaction |
+| IL call references are added in a later extractor edition | **Echo-roads** may appear where method bodies statically reference other methods | A static reference is not proof that the road was travelled at runtime |
+| Matching PDB/SourceLink data is verified, if available | **Scribe marks** can identify the source passage behind a structure | Show source locations only when the matching symbols and source mapping verify |
+| A type cannot yet be classified defensibly | Its banner remains unraised in the Borderlands | Uncertainty is represented honestly; it is not a lore-based guess |
+
+The four nations should also acquire distinct cultural interpretations of their technical responsibilities, but their histories, rulers, conflicts, canonical locations, scene IDs, and chronology belong to StoryBuilder. The table above is an FSM_API-owned set of *story seeds*, not an assertion that StoryBuilder has accepted canon.
+
+### Change-to-story rule
+
+For every substantial engineering change, record:
+1. **What changed:** exact source commit, artifact identity, schema/rule version, and validation evidence.
+2. **Why it changed:** the observed defect, newly discovered fact, limitation, or capability gap.
+3. **What the visitor sees:** the corresponding change to a city, road, border, archive, or instrument.
+4. **What the story says:** a proposed in-world explanation that StoryBuilder may accept, revise, or reject.
+5. **What remains true:** the technical limitation that the metaphor must never conceal.
+
+A visual change without a factual cause is decoration. A factual change without a visitor-facing consequence is a missed storytelling opportunity. Neither should be allowed to distort the other.
+
 ## The four nations
 
 These are the initial owner-supplied narrative regions. Their technical classification rules must be derived from the current source/assembly, not assumed from their names.
