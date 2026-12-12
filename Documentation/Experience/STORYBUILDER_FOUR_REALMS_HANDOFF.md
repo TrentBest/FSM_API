@@ -45,7 +45,7 @@ The cinematic-to-FPS handoff is a planned visitor experience, not a capability o
 
 The StoryBuilder destination register should declare:
 
-- `id`: `fsm-api-four-realms`
+- `id`: `fsm-api-behavior-laboratory`
 - `owner`: `TrentBest/FSM_API`
 - `readiness`: `partial`
 - `canonicalRoute`: `null` until an authorized deployment and independent route observation
@@ -70,7 +70,6 @@ Not yet implemented:
 - IL decoding and static method-reference graph.
 - PE section strata and matching PDB/SourceLink source mapping.
 - Expansion and review of the source-backed classification matrix beyond its conservative first 25 assignments; unresolved/shared cases remain visible rather than guessed.
-- IL decoding and a separately labelled static method-reference graph; PE section strata; matching PDB/SourceLink source mapping.
 - A cinematic, playable first-person experience and its accessible alternate exploration path. The current radial 2D atlas is not a 3D spatial world.
 - Authorized Pages deployment and independent live-route verification.
 
