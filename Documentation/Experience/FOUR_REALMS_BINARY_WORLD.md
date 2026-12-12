@@ -150,7 +150,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 **Still open**
 - Expand and review the source-backed type-to-realm classification matrix, including contested/shared cases; the first 25 explicit type rules are a deliberately conservative starting set, not a claim that every type has one exclusive responsibility.
 - Add IL decoding and static method-reference edges, PE section strata, and optional matching PDB/SourceLink provenance.
-- Decide and version the deterministic spatial layout algorithm. No layout or game geometry is implied by metadata extraction alone.
+- The deterministic 2D radial layout algorithm (version `0.1.0`) is implemented in the atlas viewer and tested for repeatability. A 3D world, playable geometry, and cinematic-to-FPS runtime are not implemented; metadata extraction alone does not provide those presentation capabilities.
 
 ### Phase 1 — static atlas proof
 
@@ -169,10 +169,10 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 **Latest exact-head validation (2026-12-12):** FSM_API `development` at [`0256ef9`](https://github.com/TrentBest/FSM_API/commit/0256ef9d16311999da94b03a8ae1f7d77da96e7b) passed .NET, Pages/DocFX, and Sith Policy workflows. The Pages job passed JavaScript/atlas tests, DocFX generation, exact assembly/cartographer rebuild, manifest generation and validation, provenance/Jazz Hands stamping, and artifact upload. The .NET job passed the solution build/test stage, isolated cartographer build, deterministic atlas generation, and documentation build. The StoryBuilder destination register was refreshed in commit [`13a33c8`](https://github.com/TrentBest/StoryBuilder/commit/13a33c8d864008e99164a148d5f3326f13966f17), pinning the FSM_API head and both repositories' validation evidence. StoryBuilder Pages validation for that register update is queued as run [#858](https://github.com/TrentBest/StoryBuilder/actions/runs/48946805712); its preceding exact-head Pages artifact and CiAi contract run [#857](https://github.com/TrentBest/StoryBuilder/actions/runs/48946518572) passed. StoryBuilder Sith Policy remains failed closed because three branches remain. FSM_API has 28 branches; no branches were deleted. These are artifact/CI results, not public deployment.
 
 **Remaining Phase 1 work**
-- Confirm the exact-head Pages run passes the new atlas asset-copy, viewer-core, generated-manifest, DocFX, provenance-stamping, and artifact-upload checks.
 - Review the 25 initial realm assignments against their source files and expand the map only when a type has a defensible primary responsibility. Keep shared and compiler-generated structures unresolved when appropriate.
 - Add IL decoding and static method-reference edges as a separately labelled relationship kind; do not conflate them with base-type/interface metadata or runtime traces.
 - Add optional matching PDB/SourceLink evidence and PE section strata in later extractor versions.
+- Preserve the current acceptance boundary: the implemented viewer is a deterministic 2D metadata inspection plate, not a 3D world or playable experience.
 
 **Acceptance boundary**
 - The current viewer is a static 2D inspection plate with an accessible type index; the cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
