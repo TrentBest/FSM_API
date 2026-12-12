@@ -1,6 +1,6 @@
 # The Four Realms — Binary-Derived FSM_API World
 
-**Status:** Phase 0 inventory contract and the first Phase 1 metadata atlas are implemented on `development`. The classified manifest and interactive 2D viewer have passed a full Pages artifact build; the final no-script accessibility polish is in a newer validation run. No cinematic-to-FPS runtime or public deployment is claimed.
+**Status:** Phase 0 inventory contract and the first Phase 1 metadata atlas are implemented on `development`. At `cd92d18586a3d701c25ab6fea87145e9f7b34f39`, the exact-head .NET workflow passed its build, tests, deterministic atlas generation, and documentation build; the exact-head Pages workflow passed JavaScript/atlas tests, DocFX generation, exact assembly/cartographer rebuild, provenance stamping, and artifact upload. The approval-gated publication job was skipped. This is validated artifact evidence, not a public deployment. No cinematic-to-FPS runtime is claimed.
 **Owning domain:** FSM_API supplies assembly facts and runtime semantics. StoryBuilder owns shared-world narrative and visitor journey. Renderer, Visualize, Physics, and host repositories retain their respective presentation, visualization, simulation, and hosting responsibilities.
 
 ## Vision
