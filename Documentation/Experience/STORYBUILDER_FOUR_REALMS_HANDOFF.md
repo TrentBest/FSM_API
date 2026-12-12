@@ -1,9 +1,9 @@
 # StoryBuilder Handoff — FSM_API Four Realms
 
-**Destination ID:** `fsm-api-four-realms`  
+**Destination ID:** `fsm-api-behavior-laboratory`  
 **Domain owner:** FSM_API  
 **Narrative owner:** StoryBuilder  
-**Status:** Partial / engineering foundation in progress  
+**Status:** Partial / static metadata-atlas slice implemented; cinematic and playable world remain future work  
 **Canonical Pages route:** Not assigned; no deployment is claimed.
 
 ## Shared authority
@@ -60,16 +60,19 @@ Implemented on FSM_API `development`:
 - Exact assembly SHA-256 and MVID capture.
 - Deterministic semantic IDs derived from the exact artifact hash and metadata token.
 - Optional source repository, source commit, and workflow-run provenance.
-- A versioned, evidence-bearing first realm classification file; absent classifications remain unresolved and stale type-name mappings fail closed.
+- A versioned, evidence-bearing first realm classification file; 25 of the current 66 TypeDefs have source-file/member-backed realm assignments, 41 remain explicitly unclassified, and stale type-name mappings fail closed.
 - A static [Four Realms Atlas viewer](four-realms-atlas.html) consumes the exact manifest, exposes the four regions plus the unclassified Borderlands, and lets visitors inspect every TypeDef and its members.
+- A deterministic 2D radial layout algorithm (version 0.1.0) positions atlas entities for the pinned manifest; the viewer includes a searchable accessible type index, metadata inspector, provenance, and no-script guidance.
+- Pages CI independently rebuilds the exact assembly and cartographer, generates the manifest consumed by the viewer, validates the viewer/core and manifest, stamps provenance, and uploads a Pages artifact.
 - A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
 
 Not yet implemented:
 - IL decoding and static method-reference graph.
 - PE section strata and matching PDB/SourceLink source mapping.
-- A source-backed classification file covering the actual assembly.
-- The deterministic spatial layout and rendered atlas.
-- The cinematic, playable FPS, accessible alternate exploration UI, and deployed Pages destination.
+- Expansion and review of the source-backed classification matrix beyond its conservative first 25 assignments; unresolved/shared cases remain visible rather than guessed.
+- IL decoding and a separately labelled static method-reference graph; PE section strata; matching PDB/SourceLink source mapping.
+- A cinematic, playable first-person experience and its accessible alternate exploration path. The current radial 2D atlas is not a 3D spatial world.
+- Authorized Pages deployment and independent live-route verification.
 
 The browser world must not be described as live, the atlas must not be described as a runtime trace, and a successful build/artifact upload must not be described as a Pages deployment.
 
