@@ -149,7 +149,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 **Still open**
 - Expand and review the source-backed type-to-realm classification matrix, including contested/shared cases; the first 25 explicit type rules are a deliberately conservative starting set, not a claim that every type has one exclusive responsibility.
-- Decode static method-reference operands from IL (including `InlineMethod` and method-valued `InlineTok` operands); expose PE section headers as artifact-specific strata. Matching PDB/SourceLink provenance remains future work.
+- The extractor decodes static method-reference operands from IL (including `InlineMethod` and method-valued `InlineTok` operands) and emits PE section headers as artifact-specific strata. The visitor Atlas now renders those section records with distinct RVA and raw-file-offset ranges. Matching PDB/SourceLink provenance remains future work.
 - The deterministic 2D radial layout algorithm (version `0.1.0`) is implemented in the atlas viewer and tested for repeatability. A 3D world, playable geometry, and cinematic-to-FPS runtime are not implemented; metadata extraction alone does not provide those presentation capabilities.
 
 ### Phase 1 — static atlas proof
@@ -159,7 +159,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - The first evidence-bearing rule set classifies 25 types: Creatonia 6, Erroratia 3, Internaly 3, and Updatia 13. The remaining 41 stay in the Borderlands as unclassified.
 - The verified edition pins assembly version `1.0.13.0`, MVID `e1ee492e-37b7-4a47-a22b-e6660095ab7a`, SHA-256 `c0f67c71d3cb9b33ff93a0429e3b435963b05f8721f0a8c6fc3fdefa854553ff`, source commit `583c8b74c002cd3279c609ff9c1a074c829e95e8`, and workflow run [#48486078013](https://github.com/TrentBest/FSM_API/actions/runs/48486078013).
 - The first interactive plate is [The Four Realms Atlas](four-realms-atlas.html). Its layout algorithm (`0.1.0`) is deterministic for the pinned manifest; it shows the four nations, the unclassified Borderlands, an accessible searchable type index, and an inspector for exact metadata identity and members.
-- Map lines are restricted to resolved base-type and interface metadata relationships. No IL call graph or runtime execution is implied.
+- Map lines distinguish resolved base-type relationships, interface implementation, and statically decoded IL method references. Static IL edges are labelled as references, not runtime execution; unresolved/external targets remain in the manifest and are not drawn as local city-to-city roads.
 - The Pages workflow independently builds the exact assembly, generates the manifest into the Pages artifact, and validates the viewer and generated manifest through the same tested core. The main homepage now links directly to the atlas.
 
 **Exact-head engineering evidence**
@@ -171,11 +171,11 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 **Remaining Phase 1 work**
 - Review the 25 initial realm assignments against their source files and expand the map only when a type has a defensible primary responsibility. Keep shared and compiler-generated structures unresolved when appropriate.
 - Extend IL decoding coverage and diagnostics with focused fixtures; keep static method-reference edges separately labelled and distinct from base-type/interface metadata or runtime traces. PE section headers are now emitted as artifact-specific strata; matching PDB/SourceLink remains future work.
-- Add optional matching PDB/SourceLink evidence and PE section strata in later extractor versions.
+- Add optional matching PDB/SourceLink evidence only after the PDB identity and SourceLink mapping are verified against the exact assembly edition.
 - Preserve the current acceptance boundary: the implemented viewer is a deterministic 2D metadata inspection plate, not a 3D world or playable experience.
 
 **Acceptance boundary**
-- The current viewer is a static 2D inspection plate with an accessible type index; the cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
+- The current viewer is a static 2D inspection plate with an accessible type index, metadata inspector, static relationship layers, and an artifact-grounded PE section strata inspector. The cinematic, playable FPS, and accessible non-FPS exploration experience remain later work.
 - A successful Pages artifact build is not deployment, and no public route is claimed.
 
 ### Phase 2 — cinematic + playable slice
@@ -210,5 +210,5 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - No fake call graph or runtime trace.
 - No new FSM_API package dependency on StoryBuilder, Renderer, Visualize, Physics, or a game engine.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization implied.
-- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, static IL method-reference extraction, PE section-header strata, and Pages artifact integration are implemented as an engineering slice; matching PDB/SourceLink cartography and the playable visitor experience remain unimplemented.
+- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, static IL method-reference extraction, PE section-header extraction and visitor inspector, and Pages artifact integration are implemented as an engineering slice; matching PDB/SourceLink cartography and the playable visitor experience remain unimplemented.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization is implied.
