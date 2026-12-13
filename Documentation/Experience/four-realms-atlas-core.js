@@ -91,8 +91,7 @@
                 !Number.isInteger(section.relativeVirtualAddress) || section.relativeVirtualAddress < 0 ||
                 !Number.isInteger(section.virtualSize) || section.virtualSize < 0 ||
                 !Number.isInteger(section.rawDataPointer) || section.rawDataPointer < 0 ||
-                !Number.isInteger(section.rawDataSize) || section.rawDataSize < 0 ||
-                typeof section.characteristics !== "string") {
+                !Number.isInteger(section.rawDataSize) || section.rawDataSize < 0) {
                 throw new Error("PE section evidence is malformed.");
             }
         }
