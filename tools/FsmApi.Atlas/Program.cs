@@ -127,8 +127,7 @@ var peSections = peReader.PEHeaders.SectionHeaders
         section.VirtualAddress,
         section.VirtualSize,
         section.PointerToRawData,
-        section.SizeOfRawData,
-        section.Characteristics.ToString()))
+        section.SizeOfRawData))
     .OrderBy(section => section.RelativeVirtualAddress)
     .ThenBy(section => section.Name, StringComparer.Ordinal)
     .ToArray();
@@ -202,6 +201,11 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
 
     var body = peReader.GetMethodBody(method.RelativeVirtualAddress);
     var il = body.GetILBytes();
+    if (il is null)
+    {
+        throw new InvalidDataException($"Method body for token 0x{MetadataTokens.GetToken(methodHandle):X8} has no readable IL byte stream.");
+    }
+
     var references = new List<MethodReferenceRecord>();
     var opCodes = GetOpCodesByValue();
     var offset = 0;
@@ -277,7 +281,7 @@ static IReadOnlyDictionary<ushort, OpCode> GetOpCodesByValue() =>
         .GroupBy(opcode => unchecked((ushort)opcode.Value))
         .ToDictionary(group => group.Key, group => group.First());
 
-static int GetOperandSize(OperandType operandType, System.Collections.Immutable.ImmutableArray<byte> il, int offset, MethodDefinitionHandle methodHandle)
+static int GetOperandSize(OperandType operandType, byte[] il, int offset, MethodDefinitionHandle methodHandle)
 {
     return operandType switch
     {
@@ -467,6 +471,6 @@ sealed record TypeRecord(
     IReadOnlyList<MemberRecord> Methods);
 sealed record MemberRecord(int MetadataToken, string Name, string Attributes, string SignatureSha256, int? RelativeVirtualAddress);
 sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, int? ResolvedMethodDefinitionToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);
-sealed record PeSectionRecord(string Name, int RelativeVirtualAddress, int VirtualSize, int RawDataPointer, int RawDataSize, string Characteristics);
+sealed record PeSectionRecord(string Name, int RelativeVirtualAddress, int VirtualSize, int RawDataPointer, int RawDataSize);
 sealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
 sealed record ClassificationInput(string Realm, string[] Evidence);
