@@ -121,6 +121,18 @@ var methodReferences = metadata.MethodDefinitions
     .ThenBy(reference => reference.TargetMetadataToken)
     .ToArray();
 
+var peSections = peReader.PEHeaders.SectionHeaders
+    .Select(section => new PeSectionRecord(
+        section.Name,
+        section.VirtualAddress,
+        section.VirtualSize,
+        section.PointerToRawData,
+        section.SizeOfRawData,
+        section.Characteristics.ToString()))
+    .OrderBy(section => section.RelativeVirtualAddress)
+    .ThenBy(section => section.Name, StringComparer.Ordinal)
+    .ToArray();
+
 var assemblyReferences = metadata.AssemblyReferences
     .Select(handle =>
     {
@@ -154,7 +166,8 @@ var manifest = new AtlasManifest(
         types.Sum(type => type.Methods.Count)),
     types,
     methodReferences,
-    assemblyReferences);
+    assemblyReferences,
+    peSections);
 
 var jsonOptions = new JsonSerializerOptions
 {
@@ -212,11 +225,20 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
             throw new InvalidDataException($"Unknown IL opcode 0x{value:X4} in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
         }
 
-        if (opcode.OperandType == OperandType.InlineMethod)
+        if (opcode.OperandType is OperandType.InlineMethod or OperandType.InlineTok)
         {
             EnsureRemaining(il.Length, offset, 4, methodHandle);
             var targetToken = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset, 4));
             var targetHandle = MetadataTokens.EntityHandle(targetToken);
+            if (targetHandle.Kind is not (HandleKind.MethodDefinition or HandleKind.MemberReference or HandleKind.MethodSpecification))
+            {
+                if (opcode.OperandType == OperandType.InlineMethod)
+                {
+                    throw new InvalidDataException($"IL opcode '{opcode.Name}' in method 0x{MetadataTokens.GetToken(methodHandle):X8} references non-method metadata token 0x{targetToken:X8}.");
+                }
+            }
+            else
+            {
             var targetName = GetMethodReferenceName(metadata, targetHandle);
             int? resolvedMethodDefinitionToken = GetResolvedMethodDefinitionToken(metadata, targetHandle);
             int? targetParentToken = GetMethodReferenceParentToken(metadata, targetHandle);
@@ -237,6 +259,7 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
                 },
                 targetName,
                 targetParentToken));
+            }
         }
 
         var operandSize = GetOperandSize(opcode.OperandType, il, offset, methodHandle);
@@ -414,7 +437,8 @@ sealed record AtlasManifest(
     SummaryRecord Summary,
     IReadOnlyList<TypeRecord> Types,
     IReadOnlyList<MethodReferenceRecord> MethodReferences,
-    IReadOnlyList<AssemblyReferenceRecord> AssemblyReferences);
+    IReadOnlyList<AssemblyReferenceRecord> AssemblyReferences,
+    IReadOnlyList<PeSectionRecord> PeSections);
 
 sealed record ArtifactRecord(
     string FileName,
@@ -442,5 +466,6 @@ sealed record TypeRecord(
     IReadOnlyList<MemberRecord> Fields,
     IReadOnlyList<MemberRecord> Methods);
 sealed record MemberRecord(int MetadataToken, string Name, string Attributes, string SignatureSha256, int? RelativeVirtualAddress);
-sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, int? ResolvedMethodDefinitionToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
+sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, int? ResolvedMethodDefinitionToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);
+sealed record PeSectionRecord(string Name, int RelativeVirtualAddress, int VirtualSize, int RawDataPointer, int RawDataSize, string Characteristics);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
 sealed record ClassificationInput(string Realm, string[] Evidence);
