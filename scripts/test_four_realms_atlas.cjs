@@ -17,8 +17,9 @@ const manifest = {
         methodCount: 2
     },
     methodReferences: [
-        { sourceMethodMetadataToken: 100663298, ilOffset: 4, targetMetadataToken: 100663297, targetHandleKind: "MethodDefinition", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null },
-        { sourceMethodMetadataToken: 100663298, ilOffset: 9, targetMetadataToken: 16777217, targetHandleKind: "MemberReference", opCode: "callvirt", relationshipKind: "static-call", targetName: "ToString", targetParentMetadataToken: 16777218 }
+        { sourceMethodMetadataToken: 100663298, ilOffset: 4, targetMetadataToken: 100663297, resolvedMethodDefinitionToken: 100663297, targetHandleKind: "MethodDefinition", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null },
+        { sourceMethodMetadataToken: 100663298, ilOffset: 9, targetMetadataToken: 16777217, resolvedMethodDefinitionToken: null, targetHandleKind: "MemberReference", opCode: "callvirt", relationshipKind: "static-call", targetName: "ToString", targetParentMetadataToken: 16777218 },
+        { sourceMethodMetadataToken: 100663298, ilOffset: 14, targetMetadataToken: 452984833, resolvedMethodDefinitionToken: 100663297, targetHandleKind: "MethodSpecification", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null }
     ],
     types: [
         {
@@ -59,7 +60,8 @@ for (const point of firstLayout.values()) {
 }
 
 assert.deepEqual(atlas.resolveMethodReferences(manifest.types, manifest.methodReferences), [
-    { from: "b".repeat(64), to: "b".repeat(64), kind: "static-call" }
+    { from: "b".repeat(64), to: "a".repeat(64), kind: "static-call" },
+    { from: "b".repeat(64), to: "a".repeat(64), kind: "static-call" }
 ]);
 
 assert.deepEqual(atlas.resolveRelationships(manifest.types), [
