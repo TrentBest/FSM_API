@@ -101,6 +101,7 @@ assert.throws(() => atlas.validateManifest(invalidIl), /Static IL method-referen
 if (process.argv[2]) {
     const builtManifest = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
     assert.equal(atlas.validateManifest(builtManifest), true);
+    assert.ok(builtManifest.methodReferences.length > 0, "The compiled assembly should expose decoded IL method-reference evidence.");
     const summary = atlas.summarizeManifest(builtManifest);
     assert.equal(summary.classifiedTypeCount + summary.unclassifiedTypeCount, summary.typeCount);
     console.log("Built atlas verified:", summary.typeCount, "types;", summary.classifiedTypeCount, "classified;", summary.unclassifiedTypeCount, "unclassified.");
