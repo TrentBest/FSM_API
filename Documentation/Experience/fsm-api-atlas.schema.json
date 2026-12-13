@@ -188,8 +188,7 @@
           "relativeVirtualAddress",
           "virtualSize",
           "rawDataPointer",
-          "rawDataSize",
-          "characteristics"
+          "rawDataSize"
         ],
         "properties": {
           "name": {
@@ -211,9 +210,6 @@
           "rawDataSize": {
             "type": "integer",
             "minimum": 0
-          },
-          "characteristics": {
-            "type": "string"
           }
         }
       }
