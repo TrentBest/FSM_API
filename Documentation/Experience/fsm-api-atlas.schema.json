@@ -345,6 +345,7 @@
         "sourceMethodMetadataToken",
         "ilOffset",
         "targetMetadataToken",
+        "resolvedMethodDefinitionToken",
         "targetHandleKind",
         "opCode",
         "relationshipKind",
@@ -362,6 +363,13 @@
         },
         "targetMetadataToken": {
           "type": "integer",
+          "minimum": 1
+        },
+        "resolvedMethodDefinitionToken": {
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 1
         },
         "targetHandleKind": {
