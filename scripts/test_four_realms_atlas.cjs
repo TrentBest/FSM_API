@@ -51,6 +51,15 @@ const manifest = {
 };
 
 assert.equal(atlas.validateManifest(manifest), true);
+assert.deepEqual(atlas.summarizePeSections(manifest.peSections), [{
+    name: ".text",
+    relativeVirtualAddress: 8192,
+    virtualSize: 4096,
+    virtualEndExclusive: 12288,
+    rawDataPointer: 1024,
+    rawDataSize: 4096,
+    rawDataEndExclusive: 5120
+}]);
 
 const invalidSection = structuredClone(manifest);
 invalidSection.peSections[0].rawDataPointer = -1;
@@ -101,6 +110,11 @@ assert.throws(() => atlas.validateManifest(inconsistent), /does not reconcile/);
 const invalidIl = structuredClone(manifest);
 invalidIl.methodReferences[0].sourceMethodMetadataToken = 123;
 assert.throws(() => atlas.validateManifest(invalidIl), /Static IL method-reference evidence/);
+
+const atlasHtml = fs.readFileSync("Documentation/Experience/four-realms-atlas.html", "utf8");
+const atlasScript = fs.readFileSync("Documentation/Experience/four-realms-atlas.js", "utf8");
+assert.match(atlasHtml, /id="pe-section-list"/, "The visitor page should expose the PE strata inspector.");
+assert.match(atlasScript, /renderPeSections\(\)/, "The visitor script should render extracted PE section records.");
 
 if (process.argv[2]) {
     const builtManifest = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
