@@ -60,8 +60,7 @@ for (const point of firstLayout.values()) {
 }
 
 assert.deepEqual(atlas.resolveMethodReferences(manifest.types, manifest.methodReferences), [
-    { from: "b".repeat(64), to: "a".repeat(64), kind: "static-call" },
-    { from: "b".repeat(64), to: "a".repeat(64), kind: "static-call" }
+    { from: "b".repeat(64), to: "a".repeat(64), kind: "static-call", referenceCount: 2 }
 ]);
 
 assert.deepEqual(atlas.resolveRelationships(manifest.types), [
