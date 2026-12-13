@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-const string extractorVersion = "0.2.0";
+const string extractorVersion = "0.3.0";
 var arguments = ParseArguments(args);
 if (!arguments.TryGetValue("assembly", out var assemblyPath) || !File.Exists(assemblyPath))
 {
