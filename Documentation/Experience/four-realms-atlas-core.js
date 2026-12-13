@@ -164,14 +164,18 @@
             for (const method of type.methods) ownerByMethodToken.set(method.metadataToken, type.semanticId);
         }
 
-        const edges = [];
+        const edges = new Map();
         for (const reference of references) {
             if (reference.resolvedMethodDefinitionToken === null) continue;
             const from = ownerByMethodToken.get(reference.sourceMethodMetadataToken);
             const to = ownerByMethodToken.get(reference.resolvedMethodDefinitionToken);
-            if (from && to) edges.push({ from, to, kind: reference.relationshipKind });
+            if (!from || !to) continue;
+            const key = from + ":" + to + ":" + reference.relationshipKind;
+            const existing = edges.get(key);
+            if (existing) existing.referenceCount += 1;
+            else edges.set(key, { from, to, kind: reference.relationshipKind, referenceCount: 1 });
         }
-        return edges.sort((left, right) =>
+        return [...edges.values()].sort((left, right) =>
             compareOrdinal(left.from, right.from) ||
             compareOrdinal(left.to, right.to) ||
             compareOrdinal(left.kind, right.kind));
