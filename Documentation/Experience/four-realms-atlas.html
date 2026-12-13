@@ -13,7 +13,7 @@
     <a class="back-link" href="../../index.html">FSM_API <span>/</span> Documentation</a>
     <p class="overline">A binary-derived cartography experiment</p>
     <h1>The Four Realms</h1>
-    <p class="lede">A world shaped by the compiled assembly itself. Every city is a real metadata type; every displayed road is a real base-type or interface relationship.</p>
+    <p class="lede">A world shaped by the compiled assembly itself. Every city is a real metadata type. Roads distinguish inheritance, interface implementation, and statically decoded IL method references.</p>
     <div class="masthead-note"><span class="signal"></span> STATIC METADATA ATLAS <span class="separator">·</span> NOT A RUNTIME TRACE</div>
   </header>
 
@@ -40,7 +40,7 @@
       <section class="map-panel" aria-label="Four realms map">
         <svg id="atlas-map" viewBox="0 0 1200 800" role="group" aria-labelledby="map-title map-description">
           <title id="map-title">The Four Realms metadata atlas</title>
-          <desc id="map-description">Four classified regions surround an observatory of unresolved types. Lines show only extracted base-type and interface metadata relationships.</desc>
+          <desc id="map-description">Four classified regions surround an observatory of unresolved types. Lines show extracted base-type, interface, and static IL method-reference relationships; none imply runtime execution.</desc>
           <defs>
             <radialGradient id="map-glow"><stop offset="0" stop-color="#d9c18b" stop-opacity=".12"/><stop offset="1" stop-color="#d9c18b" stop-opacity="0"/></radialGradient>
             <linearGradient id="river-glow" x1="0" x2="1"><stop offset="0" stop-color="#79b8c8" stop-opacity=".08"/><stop offset=".5" stop-color="#79b8c8" stop-opacity=".55"/><stop offset="1" stop-color="#79b8c8" stop-opacity=".08"/></linearGradient>
@@ -53,7 +53,7 @@
           <g id="map-label-layer"></g>
         </svg>
         <div class="map-legend" id="map-legend" aria-label="Realm legend"></div>
-        <p class="map-footnote">The layout is deterministic for this atlas edition and layout version. Lines represent base-type or interface metadata only; they do not represent method calls or observed execution.</p>
+        <p class="map-footnote">The layout is deterministic for this atlas edition and layout version. Line styles distinguish base-type, interface, and static IL references. IL edges are decoded from method bodies, not observed runtime execution; external targets remain in the manifest but are not drawn as local city-to-city roads.</p>
       </section>
 
       <aside class="inspector" aria-labelledby="inspector-heading">
