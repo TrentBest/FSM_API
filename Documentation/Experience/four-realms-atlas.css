@@ -230,6 +230,7 @@ h1 {
   opacity: .72;
 }
 .edge.implements { stroke-dasharray: 2 4; stroke: rgba(165, 190, 202, .42); }
+.edge.static-reference { stroke-dasharray: 7 4; stroke: rgba(228, 185, 104, .56); stroke-width: 1.15; }
 .node { cursor: pointer; outline: none; }
 .node circle {
   stroke: rgba(245, 237, 219, .8);
