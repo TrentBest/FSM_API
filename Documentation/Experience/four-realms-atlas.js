@@ -123,13 +123,14 @@
             const from = positions.get(edge.from);
             const to = positions.get(edge.to);
             if (!from || !to) continue;
-            svgElement("line", {
+            const road = svgElement("line", {
                 x1: from.x,
                 y1: from.y,
                 x2: to.x,
                 y2: to.y,
                 class: "edge static-reference"
             }, layer);
+            svgElement("title", {}, road).textContent = edge.referenceCount + " static IL method reference(s)";
         }
     }
 
