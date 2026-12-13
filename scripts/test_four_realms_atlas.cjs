@@ -16,7 +16,7 @@ const manifest = {
         fieldCount: 1,
         methodCount: 2
     },
-    peSections: [{ name: ".text", relativeVirtualAddress: 8192, virtualSize: 4096, rawDataPointer: 1024, rawDataSize: 4096, characteristics: "MemExecute, MemRead" }],
+    peSections: [{ name: ".text", relativeVirtualAddress: 8192, virtualSize: 4096, rawDataPointer: 1024, rawDataSize: 4096 }],
     methodReferences: [
         { sourceMethodMetadataToken: 100663298, ilOffset: 4, targetMetadataToken: 100663297, resolvedMethodDefinitionToken: 100663297, targetHandleKind: "MethodDefinition", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null },
         { sourceMethodMetadataToken: 100663298, ilOffset: 9, targetMetadataToken: 16777217, resolvedMethodDefinitionToken: null, targetHandleKind: "MemberReference", opCode: "callvirt", relationshipKind: "static-call", targetName: "ToString", targetParentMetadataToken: 16777218 },
