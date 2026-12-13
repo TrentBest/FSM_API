@@ -16,6 +16,10 @@ const manifest = {
         fieldCount: 1,
         methodCount: 2
     },
+    methodReferences: [
+        { sourceMethodMetadataToken: 100663298, ilOffset: 4, targetMetadataToken: 100663297, targetHandleKind: "MethodDefinition", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null },
+        { sourceMethodMetadataToken: 100663298, ilOffset: 9, targetMetadataToken: 16777217, targetHandleKind: "MemberReference", opCode: "callvirt", relationshipKind: "static-call", targetName: "ToString", targetParentMetadataToken: 16777218 }
+    ],
     types: [
         {
             semanticId: "a".repeat(64),
@@ -54,6 +58,10 @@ for (const point of firstLayout.values()) {
     assert.ok(Number.isFinite(point.x) && Number.isFinite(point.y));
 }
 
+assert.deepEqual(atlas.resolveMethodReferences(manifest.types, manifest.methodReferences), [
+    { from: "b".repeat(64), to: "b".repeat(64), kind: "static-call" }
+]);
+
 assert.deepEqual(atlas.resolveRelationships(manifest.types), [
     { from: "b".repeat(64), to: "a".repeat(64), kind: "base-type" },
     { from: "b".repeat(64), to: "a".repeat(64), kind: "implements" }
@@ -83,6 +91,10 @@ assert.throws(() => atlas.validateManifest(duplicate), /unique/);
 const inconsistent = structuredClone(manifest);
 inconsistent.summary.methodCount = 99;
 assert.throws(() => atlas.validateManifest(inconsistent), /does not reconcile/);
+
+const invalidIl = structuredClone(manifest);
+invalidIl.methodReferences[0].sourceMethodMetadataToken = 123;
+assert.throws(() => atlas.validateManifest(invalidIl), /Static IL method-reference evidence/);
 
 if (process.argv[2]) {
     const builtManifest = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
