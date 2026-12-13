@@ -239,7 +239,9 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
                 targetParentToken));
         }
 
-        offset += GetOperandSize(opcode.OperandType, il, offset, methodHandle);
+        var operandSize = GetOperandSize(opcode.OperandType, il, offset, methodHandle);
+        EnsureRemaining(il.Length, offset, operandSize, methodHandle);
+        offset += operandSize;
     }
 
     return references;
