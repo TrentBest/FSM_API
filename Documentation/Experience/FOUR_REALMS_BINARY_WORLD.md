@@ -31,7 +31,7 @@ This gives the first visitor a meaningful mission: help the Cartographer replace
 | 25 types have evidence-backed realm assignments; 41 remain unclassified | The Four Banners govern surveyed cities; the Borderlands remain open frontier | Nation membership follows the classification file and its evidence |
 | Base-type relationships are extracted | **Lineage roads** connect cities through ancestry | These are type inheritance relationships, not calls or travel routes |
 | Interface relationships are extracted | **Oath-bridges** connect cities that implement a shared contract | These are interface implementation relationships, not proof of runtime interaction |
-| IL call references are added in a later extractor edition | **Echo-roads** may appear where method bodies statically reference other methods | A static reference is not proof that the road was travelled at runtime |
+| IL call references are decoded in extractor `0.2.0` | **Echo-roads** may appear where method bodies statically reference other methods | A static reference is not proof that the road was travelled at runtime |
 | Matching PDB/SourceLink data is verified, if available | **Scribe marks** can identify the source passage behind a structure | Show source locations only when the matching symbols and source mapping verify |
 | A type cannot yet be classified defensibly | Its banner remains unraised in the Borderlands | Uncertainty is represented honestly; it is not a lore-based guess |
 
@@ -210,5 +210,5 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - No fake call graph or runtime trace.
 - No new FSM_API package dependency on StoryBuilder, Renderer, Visualize, Physics, or a game engine.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization implied.
-- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, and Pages artifact integration are implemented as a first engineering slice; IL/PDB cartography and the playable visitor experience remain unimplemented.
+- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, static IL method-reference extraction, and Pages artifact integration are implemented as an engineering slice; PE section/PDB cartography and the playable visitor experience remain unimplemented.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization is implied.
