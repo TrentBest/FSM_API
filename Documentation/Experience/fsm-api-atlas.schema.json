@@ -376,7 +376,8 @@
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Null means the metadata method has no IL body (for example, an abstract, runtime-provided, or extern method); a non-null value is the method body's RVA."
         }
       }
     },
