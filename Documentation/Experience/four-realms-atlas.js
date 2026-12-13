@@ -268,6 +268,40 @@
         }
     }
 
+    function renderPeSections() {
+        const target = byId("pe-section-list");
+        target.replaceChildren();
+        const sections = core.summarizePeSections(manifest.peSections);
+        if (sections.length === 0) {
+            target.appendChild(htmlElement("li", "pe-section-empty", "No PE section headers were recorded."));
+            return;
+        }
+
+        for (const section of sections) {
+            const item = htmlElement("li", "pe-section");
+            const heading = htmlElement("div", "pe-section-title");
+            heading.append(
+                htmlElement("strong", "", section.name),
+                htmlElement("span", "", "RVA " + formatToken(section.relativeVirtualAddress) +
+                    " – " + formatToken(section.virtualEndExclusive))
+            );
+            const details = htmlElement("dl", "pe-section-details");
+            for (const [label, value] of [
+                ["Virtual size", section.virtualSize],
+                ["Raw file offset", formatToken(section.rawDataPointer)],
+                ["Raw data size", section.rawDataSize],
+                ["Raw file end", formatToken(section.rawDataEndExclusive)]
+            ]) {
+                details.append(
+                    htmlElement("dt", "", label),
+                    htmlElement("dd", "", typeof value === "number" ? value.toLocaleString("en-US") + " bytes" : value)
+                );
+            }
+            item.append(heading, details);
+            target.appendChild(item);
+        }
+    }
+
     function populateProvenance(summary) {
         byId("assembly-name").textContent = manifest.artifact.assemblyName;
         byId("assembly-version").textContent = manifest.artifact.assemblyVersion;
@@ -299,6 +333,7 @@
         drawRelationships();
         drawNodes();
         renderLegend(summary);
+        renderPeSections();
         renderIndex("");
         byId("type-search").addEventListener("input", event => renderIndex(event.target.value));
 
