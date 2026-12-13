@@ -249,7 +249,8 @@ static IReadOnlyDictionary<ushort, OpCode> GetOpCodesByValue() =>
     typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(field => field.FieldType == typeof(OpCode))
         .Select(field => (OpCode)field.GetValue(null)!)
-        .ToDictionary(opcode => unchecked((ushort)opcode.Value));
+        .GroupBy(opcode => unchecked((ushort)opcode.Value))
+        .ToDictionary(group => group.Key, group => group.First());
 
 static int GetOperandSize(OperandType operandType, System.Collections.Immutable.ImmutableArray<byte> il, int offset, MethodDefinitionHandle methodHandle)
 {
