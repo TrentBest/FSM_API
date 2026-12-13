@@ -117,6 +117,20 @@
                 class: "edge " + (edge.kind === "implements" ? "implements" : "base-type")
             }, layer);
         }
+
+        const methodEdges = core.resolveMethodReferences(manifest.types, manifest.methodReferences);
+        for (const edge of methodEdges) {
+            const from = positions.get(edge.from);
+            const to = positions.get(edge.to);
+            if (!from || !to) continue;
+            svgElement("line", {
+                x1: from.x,
+                y1: from.y,
+                x2: to.x,
+                y2: to.y,
+                class: "edge static-reference"
+            }, layer);
+        }
     }
 
     function drawNodes() {
@@ -293,7 +307,8 @@
         setStatus(
             summary.typeCount + " types mapped · " + summary.classifiedTypeCount +
             " assigned by explicit evidence · " + summary.unclassifiedTypeCount +
-            " retained in the Borderlands · source " + source.slice(0, 12) + runLabel
+            " retained in the Borderlands · " + manifest.methodReferences.length +
+            " static IL references (not runtime traces) · source " + source.slice(0, 12) + runLabel
         );
 
         const firstPlaced = manifest.types.find(type => type.classificationStatus === "classified") || manifest.types[0];
