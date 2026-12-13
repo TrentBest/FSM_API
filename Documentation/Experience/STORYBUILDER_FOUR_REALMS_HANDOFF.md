@@ -3,7 +3,7 @@
 **Destination ID:** `fsm-api-behavior-laboratory`  
 **Domain owner:** FSM_API  
 **Narrative owner:** StoryBuilder  
-**Status:** Partial / static metadata-atlas slice implemented; cinematic and playable world remain future work  
+**Status:** Partial / static metadata-atlas slice implemented; cinematic and playable world remain future work. Exact-head validation for FSM_API `development` `62f9938724a3ebee90bcccc94d5c508142f85261` passed .NET [#49181175934](https://github.com/TrentBest/FSM_API/actions/runs/49181175934), Pages/DocFX [#49181176091](https://github.com/TrentBest/FSM_API/actions/runs/49181176091), and Sith Policy [#49181175811](https://github.com/TrentBest/FSM_API/actions/runs/49181175811). The Pages artifact was uploaded; no public deployment is claimed.  
 **Canonical Pages route:** Not assigned; no deployment is claimed.
 
 ## Shared authority
