@@ -239,26 +239,26 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
             }
             else
             {
-            var targetName = GetMethodReferenceName(metadata, targetHandle);
-            int? resolvedMethodDefinitionToken = GetResolvedMethodDefinitionToken(metadata, targetHandle);
-            int? targetParentToken = GetMethodReferenceParentToken(metadata, targetHandle);
+                var targetName = GetMethodReferenceName(metadata, targetHandle);
+                int? resolvedMethodDefinitionToken = GetResolvedMethodDefinitionToken(metadata, targetHandle);
+                int? targetParentToken = GetMethodReferenceParentToken(metadata, targetHandle);
 
-            references.Add(new MethodReferenceRecord(
-                MetadataTokens.GetToken(methodHandle),
-                instructionOffset,
-                targetToken,
-                resolvedMethodDefinitionToken,
-                targetHandle.Kind.ToString(),
-                opcode.Name ?? "unknown",
-                opcode.Name switch
-                {
-                    "call" or "callvirt" or "newobj" => "static-call",
-                    "ldftn" or "ldvirtftn" => "static-function-pointer",
-                    "jmp" => "static-jump",
-                    _ => "static-method-reference"
-                },
-                targetName,
-                targetParentToken));
+                references.Add(new MethodReferenceRecord(
+                    MetadataTokens.GetToken(methodHandle),
+                    instructionOffset,
+                    targetToken,
+                    resolvedMethodDefinitionToken,
+                    targetHandle.Kind.ToString(),
+                    opcode.Name ?? "unknown",
+                    opcode.Name switch
+                    {
+                        "call" or "callvirt" or "newobj" => "static-call",
+                        "ldftn" or "ldvirtftn" => "static-function-pointer",
+                        "jmp" => "static-jump",
+                        _ => "static-method-reference"
+                    },
+                    targetName,
+                    targetParentToken));
             }
         }
 
@@ -467,5 +467,6 @@ sealed record TypeRecord(
     IReadOnlyList<MemberRecord> Methods);
 sealed record MemberRecord(int MetadataToken, string Name, string Attributes, string SignatureSha256, int? RelativeVirtualAddress);
 sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, int? ResolvedMethodDefinitionToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);
-sealed record PeSectionRecord(string Name, int RelativeVirtualAddress, int VirtualSize, int RawDataPointer, int RawDataSize, string Characteristics);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
+sealed record PeSectionRecord(string Name, int RelativeVirtualAddress, int VirtualSize, int RawDataPointer, int RawDataSize, string Characteristics);
+sealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
 sealed record ClassificationInput(string Realm, string[] Evidence);
