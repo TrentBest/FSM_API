@@ -220,12 +220,25 @@
             compareOrdinal(left.kind, right.kind));
     }
 
+    function summarizePeSections(sections) {
+        return sections.map(section => ({
+            name: section.name,
+            relativeVirtualAddress: section.relativeVirtualAddress,
+            virtualSize: section.virtualSize,
+            virtualEndExclusive: section.relativeVirtualAddress + section.virtualSize,
+            rawDataPointer: section.rawDataPointer,
+            rawDataSize: section.rawDataSize,
+            rawDataEndExclusive: section.rawDataPointer + section.rawDataSize
+        }));
+    }
+
     return Object.freeze({
         REALMS,
         validateManifest,
         summarizeManifest,
         computeLayout,
         resolveRelationships,
-        resolveMethodReferences
+        resolveMethodReferences,
+        summarizePeSections
     });
 });
