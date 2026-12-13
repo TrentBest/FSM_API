@@ -65,6 +65,7 @@ Implemented on FSM_API `development`:
 - Optional source repository, source commit, and workflow-run provenance.
 - A versioned, evidence-bearing first realm classification file; 25 of the current 66 TypeDefs have source-file/member-backed realm assignments, 41 remain explicitly unclassified, and stale type-name mappings fail closed.
 - A static [Four Realms Atlas viewer](four-realms-atlas.html) consumes the exact manifest, exposes the four regions plus the unclassified Borderlands, and lets visitors inspect every TypeDef and its members.
+- An artifact-grounded PE section strata inspector renders each extracted section name, RVA interval, virtual size, raw-file pointer, and raw-data size. RVA space and raw-file offsets are explicitly distinguished; these are PE layout facts, not semantic terrain or execution traces.
 - A deterministic 2D radial layout algorithm (version 0.1.0) positions atlas entities for the pinned manifest; the viewer includes a searchable accessible type index, metadata inspector, provenance, and no-script guidance.
 - Pages CI independently rebuilds the exact assembly and cartographer, generates the manifest consumed by the viewer, validates the viewer/core and manifest (including PE section evidence), stamps provenance, and uploads a Pages artifact.
 - A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
