@@ -36,7 +36,7 @@
             !manifest.artifact.mvid || !manifest.artifact.sourceCommit) {
             throw new Error("Atlas artifact provenance is incomplete.");
         }
-        if (!Array.isArray(manifest.types) || !Array.isArray(manifest.methodReferences) || !manifest.summary) {
+        if (!Array.isArray(manifest.types) || !Array.isArray(manifest.methodReferences) || !Array.isArray(manifest.peSections) || !manifest.summary) {
             throw new Error("Atlas type inventory or summary is missing.");
         }
 
@@ -83,6 +83,17 @@
                 unclassified += 1;
             } else {
                 throw new Error("Unknown atlas classification status.");
+            }
+        }
+
+        for (const section of manifest.peSections) {
+            if (typeof section.name !== "string" || !section.name ||
+                !Number.isInteger(section.relativeVirtualAddress) || section.relativeVirtualAddress < 0 ||
+                !Number.isInteger(section.virtualSize) || section.virtualSize < 0 ||
+                !Number.isInteger(section.rawDataPointer) || section.rawDataPointer < 0 ||
+                !Number.isInteger(section.rawDataSize) || section.rawDataSize < 0 ||
+                typeof section.characteristics !== "string") {
+                throw new Error("PE section evidence is malformed.");
             }
         }
 
