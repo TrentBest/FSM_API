@@ -37,7 +37,7 @@ The cinematic-to-FPS handoff is a planned visitor experience, not a capability o
 - Preserve `metadataToken` as an artifact-local locator only. Never treat it as a durable identity across builds.
 - Preserve `classificationStatus`, `realm`, and `classificationEvidence`. Unclassified types remain visible in the Observatory and must not be silently assigned.
 - Treat base-type and interface metadata tokens as metadata relationships. Do not label them as runtime calls.
-- Later IL-derived call references must carry a relationship kind and provenance and must be labelled static references, not observed execution.
+- Static IL method-reference records are already emitted for `InlineMethod` and method-valued `InlineTok` operands, with source method token, IL offset, target token/kind, opcode, relationship kind, target name, and parent token where available. They must be labelled static references, not observed execution. External/unresolved targets remain in the manifest.
 - Runtime traces, if added, are a separate evidence layer with their own exact run identity.
 - Keep the atlas manifest as an immutable build artifact. StoryBuilder owns authored interpretation and visitor continuity, not the binary extraction process.
 
@@ -55,20 +55,23 @@ The StoryBuilder destination register should declare:
 ## Current implementation and honest limitations
 
 Implemented on FSM_API `development`:
-- An isolated .NET 10 cartographer under `tools/FsmApi.Atlas`, outside the runtime package.
+- An isolated .NET 10 cartographer under `tools/FsmApi.Atlas`, outside the runtime package (extractor version `0.3.0`).
 - Type, method, field, base-type, interface, and assembly-reference metadata extraction.
+- Static IL method-reference extraction for `InlineMethod` and method-valued `InlineTok` operands. These are static metadata references, not proof of runtime execution.
+- PE section-header extraction with section name, RVA, virtual size, raw-data pointer, and raw-data size; RVA and raw-file offsets remain distinct.
+- Methods without IL bodies are represented by a null `relativeVirtualAddress`; malformed/truncated IL fails closed rather than being silently truncated.
 - Exact assembly SHA-256 and MVID capture.
 - Deterministic semantic IDs derived from the exact artifact hash and metadata token.
 - Optional source repository, source commit, and workflow-run provenance.
 - A versioned, evidence-bearing first realm classification file; 25 of the current 66 TypeDefs have source-file/member-backed realm assignments, 41 remain explicitly unclassified, and stale type-name mappings fail closed.
 - A static [Four Realms Atlas viewer](four-realms-atlas.html) consumes the exact manifest, exposes the four regions plus the unclassified Borderlands, and lets visitors inspect every TypeDef and its members.
 - A deterministic 2D radial layout algorithm (version 0.1.0) positions atlas entities for the pinned manifest; the viewer includes a searchable accessible type index, metadata inspector, provenance, and no-script guidance.
-- Pages CI independently rebuilds the exact assembly and cartographer, generates the manifest consumed by the viewer, validates the viewer/core and manifest, stamps provenance, and uploads a Pages artifact.
+- Pages CI independently rebuilds the exact assembly and cartographer, generates the manifest consumed by the viewer, validates the viewer/core and manifest (including PE section evidence), stamps provenance, and uploads a Pages artifact.
 - A versioned JSON Schema and a CI step that generates the manifest twice, compares byte-for-byte output, validates structural invariants, and uploads a separate artifact.
 
 Not yet implemented:
-- IL decoding and static method-reference graph.
-- PE section strata and matching PDB/SourceLink source mapping.
+- Matching PDB/SourceLink source mapping.
+- Broader IL decoder fixture coverage and structured per-method diagnostics for malformed or unsupported IL; current malformed/truncated streams fail closed.
 - Expansion and review of the source-backed classification matrix beyond its conservative first 25 assignments; unresolved/shared cases remain visible rather than guessed.
 - A cinematic, playable first-person experience and its accessible alternate exploration path. The current radial 2D atlas is not a 3D spatial world.
 - Authorized Pages deployment and independent live-route verification.
