@@ -16,6 +16,7 @@ const manifest = {
         fieldCount: 1,
         methodCount: 2
     },
+    peSections: [{ name: ".text", relativeVirtualAddress: 8192, virtualSize: 4096, rawDataPointer: 1024, rawDataSize: 4096, characteristics: "MemExecute, MemRead" }],
     methodReferences: [
         { sourceMethodMetadataToken: 100663298, ilOffset: 4, targetMetadataToken: 100663297, resolvedMethodDefinitionToken: 100663297, targetHandleKind: "MethodDefinition", opCode: "call", relationshipKind: "static-call", targetName: "Read", targetParentMetadataToken: null },
         { sourceMethodMetadataToken: 100663298, ilOffset: 9, targetMetadataToken: 16777217, resolvedMethodDefinitionToken: null, targetHandleKind: "MemberReference", opCode: "callvirt", relationshipKind: "static-call", targetName: "ToString", targetParentMetadataToken: 16777218 },
@@ -50,6 +51,10 @@ const manifest = {
 };
 
 assert.equal(atlas.validateManifest(manifest), true);
+
+const invalidSection = structuredClone(manifest);
+invalidSection.peSections[0].rawDataPointer = -1;
+assert.throws(() => atlas.validateManifest(invalidSection), /PE section evidence/);
 
 const firstLayout = atlas.computeLayout(manifest.types);
 const secondLayout = atlas.computeLayout(manifest.types);
@@ -101,6 +106,7 @@ if (process.argv[2]) {
     const builtManifest = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
     assert.equal(atlas.validateManifest(builtManifest), true);
     assert.ok(builtManifest.methodReferences.length > 0, "The compiled assembly should expose decoded IL method-reference evidence.");
+    assert.ok(builtManifest.peSections.length > 0, "The compiled assembly should expose PE section-header evidence.");
     const summary = atlas.summarizeManifest(builtManifest);
     assert.equal(summary.classifiedTypeCount + summary.unclassifiedTypeCount, summary.typeCount);
     console.log("Built atlas verified:", summary.typeCount, "types;", summary.classifiedTypeCount, "classified;", summary.unclassifiedTypeCount, "unclassified.");
