@@ -131,6 +131,7 @@ jobs:
           assert manifest["artifact"]["sourceCommit"] == os.environ["SOURCE_SHA"]
           assert manifest["summary"]["classifiedTypeCount"] == len(rules)
           assert isinstance(manifest.get("methodReferences"), list) and manifest["methodReferences"], "Static IL method-reference extraction returned no evidence"
+          assert isinstance(manifest.get("peSections"), list) and manifest["peSections"], "PE section-header extraction returned no evidence"
           assert manifest["summary"]["typeCount"] == (
               manifest["summary"]["classifiedTypeCount"] + manifest["summary"]["unclassifiedTypeCount"]
           )
