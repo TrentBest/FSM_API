@@ -100,6 +100,9 @@
             if (!Number.isInteger(reference.sourceMethodMetadataToken) ||
                 !methodTokens.has(reference.sourceMethodMetadataToken) ||
                 !Number.isInteger(reference.targetMetadataToken) ||
+                (reference.resolvedMethodDefinitionToken !== null &&
+                    (!Number.isInteger(reference.resolvedMethodDefinitionToken) || !methodTokens.has(reference.resolvedMethodDefinitionToken))) ||
+                (reference.targetHandleKind === "MethodDefinition" && reference.resolvedMethodDefinitionToken !== reference.targetMetadataToken) ||
                 !Number.isInteger(reference.ilOffset) || reference.ilOffset < 0 ||
                 !["MethodDefinition", "MemberReference", "MethodSpecification"].includes(reference.targetHandleKind) ||
                 !["static-call", "static-function-pointer", "static-jump", "static-method-reference"].includes(reference.relationshipKind) ||
@@ -163,9 +166,9 @@
 
         const edges = [];
         for (const reference of references) {
-            if (reference.targetHandleKind !== "MethodDefinition") continue;
+            if (reference.resolvedMethodDefinitionToken === null) continue;
             const from = ownerByMethodToken.get(reference.sourceMethodMetadataToken);
-            const to = ownerByMethodToken.get(reference.targetMetadataToken);
+            const to = ownerByMethodToken.get(reference.resolvedMethodDefinitionToken);
             if (from && to) edges.push({ from, to, kind: reference.relationshipKind });
         }
         return edges.sort((left, right) =>
