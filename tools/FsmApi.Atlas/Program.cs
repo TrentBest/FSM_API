@@ -297,7 +297,7 @@ static int GetOperandSize(OperandType operandType, byte[] il, int offset, Method
     };
 }
 
-static int GetSwitchOperandSize(System.Collections.Immutable.ImmutableArray<byte> il, int offset, MethodDefinitionHandle methodHandle)
+static int GetSwitchOperandSize(byte[] il, int offset, MethodDefinitionHandle methodHandle)
 {
     EnsureRemaining(il.Length, offset, 4, methodHandle);
     var count = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset, 4));
