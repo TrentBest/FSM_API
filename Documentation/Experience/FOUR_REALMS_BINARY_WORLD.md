@@ -31,7 +31,7 @@ This gives the first visitor a meaningful mission: help the Cartographer replace
 | 25 types have evidence-backed realm assignments; 41 remain unclassified | The Four Banners govern surveyed cities; the Borderlands remain open frontier | Nation membership follows the classification file and its evidence |
 | Base-type relationships are extracted | **Lineage roads** connect cities through ancestry | These are type inheritance relationships, not calls or travel routes |
 | Interface relationships are extracted | **Oath-bridges** connect cities that implement a shared contract | These are interface implementation relationships, not proof of runtime interaction |
-| IL call references are decoded in extractor `0.2.0` | **Echo-roads** may appear where method bodies statically reference other methods | A static reference is not proof that the road was travelled at runtime |
+| IL call references are decoded in extractor `0.3.0` | **Echo-roads** may appear where method bodies statically reference other methods | A static reference is not proof that the road was travelled at runtime |
 | Matching PDB/SourceLink data is verified, if available | **Scribe marks** can identify the source passage behind a structure | Show source locations only when the matching symbols and source mapping verify |
 | A type cannot yet be classified defensibly | Its banner remains unraised in the Borderlands | Uncertainty is represented honestly; it is not a lore-based guess |
 
@@ -140,7 +140,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 ### Phase 0 — inspect and specify
 
 **Implemented foundation**
-- The extractor is isolated at `tools/FsmApi.Atlas`; it is a .NET 10 development utility, not a dependency of the FSM_API runtime or NuGet package.
+- The extractor is isolated at `tools/FsmApi.Atlas`; it is a .NET 10 development utility, not a dependency of the FSM_API runtime or NuGet package. Current extractor version: `0.3.0`.
 - It reads the exact compiled DLL with PE/CLI metadata APIs and inventories TypeDefs, fields, methods, base-type tokens, interface tokens, assembly references, MVID, assembly version, and SHA-256.
 - Type semantic IDs are deterministic for the exact artifact and metadata token. A new DLL hash creates a new atlas edition; metadata tokens are not treated as permanent cross-build identities.
 - Optional source repository, source commit, and workflow-run provenance are supplied by CI.
