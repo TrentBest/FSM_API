@@ -36,12 +36,13 @@
             !manifest.artifact.mvid || !manifest.artifact.sourceCommit) {
             throw new Error("Atlas artifact provenance is incomplete.");
         }
-        if (!Array.isArray(manifest.types) || !manifest.summary) {
+        if (!Array.isArray(manifest.types) || !Array.isArray(manifest.methodReferences) || !manifest.summary) {
             throw new Error("Atlas type inventory or summary is missing.");
         }
 
         const ids = new Set();
         const tokens = new Set();
+        const methodTokens = new Set();
         let classified = 0;
         let unclassified = 0;
         let fields = 0;
@@ -63,6 +64,12 @@
             tokens.add(type.metadataToken);
             fields += type.fields.length;
             methods += type.methods.length;
+            for (const member of type.methods) {
+                if (!Number.isInteger(member.metadataToken) || methodTokens.has(member.metadataToken)) {
+                    throw new Error("Atlas method metadata tokens must be present and unique.");
+                }
+                methodTokens.add(member.metadataToken);
+            }
 
             if (type.classificationStatus === "classified") {
                 if (!REALMS.includes(type.realm) || type.classificationEvidence.length === 0) {
@@ -87,6 +94,18 @@
             summary.methodCount !== methods ||
             classified + unclassified !== manifest.types.length) {
             throw new Error("Atlas summary does not reconcile with the extracted metadata.");
+        }
+
+        for (const reference of manifest.methodReferences) {
+            if (!Number.isInteger(reference.sourceMethodMetadataToken) ||
+                !methodTokens.has(reference.sourceMethodMetadataToken) ||
+                !Number.isInteger(reference.targetMetadataToken) ||
+                !Number.isInteger(reference.ilOffset) || reference.ilOffset < 0 ||
+                !["MethodDefinition", "MemberReference", "MethodSpecification"].includes(reference.targetHandleKind) ||
+                !["static-call", "static-function-pointer", "static-jump", "static-method-reference"].includes(reference.relationshipKind) ||
+                typeof reference.opCode !== "string" || typeof reference.targetName !== "string") {
+                throw new Error("Static IL method-reference evidence is malformed or has no local source method.");
+            }
         }
 
         return true;
@@ -136,6 +155,25 @@
         return positions;
     }
 
+    function resolveMethodReferences(types, references) {
+        const ownerByMethodToken = new Map();
+        for (const type of types) {
+            for (const method of type.methods) ownerByMethodToken.set(method.metadataToken, type.semanticId);
+        }
+
+        const edges = [];
+        for (const reference of references) {
+            if (reference.targetHandleKind !== "MethodDefinition") continue;
+            const from = ownerByMethodToken.get(reference.sourceMethodMetadataToken);
+            const to = ownerByMethodToken.get(reference.targetMetadataToken);
+            if (from && to) edges.push({ from, to, kind: reference.relationshipKind });
+        }
+        return edges.sort((left, right) =>
+            compareOrdinal(left.from, right.from) ||
+            compareOrdinal(left.to, right.to) ||
+            compareOrdinal(left.kind, right.kind));
+    }
+
     function resolveRelationships(types) {
         const byToken = new Map(types.map(type => [type.metadataToken, type.semanticId]));
         const edges = [];
@@ -170,6 +208,7 @@
         validateManifest,
         summarizeManifest,
         computeLayout,
-        resolveRelationships
+        resolveRelationships,
+        resolveMethodReferences
     });
 });
