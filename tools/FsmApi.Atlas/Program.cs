@@ -1,12 +1,14 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
+using System.Reflection.Emit;
+using System.Buffers.Binary;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-const string extractorVersion = "0.1.0";
+const string extractorVersion = "0.2.0";
 var arguments = ParseArguments(args);
 if (!arguments.TryGetValue("assembly", out var assemblyPath) || !File.Exists(assemblyPath))
 {
@@ -112,6 +114,13 @@ if (unmatchedClassifications.Length > 0)
 }
 
 types = types.OrderBy(type => type.MetadataToken).ToList();
+var methodReferences = metadata.MethodDefinitions
+    .SelectMany(handle => DecodeMethodReferences(metadata, peReader, handle))
+    .OrderBy(reference => reference.SourceMethodMetadataToken)
+    .ThenBy(reference => reference.IlOffset)
+    .ThenBy(reference => reference.TargetMetadataToken)
+    .ToArray();
+
 var assemblyReferences = metadata.AssemblyReferences
     .Select(handle =>
     {
@@ -144,6 +153,7 @@ var manifest = new AtlasManifest(
         types.Sum(type => type.Fields.Count),
         types.Sum(type => type.Methods.Count)),
     types,
+    methodReferences,
     assemblyReferences);
 
 var jsonOptions = new JsonSerializerOptions
@@ -164,6 +174,134 @@ else
 }
 
 return 0;
+
+
+static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
+    MetadataReader metadata,
+    PEReader peReader,
+    MethodDefinitionHandle methodHandle)
+{
+    var method = metadata.GetMethodDefinition(methodHandle);
+    if (method.RelativeVirtualAddress == 0)
+    {
+        return Array.Empty<MethodReferenceRecord>();
+    }
+
+    var body = peReader.GetMethodBody(method.RelativeVirtualAddress);
+    var il = body.GetILBytes();
+    var references = new List<MethodReferenceRecord>();
+    var offset = 0;
+
+    while (offset < il.Length)
+    {
+        var instructionOffset = offset;
+        ushort value = il[offset++];
+        if (value == 0xFE)
+        {
+            if (offset >= il.Length)
+            {
+                throw new InvalidDataException($"Truncated two-byte IL opcode in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
+            }
+
+            value = (ushort)(0xFE00 | il[offset++]);
+        }
+
+        if (!OpCodesByValue.TryGetValue(value, out var opcode))
+        {
+            throw new InvalidDataException($"Unknown IL opcode 0x{value:X4} in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
+        }
+
+        if (opcode.OperandType == OperandType.InlineMethod)
+        {
+            EnsureRemaining(il.Length, offset, 4, methodHandle);
+            var targetToken = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset, 4));
+            var targetHandle = MetadataTokens.EntityHandle(targetToken);
+            var targetName = GetMethodReferenceName(metadata, targetHandle);
+            int? targetParentToken = targetHandle.Kind == HandleKind.MemberReference
+                ? GetMemberReferenceParentToken(metadata, (MemberReferenceHandle)targetHandle)
+                : null;
+
+            references.Add(new MethodReferenceRecord(
+                MetadataTokens.GetToken(methodHandle),
+                instructionOffset,
+                targetToken,
+                targetHandle.Kind.ToString(),
+                opcode.Name ?? "unknown",
+                opcode.Name switch
+                {
+                    "call" or "callvirt" or "newobj" => "static-call",
+                    "ldftn" or "ldvirtftn" => "static-function-pointer",
+                    "jmp" => "static-jump",
+                    _ => "static-method-reference"
+                },
+                targetName,
+                targetParentToken));
+        }
+
+        offset += GetOperandSize(opcode.OperandType, il, offset, methodHandle);
+    }
+
+    return references;
+}
+
+static readonly IReadOnlyDictionary<ushort, OpCode> OpCodesByValue =
+    typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Where(field => field.FieldType == typeof(OpCode))
+        .Select(field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(opcode => unchecked((ushort)opcode.Value));
+
+static int GetOperandSize(OperandType operandType, System.Collections.Immutable.ImmutableArray<byte> il, int offset, MethodDefinitionHandle methodHandle)
+{
+    return operandType switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => 2,
+        OperandType.InlineI or OperandType.InlineBrTarget or OperandType.InlineField or
+        OperandType.InlineMethod or OperandType.InlineSig or OperandType.InlineString or
+        OperandType.InlineTok or OperandType.InlineType or OperandType.ShortInlineR => 4,
+        OperandType.InlineI8 or OperandType.InlineR => 8,
+        OperandType.InlineSwitch => GetSwitchOperandSize(il, offset, methodHandle),
+        _ => throw new InvalidDataException($"Unsupported IL operand type '{operandType}' in method 0x{MetadataTokens.GetToken(methodHandle):X8}.")
+    };
+}
+
+static int GetSwitchOperandSize(System.Collections.Immutable.ImmutableArray<byte> il, int offset, MethodDefinitionHandle methodHandle)
+{
+    EnsureRemaining(il.Length, offset, 4, methodHandle);
+    var count = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset, 4));
+    if (count < 0 || count > (il.Length - offset - 4) / 4)
+    {
+        throw new InvalidDataException($"Invalid IL switch table in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
+    }
+
+    return checked(4 + count * 4);
+}
+
+static void EnsureRemaining(int length, int offset, int required, MethodDefinitionHandle methodHandle)
+{
+    if (required < 0 || offset < 0 || offset > length - required)
+    {
+        throw new InvalidDataException($"Truncated IL operand in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
+    }
+}
+
+static string GetMethodReferenceName(MetadataReader metadata, EntityHandle handle)
+{
+    return handle.Kind switch
+    {
+        HandleKind.MethodDefinition => metadata.GetString(metadata.GetMethodDefinition((MethodDefinitionHandle)handle).Name),
+        HandleKind.MemberReference => metadata.GetString(metadata.GetMemberReference((MemberReferenceHandle)handle).Name),
+        HandleKind.MethodSpecification => GetMethodReferenceName(metadata, metadata.GetMethodSpecification((MethodSpecificationHandle)handle).Method),
+        _ => "non-method metadata target"
+    };
+}
+
+static int? GetMemberReferenceParentToken(MetadataReader metadata, MemberReferenceHandle handle)
+{
+    var parent = metadata.GetMemberReference(handle).Parent;
+    return parent.IsNil ? null : MetadataTokens.GetToken(parent);
+}
 
 static Dictionary<string, string> ParseArguments(string[] args)
 {
@@ -245,6 +383,7 @@ sealed record AtlasManifest(
     ToolRecord Tool,
     SummaryRecord Summary,
     IReadOnlyList<TypeRecord> Types,
+    IReadOnlyList<MethodReferenceRecord> MethodReferences,
     IReadOnlyList<AssemblyReferenceRecord> AssemblyReferences);
 
 sealed record ArtifactRecord(
@@ -273,5 +412,5 @@ sealed record TypeRecord(
     IReadOnlyList<MemberRecord> Fields,
     IReadOnlyList<MemberRecord> Methods);
 sealed record MemberRecord(int MetadataToken, string Name, string Attributes, string SignatureSha256, int? RelativeVirtualAddress);
-sealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
+sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
 sealed record ClassificationInput(string Realm, string[] Evidence);
