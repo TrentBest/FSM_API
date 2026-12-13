@@ -12,7 +12,8 @@
     "summary",
     "types",
     "assemblyReferences",
-    "methodReferences"
+    "methodReferences",
+    "peSections"
   ],
   "properties": {
     "schema": {
@@ -174,6 +175,47 @@
       "description": "Static method-reference operands decoded from IL. These are metadata evidence, not runtime execution traces.",
       "items": {
         "$ref": "#/$defs/methodReferenceRecord"
+      }
+    },
+    "peSections": {
+      "type": "array",
+      "description": "PE section headers from the exact input artifact. RVAs and raw-file offsets are distinct address spaces.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "relativeVirtualAddress",
+          "virtualSize",
+          "rawDataPointer",
+          "rawDataSize",
+          "characteristics"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relativeVirtualAddress": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "virtualSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rawDataPointer": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rawDataSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "characteristics": {
+            "type": "string"
+          }
+        }
       }
     }
   },
