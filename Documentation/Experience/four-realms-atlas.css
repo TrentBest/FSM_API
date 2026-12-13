@@ -413,3 +413,49 @@ footer span { color: #5c6a73; margin: 0 6px; }
 .source-line a:hover { text-decoration: underline; }
 
 .noscript-note { background: rgba(220, 125, 114, .10); border: 1px solid rgba(220, 125, 114, .35); border-radius: 10px; color: #f0b5ab; margin: 0 auto 18px; padding: 12px 16px; width: min(1480px, calc(100% - 48px)); }
+
+
+/* Artifact-grounded PE section strata */
+.pe-strata {
+  background: linear-gradient(155deg, rgba(17, 29, 43, .96), rgba(10, 18, 28, .98));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .18);
+  margin-top: 20px;
+  padding: 24px;
+}
+.pe-strata-heading { align-items: end; display: flex; gap: 24px; justify-content: space-between; }
+.pe-strata-heading h2 {
+  color: #eee5d5;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 2.7vw, 2rem);
+  font-weight: 500;
+  margin: 0;
+}
+.pe-strata-note { color: #8e9ba1; font-size: .73rem; line-height: 1.55; margin: 0 0 4px; max-width: 460px; }
+.pe-section-list {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.pe-section {
+  background: rgba(6, 13, 21, .55);
+  border: 1px solid rgba(121, 185, 209, .18);
+  border-radius: 11px;
+  min-width: 0;
+  padding: 13px 14px;
+}
+.pe-section-title { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; }
+.pe-section-title strong { color: #e4c98f; font-family: ui-monospace, monospace; font-size: .95rem; }
+.pe-section-title span { color: #91b7c4; font-family: ui-monospace, monospace; font-size: .67rem; }
+.pe-section-details { display: grid; gap: 7px 12px; grid-template-columns: minmax(0, 1fr) auto; margin: 13px 0 0; }
+.pe-section-details dt { color: #82939c; font-size: .68rem; }
+.pe-section-details dd { color: #d0d4ce; font-family: ui-monospace, monospace; font-size: .68rem; margin: 0; text-align: right; }
+.pe-section-empty { color: #9ba7ac; font-size: .8rem; }
+@media (max-width: 820px) {
+  .pe-strata-heading { align-items: start; flex-direction: column; }
+}
+@media (max-width: 560px) { .pe-strata { padding: 18px 14px; } }
