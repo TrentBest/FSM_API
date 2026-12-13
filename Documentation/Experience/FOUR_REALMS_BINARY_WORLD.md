@@ -149,7 +149,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 **Still open**
 - Expand and review the source-backed type-to-realm classification matrix, including contested/shared cases; the first 25 explicit type rules are a deliberately conservative starting set, not a claim that every type has one exclusive responsibility.
-- Add IL decoding and static method-reference edges, PE section strata, and optional matching PDB/SourceLink provenance.
+- Decode static method-reference operands from IL (including `InlineMethod` and method-valued `InlineTok` operands); expose PE section headers as artifact-specific strata. Matching PDB/SourceLink provenance remains future work.
 - The deterministic 2D radial layout algorithm (version `0.1.0`) is implemented in the atlas viewer and tested for repeatability. A 3D world, playable geometry, and cinematic-to-FPS runtime are not implemented; metadata extraction alone does not provide those presentation capabilities.
 
 ### Phase 1 — static atlas proof
@@ -170,7 +170,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 **Remaining Phase 1 work**
 - Review the 25 initial realm assignments against their source files and expand the map only when a type has a defensible primary responsibility. Keep shared and compiler-generated structures unresolved when appropriate.
-- Add IL decoding and static method-reference edges as a separately labelled relationship kind; do not conflate them with base-type/interface metadata or runtime traces.
+- Extend IL decoding coverage and diagnostics with focused fixtures; keep static method-reference edges separately labelled and distinct from base-type/interface metadata or runtime traces. PE section headers are now emitted as artifact-specific strata; matching PDB/SourceLink remains future work.
 - Add optional matching PDB/SourceLink evidence and PE section strata in later extractor versions.
 - Preserve the current acceptance boundary: the implemented viewer is a deterministic 2D metadata inspection plate, not a 3D world or playable experience.
 
@@ -210,5 +210,5 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 - No fake call graph or runtime trace.
 - No new FSM_API package dependency on StoryBuilder, Renderer, Visualize, Physics, or a game engine.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization implied.
-- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, static IL method-reference extraction, and Pages artifact integration are implemented as an engineering slice; PE section/PDB cartography and the playable visitor experience remain unimplemented.
+- The metadata extractor, first evidence-bearing classification rules, deterministic 2D map viewer, static IL method-reference extraction, PE section-header strata, and Pages artifact integration are implemented as an engineering slice; matching PDB/SourceLink cartography and the playable visitor experience remain unimplemented.
 - No NuGet publication, merge, deployment, master change, branch deletion, or release authorization is implied.
