@@ -218,14 +218,14 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
             var targetToken = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset, 4));
             var targetHandle = MetadataTokens.EntityHandle(targetToken);
             var targetName = GetMethodReferenceName(metadata, targetHandle);
-            int? targetParentToken = targetHandle.Kind == HandleKind.MemberReference
-                ? GetMemberReferenceParentToken(metadata, (MemberReferenceHandle)targetHandle)
-                : null;
+            int? resolvedMethodDefinitionToken = GetResolvedMethodDefinitionToken(metadata, targetHandle);
+            int? targetParentToken = GetMethodReferenceParentToken(metadata, targetHandle);
 
             references.Add(new MethodReferenceRecord(
                 MetadataTokens.GetToken(methodHandle),
                 instructionOffset,
                 targetToken,
+                resolvedMethodDefinitionToken,
                 targetHandle.Kind.ToString(),
                 opcode.Name ?? "unknown",
                 opcode.Name switch
@@ -299,10 +299,36 @@ static string GetMethodReferenceName(MetadataReader metadata, EntityHandle handl
     };
 }
 
-static int? GetMemberReferenceParentToken(MetadataReader metadata, MemberReferenceHandle handle)
+static int? GetResolvedMethodDefinitionToken(MetadataReader metadata, EntityHandle handle)
 {
-    var parent = metadata.GetMemberReference(handle).Parent;
-    return parent.IsNil ? null : MetadataTokens.GetToken(parent);
+    if (handle.Kind == HandleKind.MethodDefinition)
+    {
+        return MetadataTokens.GetToken(handle);
+    }
+
+    if (handle.Kind == HandleKind.MethodSpecification)
+    {
+        var method = metadata.GetMethodSpecification((MethodSpecificationHandle)handle).Method;
+        return method.Kind == HandleKind.MethodDefinition ? MetadataTokens.GetToken(method) : null;
+    }
+
+    return null;
+}
+
+static int? GetMethodReferenceParentToken(MetadataReader metadata, EntityHandle handle)
+{
+    if (handle.Kind == HandleKind.MemberReference)
+    {
+        var parent = metadata.GetMemberReference((MemberReferenceHandle)handle).Parent;
+        return parent.IsNil ? null : MetadataTokens.GetToken(parent);
+    }
+
+    if (handle.Kind == HandleKind.MethodSpecification)
+    {
+        return GetMethodReferenceParentToken(metadata, metadata.GetMethodSpecification((MethodSpecificationHandle)handle).Method);
+    }
+
+    return null;
 }
 
 static Dictionary<string, string> ParseArguments(string[] args)
@@ -414,5 +440,5 @@ sealed record TypeRecord(
     IReadOnlyList<MemberRecord> Fields,
     IReadOnlyList<MemberRecord> Methods);
 sealed record MemberRecord(int MetadataToken, string Name, string Attributes, string SignatureSha256, int? RelativeVirtualAddress);
-sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
+sealed record MethodReferenceRecord(int SourceMethodMetadataToken, int IlOffset, int TargetMetadataToken, int? ResolvedMethodDefinitionToken, string TargetHandleKind, string OpCode, string RelationshipKind, string TargetName, int? TargetParentMetadataToken);\nsealed record AssemblyReferenceRecord(string Name, string Version, string? Culture);
 sealed record ClassificationInput(string Realm, string[] Evidence);
