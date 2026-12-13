@@ -190,6 +190,7 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
     var body = peReader.GetMethodBody(method.RelativeVirtualAddress);
     var il = body.GetILBytes();
     var references = new List<MethodReferenceRecord>();
+    var opCodes = GetOpCodesByValue();
     var offset = 0;
 
     while (offset < il.Length)
@@ -206,7 +207,7 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
             value = (ushort)(0xFE00 | il[offset++]);
         }
 
-        if (!OpCodesByValue.TryGetValue(value, out var opcode))
+        if (!opCodes.TryGetValue(value, out var opcode))
         {
             throw new InvalidDataException($"Unknown IL opcode 0x{value:X4} in method 0x{MetadataTokens.GetToken(methodHandle):X8}.");
         }
@@ -244,7 +245,7 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
     return references;
 }
 
-static readonly IReadOnlyDictionary<ushort, OpCode> OpCodesByValue =
+static IReadOnlyDictionary<ushort, OpCode> GetOpCodesByValue() =>
     typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(field => field.FieldType == typeof(OpCode))
         .Select(field => (OpCode)field.GetValue(null)!)
