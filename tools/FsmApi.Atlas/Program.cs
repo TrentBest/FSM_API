@@ -207,12 +207,15 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
     }
 
     var references = new List<MethodReferenceRecord>();
+    var instructionOffsets = new HashSet<int>();
+    var branchTargets = new List<(int SourceOffset, int TargetOffset)>();
     var opCodes = GetOpCodesByValue();
     var offset = 0;
 
     while (offset < il.Length)
     {
         var instructionOffset = offset;
+        instructionOffsets.Add(instructionOffset);
         ushort value = il[offset++];
         if (value == 0xFE)
         {
@@ -268,10 +271,57 @@ static IReadOnlyList<MethodReferenceRecord> DecodeMethodReferences(
 
         var operandSize = GetOperandSize(opcode.OperandType, il, offset, methodHandle);
         EnsureRemaining(il.Length, offset, operandSize, methodHandle);
+        branchTargets.AddRange(GetBranchTargets(opcode.OperandType, il, offset, operandSize, instructionOffset, methodHandle));
         offset += operandSize;
     }
 
+    foreach (var branch in branchTargets)
+    {
+        if (branch.TargetOffset < 0 || branch.TargetOffset >= il.Length || !instructionOffsets.Contains(branch.TargetOffset))
+        {
+            throw new InvalidDataException(
+                $"Invalid IL branch target IL_{branch.TargetOffset:X4} from IL_{branch.SourceOffset:X4} in method 0x{MetadataTokens.GetToken(methodHandle):X8}; targets must land on an instruction boundary.");
+        }
+    }
+
     return references;
+}
+
+static IReadOnlyList<(int SourceOffset, int TargetOffset)> GetBranchTargets(
+    OperandType operandType,
+    byte[] il,
+    int operandOffset,
+    int operandSize,
+    int instructionOffset,
+    MethodDefinitionHandle methodHandle)
+{
+    if (operandType == OperandType.ShortInlineBrTarget)
+    {
+        var displacement = unchecked((sbyte)il[operandOffset]);
+        return new[] { (instructionOffset, checked(operandOffset + operandSize + displacement)) };
+    }
+
+    if (operandType == OperandType.InlineBrTarget)
+    {
+        var displacement = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(operandOffset, 4));
+        return new[] { (instructionOffset, checked(operandOffset + operandSize + displacement)) };
+    }
+
+    if (operandType == OperandType.InlineSwitch)
+    {
+        var count = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(operandOffset, 4));
+        var nextInstructionOffset = checked(operandOffset + operandSize);
+        var targets = new (int SourceOffset, int TargetOffset)[count];
+        for (var index = 0; index < count; index++)
+        {
+            var displacement = BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(operandOffset + 4 + (index * 4), 4));
+            targets[index] = (instructionOffset, checked(nextInstructionOffset + displacement));
+        }
+
+        return targets;
+    }
+
+    return Array.Empty<(int SourceOffset, int TargetOffset)>();
 }
 
 static IReadOnlyDictionary<ushort, OpCode> GetOpCodesByValue() =>
