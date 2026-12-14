@@ -29,6 +29,12 @@ Use the shared StoryBuilder [Cinematic Pages Experience Contract](https://github
 
 The cinematic-to-FPS handoff is a planned visitor experience, not a capability of the current extractor. A keyboard-accessible non-FPS inspection path is required alongside the playable mode.
 
+## Latest extractor evidence
+
+The Atlas now includes a visitor-facing PE section strata inspector. It shows section name, RVA range, virtual size, raw-file offset, raw data size, and raw-file end; RVA and file-offset address spaces are explicitly distinct. These are PE section-header facts, not semantic terrain or runtime execution traces.
+
+The IL decoder also validates branch and switch destinations against decoded instruction boundaries. Invalid destinations fail closed rather than being treated as valid paths. This is static IL structural validation, not a runtime trace or proof that a branch is taken.
+
 ## Atlas consumption rules
 
 - Pin the exact atlas artifact and source revision used by each destination edition.
