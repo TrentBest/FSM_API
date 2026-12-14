@@ -149,7 +149,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 **Still open**
 - Expand and review the source-backed type-to-realm classification matrix, including contested/shared cases; the first 25 explicit type rules are a deliberately conservative starting set, not a claim that every type has one exclusive responsibility.
-- The extractor decodes static method-reference operands from IL (including `InlineMethod` and method-valued `InlineTok` operands) and emits PE section headers as artifact-specific strata. The visitor Atlas now renders those section records with distinct RVA and raw-file-offset ranges. Matching PDB/SourceLink provenance remains future work.
+- The extractor decodes static method-reference operands from IL (including `InlineMethod` and method-valued `InlineTok` operands), validates short/long branch and switch destinations against decoded instruction boundaries, and emits PE section headers as artifact-specific strata. Malformed/truncated operands, invalid switch tables, unknown opcodes, and branch destinations that do not land on instruction boundaries fail closed. The visitor Atlas renders PE section records with distinct RVA and raw-file-offset ranges. Matching PDB/SourceLink provenance remains future work.
 - The deterministic 2D radial layout algorithm (version `0.1.0`) is implemented in the atlas viewer and tested for repeatability. A 3D world, playable geometry, and cinematic-to-FPS runtime are not implemented; metadata extraction alone does not provide those presentation capabilities.
 
 ### Phase 1 — static atlas proof
@@ -170,7 +170,7 @@ The world should consume shared StoryBuilder-authored narrative records and the 
 
 **Remaining Phase 1 work**
 - Review the 25 initial realm assignments against their source files and expand the map only when a type has a defensible primary responsibility. Keep shared and compiler-generated structures unresolved when appropriate.
-- Extend IL decoding coverage and diagnostics with focused fixtures; keep static method-reference edges separately labelled and distinct from base-type/interface metadata or runtime traces. PE section headers are now emitted as artifact-specific strata; matching PDB/SourceLink remains future work.
+- Expand IL decoding coverage and diagnostics with focused malformed-input fixtures; the current decoder validates instruction boundaries for branch/switch targets and fails closed on invalid destinations. Keep static method-reference edges separately labelled and distinct from base-type/interface metadata or runtime traces. PE section headers are now emitted as artifact-specific strata; matching PDB/SourceLink remains future work.
 - Add optional matching PDB/SourceLink evidence only after the PDB identity and SourceLink mapping are verified against the exact assembly edition.
 - Preserve the current acceptance boundary: the implemented viewer is a deterministic 2D metadata inspection plate, not a 3D world or playable experience.
 
