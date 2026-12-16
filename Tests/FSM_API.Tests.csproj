@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../FSM_API/FSM_API.csproj" />
+    <ProjectReference Include="../tools/FsmApi.Atlas/FsmApi.Atlas.csproj" />
   </ItemGroup>
 
 </Project>
