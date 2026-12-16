@@ -78,7 +78,7 @@ Implemented on FSM_API `development`:
 
 Not yet implemented:
 - Matching PDB/SourceLink source mapping.
-- Broader IL decoder fixture coverage and structured per-method diagnostics for malformed or unsupported IL; current malformed/truncated streams fail closed.
+- Focused NUnit fixtures now cover signed short/long branch offsets, switch-table target bases, valid instruction boundaries, negative/out-of-range/mid-instruction destinations, and truncated switch tables. Broader malformed-PE/metadata fixture coverage and structured per-method diagnostics for malformed or unsupported IL remain future work; malformed/truncated streams continue to fail closed.
 - Expansion and review of the source-backed classification matrix beyond its conservative first 25 assignments; unresolved/shared cases remain visible rather than guessed.
 - A cinematic, playable first-person experience and its accessible alternate exploration path. The current radial 2D atlas is not a 3D spatial world.
 - Authorized Pages deployment and independent live-route verification.
