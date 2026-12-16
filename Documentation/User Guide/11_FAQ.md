@@ -39,7 +39,7 @@
 
 ### **Q2: Is FSM\_API only for games or Unity?**
 
-**A2:** No\! While FSM\_API is incredibly powerful for game development (including real-time applications), it's built in pure C\# and can be used in **any C\# application**. This includes console applications, backend services, desktop apps, simulations, and more. It helps manage any state-dependent logic, regardless of the application type. See [03. Getting Started with C\# (Non-Unity)](https://www.google.com/search?q=03_Getting_Started_CSharp.md) for more details.
+**A2:** No\! While FSM\_API is useful for games and real-time applications, it is a general C\#/.NET library for console applications, backend services, desktop software, simulations, and other state-dependent systems. See [03. Getting Started with C\#](03_Getting_Started_CSharp.md) for details.
 
 -----
 
@@ -55,27 +55,27 @@
 
   * **Keep State Actions Lean:** Avoid heavy computations in `onUpdate` methods.
   * **Optimize Transition Conditions:** Make conditions as simple and fast to evaluate as possible.
-  * **Use `processRate` Smartly:** Adjust an FSM's `processRate` (e.g., `processRate = 10` for infrequent updates, `0` for event-driven) to control how often it ticks.
-  * **Leverage Processing Groups:** Organize FSMs into groups and update them at different frequencies (e.g., "AI\_Fast" every frame, "AI\_Slow" every few frames).
-    See [08. Performance Tips & Best Practices](https://www.google.com/search?q=08_Performance_Tips.md) for a comprehensive guide.
+  * **Use `processRate` deliberately:** `-1` processes on every host update call, `0` is event-driven, and a positive value processes on every Nth call to `FsmApi.Interaction.Update` for that group. This is call-count scheduling, not a wall-clock interval.
+  * **Leverage Processing Groups:** Organize definitions into groups and let the host update those groups at the cadence appropriate to the application.
+    See [08. Performance Tips & Best Practices](08_Performance_Tips.md) for measurement-oriented guidance.
 
 -----
 
 ### **Q5: What happens if my FSM code throws an error (e.g., a NullReferenceException)?**
 
-**A5:** FSM\_API includes a robust **Cascading Degradation System** (also known as FUBAR). This system catches exceptions within your FSM's state actions or transition conditions, preventing them from crashing your entire application. It reports errors via the `FSM_API.Error.OnInternalApiError` event, and for persistent issues, it can automatically unregister the problematic FSM instance (or even an entire FSM definition if it's a systemic problem) to maintain overall stability. See [07. Robust Error Handling: Cascading Degradation System](https://www.google.com/search?q=07_Error_Handling.md) for more details.
+**A5:** Error handling is operation-specific. Scheduled state-machine update failures are reported through the diagnostic event and accumulated against the affected instance; reaching the configured threshold queues deferred cleanup. Counts are cumulative until reset or teardown, not necessarily consecutive failures. Direct API operations can still throw, and the string-backed and integer-backed runtimes have different counter ownership and reset surfaces. Do not treat this as a guarantee that application exceptions or partially completed callbacks are harmless. See [07. Error Handling](07_Error_Handling.md) and the [2.0 public API contract](../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md).
 
 -----
 
 ### **Q6: Can I change an FSM's definition after it's been created?**
 
-**A6:** Yes\! The `FSMModifier` allows you to dynamically alter an FSM's blueprint (definition) at runtime. You can add or remove states, and add or remove transitions, even while FSM instances based on that definition are active. This is powerful for adaptive AI, dynamic UI, or hot-swappable logic. However, changes affect all active instances of that definition, so plan carefully. See [06. FSMModifier Deep Dive: Modifying Your FSMs at Runtime](https://www.google.com/search?q=06_FSM_Modifier_Deep_Dive.md) for more.
+**A6:** The string-backed API supports runtime definition changes through its modifier and interaction surfaces. The integer-backed runtime has a different, explicitly scoped mutation surface; do not assume every string-backed operation has an integer equivalent. Callback-requested structural changes are subject to runtime mutation boundaries, and replacement/transfer behavior has specific lifecycle and identity rules. Review the [2.0 public API contract](../FSM_API_2.0.0_PUBLIC_API_CONTRACT.md) before depending on cross-runtime parity. See [06. FSMModifier Deep Dive](06_FSM_Modifier_Deep_Dive.md) for the string-backed modifier.
 
 -----
 
 ### **Q7: Where can I get FSM\_API and is it free?**
 
-**A7:** FSM\_API is currently being prepared for release. We plan to make it available on the **Unity Asset Store** for Unity developers. For pure C\# applications, the `FSM_API.dll` will be provided, and we are also working on integrating it directly into the `AnyApp` project. Details on licensing (e.g., open-source, commercial) will be provided upon its official release.
+**A7:** The source repository is public under the MIT license. The library project currently declares package ID `TheSingularityWorkshop.FSM_API` and version `1.0.13`; the active `development` branch contains the unreleased 2.0.0 development line. Do not treat development builds or Pages artifacts as a published NuGet release. Check the [repository](https://github.com/TrentBest/FSM_API), its [license](../../LICENSE.txt), and the package feed for the currently published artifact.
 
 -----
 
@@ -83,12 +83,12 @@
 
 **A8:** FSM\_API is designed to be:
 
-  * **Highly Performant:** Built from the ground up for speed and efficiency.
-  * **Decoupled:** Promotes clean separation between FSM logic and your application's data via `IStateContext`.
-  * **Flexible:** Works seamlessly in both Unity and pure C\# environments.
-  * **Robust:** Features a comprehensive error handling system to prevent crashes.
-  * **Dynamic:** Allows for runtime modification of FSM definitions.
-    While many FSM solutions exist, FSM\_API aims to provide a balanced combination of performance, flexibility, and developer-friendly features.
+  * **Host-controlled:** The application owns the update loop and decides when processing advances.
+  * **Decoupled:** FSM handles retain caller-owned contexts through `IStateContext`.
+  * **Multiple representations:** String-backed and integer-backed runtimes serve different identity/storage needs; their capabilities are not yet fully equivalent.
+  * **Explicit lifecycle:** Runtime mutation, transfer, invalidation, and error cleanup have documented boundaries.
+  * **Performance-conscious:** The project includes an integer-backed representation and benchmark work, but performance claims must be supported by reproducible, equivalent-workload measurements.
+    These are design and implementation characteristics, not a claim that every feature is complete or that every workload is faster than alternatives.
 
 -----
 
@@ -96,11 +96,13 @@
 
 **A9:** We are actively working on:
 
-  * Finalizing our `FSM_UnityIntegration` class to ensure seamless integration within Unity.
-  * Integrating FSM\_API directly into our `AnyApp` project.
-  * Establishing a private Git repository for source control.
-  * Setting up Continuous Integration (CI) to streamline development and deployment.
-  * Submitting the FSM\_API package (including the `FSM_API.dll`, documentation, and demos) to the Unity Asset Store this weekend.
+  * Close the capability inventory and trace every public API operation to implementation and tests.
+  * Complete equivalent observable-trace coverage for capabilities shared by the string-backed and integer-backed runtimes.
+  * Finish the cross-runtime error-accounting and fault-injection contract.
+  * Close identity, allocation/reuse, definition replacement, transfer, and serialization/versioning boundaries.
+  * Validate all declared library target frameworks, package contents, and consumer-facing examples.
+  * Establish reproducible performance baselines before making comparative speed claims.
+  * Keep the 2.0.0 work on `development` until its correctness, compatibility, documentation, and publication gates are explicitly satisfied.
 
 -----
 
