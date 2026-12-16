@@ -3,7 +3,7 @@
 **Destination ID:** `fsm-api-behavior-laboratory`  
 **Domain owner:** FSM_API  
 **Narrative owner:** StoryBuilder  
-**Status:** Partial / static metadata-atlas slice implemented; cinematic and playable world remain future work. Exact-head validation for FSM_API `development` `62f9938724a3ebee90bcccc94d5c508142f85261` passed .NET [#49181175934](https://github.com/TrentBest/FSM_API/actions/runs/49181175934), Pages/DocFX [#49181176091](https://github.com/TrentBest/FSM_API/actions/runs/49181176091), and Sith Policy [#49181175811](https://github.com/TrentBest/FSM_API/actions/runs/49181175811). The Pages artifact was uploaded; no public deployment is claimed.  
+**Status:** Partial / implemented five-beat silent, skippable, replayable cinematic; interactive browser-side Behavior Control Room; and static, artifact-derived Four Realms metadata atlas. A spatial first-person exploration world and its accessible alternate path remain future work. The latest previously validated Pages artifact is run [#49694489356](https://github.com/TrentBest/FSM_API/actions/runs/49694489356) at source `ce452cf61a88d62bac64c0c4492405d89350b0e2`; subsequent test and documentation commits are awaiting exact-head validation. The artifact is not a public deployment.  
 **Canonical Pages route:** Not assigned; no deployment is claimed.
 
 ## Shared authority
@@ -71,6 +71,8 @@ Implemented on FSM_API `development`:
 - Optional source repository, source commit, and workflow-run provenance.
 - A versioned, evidence-bearing first realm classification file; 25 of the current 66 TypeDefs have source-file/member-backed realm assignments, 41 remain explicitly unclassified, and stale type-name mappings fail closed.
 - A static [Four Realms Atlas viewer](four-realms-atlas.html) consumes the exact manifest, exposes the four regions plus the unclassified Borderlands, and lets visitors inspect every TypeDef and its members.
+- A repository-specific five-beat cinematic in `index.md` and `fsm-api-experience.js` introduces the package purpose, ownership boundaries, host-controlled lifecycle, and exploration stations. It is silent, user-paced, skippable, replayable, and caption-complete; it does not autoplay audio.
+- The Behavior Control Room provides interactive browser-side teaching models for lifecycle stepping, direct override, shared definitions, and explicit definition transfer. These are labelled as illustrative browser models, not execution of the compiled .NET runtime.
 - An artifact-grounded PE section strata inspector renders each extracted section name, RVA interval, virtual size, raw-file pointer, and raw-data size. RVA space and raw-file offsets are explicitly distinguished; these are PE layout facts, not semantic terrain or execution traces.
 - A deterministic 2D radial layout algorithm (version 0.1.0) positions atlas entities for the pinned manifest; the viewer includes a searchable accessible type index, metadata inspector, provenance, and no-script guidance.
 - Pages CI independently rebuilds the exact assembly and cartographer, generates the manifest consumed by the viewer, validates the viewer/core and manifest (including PE section evidence), stamps provenance, and uploads a Pages artifact.
@@ -80,7 +82,7 @@ Not yet implemented:
 - Matching PDB/SourceLink source mapping.
 - Focused NUnit fixtures now cover signed short/long branch offsets, switch-table target bases, valid instruction boundaries, negative/out-of-range/mid-instruction destinations, and truncated switch tables. Broader malformed-PE/metadata fixture coverage and structured per-method diagnostics for malformed or unsupported IL remain future work; malformed/truncated streams continue to fail closed.
 - Expansion and review of the source-backed classification matrix beyond its conservative first 25 assignments; unresolved/shared cases remain visible rather than guessed.
-- A cinematic, playable first-person experience and its accessible alternate exploration path. The current radial 2D atlas is not a 3D spatial world.
+- A spatial first-person exploration world and its accessible alternate exploration path. The current cinematic and interactive Control Room are browser experiences; the radial 2D atlas is not a 3D spatial world.
 - Authorized Pages deployment and independent live-route verification.
 
 The browser world must not be described as live, the atlas must not be described as a runtime trace, and a successful build/artifact upload must not be described as a Pages deployment.
