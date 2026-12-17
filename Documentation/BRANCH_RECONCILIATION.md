@@ -926,3 +926,55 @@ The following open-PR head comparisons use the live `development` ref at the tim
 | [#58](https://github.com/TrentBest/FSM_API/pull/58) | `test/integer-scheduler-parity-current` | 1 ahead / 273 behind | 1 | Draft. Scheduler parity tests are present on development; review the remaining test delta before disposition. |
 
 The remaining open PRs (#18, #20, #22, #25, #46, and #49) remain preserved. No PR was merged or closed. A high ahead count on a stale base does not prove the whole branch should be merged; preserve individual useful commits and tests through selective review only.
+
+
+## Live inventory refresh — 2026-12-16
+
+This snapshot supersedes the older branch-count observations above. It is a live GitHub API inventory taken against the current repository state; it does not change any refs.
+
+- Current canonical refs: `development` and `master`.
+- Total branch refs: **28** (26 noncanonical refs).
+- Open pull requests: **13**, with **13 distinct head branches**. All 13 head refs are protected from being treated as orphan cleanup candidates.
+- Noncanonical refs without an open PR head: **13**. These require individual history/content review; absence of an open PR is not evidence that a branch is disposable.
+
+### Open-PR head branches — preserve during reconciliation
+
+| PR | Head branch | Base branch | Current subject |
+|---:|---|---|---|
+| [#58](https://github.com/TrentBest/FSM_API/pull/58) | `test/integer-scheduler-parity-current` | `development` | Integer scheduler parity on current development |
+| [#57](https://github.com/TrentBest/FSM_API/pull/57) | `fix/integer-array-capacity-current` | `development` | Integer-backed array capacity boundary |
+| [#54](https://github.com/TrentBest/FSM_API/pull/54) | `experience/fsm-api-cinematic-arrival` | `experience/control-room-pages` | Cinematic arrival; stacked on PR #53 |
+| [#53](https://github.com/TrentBest/FSM_API/pull/53) | `experience/control-room-pages` | `development` | Behavior Control Room |
+| [#51](https://github.com/TrentBest/FSM_API/pull/51) | `feature/fsm-api-pages-lab` | `development` | Interactive Behavior Laboratory |
+| [#49](https://github.com/TrentBest/FSM_API/pull/49) | `feature/fsm-api-evidence-experience` | `development` | 2.0 experience, diagnostics, and visuals |
+| [#46](https://github.com/TrentBest/FSM_API/pull/46) | `feature/fsm-api-pages-experience` | `development` | Experience-first Pages landing |
+| [#43](https://github.com/TrentBest/FSM_API/pull/43) | `docs/fsm-api-theory-and-living-svg` | `fix/integer-definition-reregistration` | Theory and living SVG; stacked on PR #42 |
+| [#42](https://github.com/TrentBest/FSM_API/pull/42) | `fix/integer-definition-reregistration` | `development` | Tick-atomic definition replacement |
+| [#25](https://github.com/TrentBest/FSM_API/pull/25) | `benchmark-contract-docs` | `development` | Reproducible performance evidence contract |
+| [#22](https://github.com/TrentBest/FSM_API/pull/22) | `docs/readme-standard` | `development` | README alignment |
+| [#20](https://github.com/TrentBest/FSM_API/pull/20) | `docs/benchmarking` | `development` | Benchmark documentation |
+| [#18](https://github.com/TrentBest/FSM_API/pull/18) | `feature/fsm-api-2.0` | `development` | Integer-backed 2.0 runtime |
+
+### Noncanonical refs without an open PR head — review individually
+
+| Branch | Initial disposition |
+|---|---|
+| `AddingUnitTests` | Review unique test coverage against current tests before retirement. |
+| `RefactoringToHashBacking` | Historical runtime design; inspect for unique collision/identity insights, do not merge wholesale. |
+| `WindowsFormsEditor` | Separate editor/sample domain; decide whether to archive or preserve outside the core package. |
+| `chore/quiet-test-xml-doc-warnings` | Inspect workflow/config delta; likely low-risk cleanup candidate only after exact diff review. |
+| `feature/net10-validation-lane` | Inspect CI/test changes and preserve any unique validation coverage. |
+| `fix/context-validity-execution-gate` | Review behavioral fix against current runtime and fault-injection tests. |
+| `fix/integer-array-capacity-boundary` | Compare with current-development PR #57; determine whether it is superseded or has unique tests. |
+| `fix/integer-backed-array-capacity-boundary` | Compare with PR #57 and the current array-capacity implementation; avoid duplicate fixes. |
+| `fix/manual-any-state-evaluation` | Review the eight additional regression tests identified in the earlier audit; port only current-contract tests. |
+| `fix/pages-jazz-hands-docfx-fragment` | Inspect Pages/DocFX fix and compare with current successful Pages pipeline. |
+| `fix/sith-policy-fail-closed` | Inspect policy workflow history against current fail-closed policy; do not discard policy evidence blindly. |
+| `test/integer-scheduler-parity` | Compare with current-development PR #58; retain any unique scheduler cases. |
+| `test/integer-scheduler-parity-development` | Compare with PR #58 and sibling parity branch; likely duplicate candidate only after commit-level comparison. |
+
+### Reconciliation decision
+
+**NOT READY FOR MANUAL BRANCH DELETION.** No surplus branch has been declared safe to delete by this refresh. The two stacked PRs (#54 and #43) require dependency-aware review. All 13 open PR heads remain protected; all 13 unpaired refs remain review items. The repository's exact-two-branch policy remains non-compliant until the owner has reconciled useful work and manually removes approved surplus refs.
+
+No branch was merged, deleted, renamed, or force-updated by this inventory refresh.
