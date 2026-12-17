@@ -393,7 +393,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
-            var callbackException = new InvalidOperationException("forced transition exit failed");
+            var callbackException = new InvalidOperationException("forced transition target Enter failed");
             Exception reportedException = null;
             FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
             FsmApi.Error.InstanceErrorThreshold = 1;
@@ -403,8 +403,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             try
             {
                 var definition = new IntegerFSM(61010, processRate: 0);
-                definition.AddState(new IntegerFSMState(10, null, null, _ => throw callbackException));
-                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddState(new IntegerFSMState(10, null, null, null));
+                definition.AddState(new IntegerFSMState(20, _ => throw callbackException, null, null));
 
                 var runtime = new IntegerFSMRuntime();
                 runtime.Register(definition);
