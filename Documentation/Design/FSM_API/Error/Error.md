@@ -38,6 +38,11 @@ Each `FSMRuntime` owns its own dictionaries, keyed by `FSMHandleInt` and integer
 Error accounting is not a universal exception firewall.
 
 - Scheduled handle updates report callback exceptions through the instance reporter and apply threshold accounting.
+- Integer `FSMHandle.Update()` catches failures from first-entry and `Definition.Step`, reports them through its runtime-owned `ErrorReporter`, and applies cumulative instance accounting. The scheduled runtime update then drains threshold cleanup at its end-of-update boundary.
+- Integer `FSMHandle.Initialize()` is a separate explicit operation: an initial `Enter` exception propagates and is not added to runtime instance counters. Do not infer its behavior from `Update()`'s first-entry path.
+- Integer `FSMHandle.EvaluateConditions()` treats a transition-guard exception as diagnostic-only; the handle remains in its current state and its runtime instance count is unchanged.
+- Integer `FSMHandle.TransitionTo()` reports a forced-transition exception through the owning runtime reporter, records an instance failure, and rethrows the original exception. A direct call can therefore leave threshold removal pending until the owning runtime next drains lifecycle changes.
+- Integer `FSMHandle.ResetFSMInstance()` and teardown are separate lifecycle paths; their exception behavior is characterized by their own tests and must not be generalized from `Update()` or `TransitionTo()`.
 - Direct lifecycle and transition APIs may report a diagnostic and rethrow the original exception, or may treat a guard/condition failure as diagnostic-only, depending on the operation. Callers must follow the specific API's exception contract.
 - Teardown callbacks can fail. The string-backed threshold path has a guarded standalone-handle teardown and the definition-destruction path has a catch/finally cleanup; not every outer deferred action is protected by one encompassing catch/finally. Integer teardown behavior is governed by its runtime lifecycle mutation boundary.
 - An invalid context is an execution gate, not itself an error-count increment. A handle that is invalid is skipped by scheduled processing until validity is restored or the handle is explicitly removed.
