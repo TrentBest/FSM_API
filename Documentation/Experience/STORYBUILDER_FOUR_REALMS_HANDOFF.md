@@ -98,3 +98,8 @@ The browser world must not be described as live, the atlas must not be described
 - CiAi/Gauntlet: build, validation, provenance, policy, and adversarial evidence.
 
 No StoryBuilder runtime dependency is added to FSM_API. This handoff is a contract for coordination, not a claim that the repositories are already integrated at runtime.
+
+
+## Error-accounting evidence update
+
+The cross-runtime fault-injection matrix now includes paired scheduled automatic-transition source-`Exit` failure regressions: `ScheduledAutomaticTransitionExitFailure_IsDiagnosticOnlyForStringRuntime` and `ScheduledAutomaticTransitionExitFailure_IsDiagnosticOnlyForIntegerRuntime`. Both assert the original diagnostic exception, one Exit invocation, unchanged source-state identity, completed Exit bookkeeping, and no instance error count—even with both thresholds set to one. The Error design chapter, user guide, and API traceability now record this as diagnostic-only behavior, distinct from counted state callback failures and forced target-Enter failures. These additions are on `development`; exact-head CI and generated Pages artifact validation remain pending, and no public deployment is claimed.
