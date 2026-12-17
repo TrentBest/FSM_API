@@ -557,15 +557,15 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
-            var exitFailure = new InvalidOperationException("string forced transition Exit callback failed");
+            var exitFailure = new InvalidOperationException("string forced transition target Enter callback failed");
             FsmApi.Error.InstanceErrorThreshold = 1;
             FsmApi.Error.DefinitionErrorThreshold = 3;
 
             try
             {
                 FsmApi.Create.CreateFiniteStateMachine("DirectForcedTransitionFailure", 0, "Update")
-                    .State("Active", null, null, _ => throw exitFailure)
-                    .State("Next", null, null, null)
+                    .State("Active", null, null, null)
+                    .State("Next", _ => throw exitFailure, null, null)
                     .WithInitialState("Active")
                     .BuildDefinition();
                 var handle = FsmApi.Create.CreateInstance(
