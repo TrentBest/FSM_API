@@ -585,6 +585,9 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
                 {
                     owner.CurrentStateID = fromID;
                     owner.HasEnteredCurrentState = false;
+                    // The source Exit already ran before target Enter failed. Keep
+                    // teardown from invoking that same source Exit a second time.
+                    owner.HasExitedCurrentState = true;
                 }
 
                 throw;
