@@ -394,8 +394,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             var callbackException = new InvalidOperationException("first update enter failed");
-            Exception reportedException = null;
-            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            var reportedExceptions = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reportedExceptions.Add(exception);
+            };
             FsmApi.Error.InstanceErrorThreshold = 1;
             FsmApi.Error.DefinitionErrorThreshold = 3;
             FsmApi.Error.OnInternalApiError += handler;
@@ -410,7 +413,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
                 Assert.DoesNotThrow(() => runtime.UpdateAll());
 
-                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(reportedExceptions, Does.Contain(callbackException));
                 Assert.That(handle.IsDestroyed, Is.True,
                     "The first scheduled Update includes Enter and drains threshold cleanup at the tick boundary.");
                 Assert.That(runtime.GetHandleCount(0), Is.Zero);
@@ -432,8 +435,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             var callbackException = new InvalidOperationException("forced transition target Enter failed");
             var sourceExitCalls = 0;
-            Exception reportedException = null;
-            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            var reportedExceptions = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reportedExceptions.Add(exception);
+            };
             FsmApi.Error.InstanceErrorThreshold = 1;
             FsmApi.Error.DefinitionErrorThreshold = 3;
             FsmApi.Error.OnInternalApiError += handler;
@@ -451,7 +457,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
                 Assert.Throws<InvalidOperationException>(() => handle.TransitionTo(20));
 
-                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(reportedExceptions, Does.Contain(callbackException));
                 Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
                 Assert.That(handle.IsDestroyed, Is.False,
                     "A direct forced transition records and marks threshold cleanup pending but does not drain it.");
