@@ -394,6 +394,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             var callbackException = new InvalidOperationException("forced transition target Enter failed");
+            var sourceExitCalls = 0;
             Exception reportedException = null;
             FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
             FsmApi.Error.InstanceErrorThreshold = 1;
@@ -403,7 +404,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             try
             {
                 var definition = new IntegerFSM(61010, processRate: 0);
-                definition.AddState(new IntegerFSMState(10, null, null, null));
+                definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
                 definition.AddState(new IntegerFSMState(20, _ => throw callbackException, null, null));
 
                 var runtime = new IntegerFSMRuntime();
@@ -425,6 +426,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                 Assert.That(runtime.GetHandleCount(0), Is.Zero);
                 Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
                 Assert.That(runtime.GetDefinitionErrorCounts()[61010], Is.EqualTo(1));
+                Assert.That(sourceExitCalls, Is.EqualTo(1),
+                    "The source state already exited before target Enter failed; deferred teardown must not invoke source Exit twice.");
             }
             finally
             {
