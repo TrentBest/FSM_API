@@ -858,5 +858,47 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             }
         }
 
+        [Test]
+        public void DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForStringRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var exitFailure = new InvalidOperationException("string forced-transition source Exit failed");
+            var targetEnterCalls = 0;
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ForcedExitFailure", 0, "Update")
+                    .State("Active", null, null, _ => throw exitFailure)
+                    .State("Next", _ => targetEnterCalls++, null, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ForcedExitFailure",
+                    new MockStateContext("Active", "ForcedExitFailure"));
+
+                handle.TransitionTo("Next");
+
+                Assert.That(reportedException, Is.SameAs(exitFailure));
+                Assert.That(targetEnterCalls, Is.EqualTo(1),
+                    "A source Exit exception is diagnostic-only and does not prevent target entry while context remains valid.");
+                Assert.That(handle.CurrentState, Is.EqualTo("Next"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
     }
 }
