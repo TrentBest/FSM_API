@@ -350,6 +350,53 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
 
+
+        [Test]
+        public void DirectForcedTransitionFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("forced transition exit failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61010, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, null, null, _ => throw callbackException));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61010, new TestContext());
+                handle.Initialize();
+
+                Assert.Throws<InvalidOperationException>(() => handle.TransitionTo(20));
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsDestroyed, Is.False,
+                    "A direct forced transition records and marks threshold cleanup pending but does not drain it.");
+                Assert.That(runtime.GetHandleCount(0), Is.EqualTo(1));
+
+                runtime.UpdateAll();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(runtime.GetDefinitionErrorCounts()[61010], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
