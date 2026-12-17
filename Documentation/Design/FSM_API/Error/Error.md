@@ -65,7 +65,7 @@ These differences are part of the current contract, not evidence of complete beh
 ## Verification map
 
 - String-backed error API and threshold behavior, including scheduled initial-Enter failures and direct forced-transition accounting: `Tests/Error/FSM_API_ErrorAPI_Tests.cs` (`ScheduledInitialEnterFailure_UsesStringInstanceErrorAccounting`, `DirectForcedTransitionFailure_UsesStringInstanceErrorAccounting`).
-- Integer ownership, snapshots, direct-update cleanup timing, threshold accumulation, reset behavior, condition-guard isolation, explicit initialization, forced-transition accounting, and teardown: `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs`.
+- Integer ownership, snapshots, direct-update cleanup timing, threshold accumulation, reset behavior, condition-guard isolation, explicit initialization, first-update Enter accounting, forced-transition accounting, and teardown: `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs` (`FirstUpdate_InitialEnterFailure_UsesRuntimeErrorAccounting`, `DirectForcedTransitionFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup`).
 - Integer lifecycle and teardown edge cases: `Tests/IntegerBacked/FSMRuntime_LifecycleEdgeCase_Tests.cs` and `Tests/IntegerBacked/FSMRuntime_ReplacementLifecycle_Tests.cs`.
 
 The issue [#61](https://github.com/TrentBest/FSM_API/issues/61) tracks the remaining cross-runtime fault-injection matrix and any deliberate parity decisions. Passing tests for the cases above do not imply that every Enter, Update, Exit, condition, forced-transition, invalid-context, and teardown combination has equivalent behavior.
