@@ -553,6 +553,42 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void ScheduledTransitionGuardFailure_IsDiagnosticOnlyForStringRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var guardFailure = new InvalidOperationException("string transition guard failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ScheduledGuardFailure", -1, "Update")
+                    .State("Active", null, null, null)
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "Next", _ => throw guardFailure)
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ScheduledGuardFailure",
+                    new MockStateContext("Active", "ScheduledGuardFailure"));
+
+                Assert.DoesNotThrow(() => FsmApi.Interaction.Update("Update"));
+
+                Assert.That(handle.CurrentState, Is.EqualTo("Active"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(_capturedExceptions, Does.Contain(guardFailure));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void DirectForcedTransitionTargetEnterFailure_UsesStringInstanceErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
