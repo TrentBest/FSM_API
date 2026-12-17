@@ -95,6 +95,20 @@ The API provides methods to manually reset error counts for specific instances o
 
     FsmApi.Error.Reset(): Clears all accumulated error counts for both FSM instances and definitions, providing a fresh state for the system.
 
+Integer-backed runtime differences
+
+The integer-backed runtime uses the same two threshold settings and reports diagnostics through `FsmApi.Error.OnInternalApiError`, but it keeps its counters inside each `FSMRuntime`. This is deliberately separate from the static string-backed error registry.
+
+- `runtime.GetInstanceErrorCounts()` and `runtime.GetDefinitionErrorCounts()` return snapshots. Editing a returned dictionary does not change runtime state.
+- `runtime.ResetInstanceErrorCount(handle)` and `runtime.ResetDefinitionErrorCount(fsmID)` clear individual counts. There is no global integer-runtime reset; each runtime owns its own accounting.
+- When a scheduled integer handle crosses its instance threshold, the runtime queues removal and increments that definition's failure count. Reaching the definition threshold queues unregistration.
+- Pending integer lifecycle changes are processed at the end of `runtime.Update()` / `runtime.UpdateAll()`. A direct `handle.Update()` can record the failure and queue cleanup, but cleanup waits until the owning runtime next processes its lifecycle boundary.
+- Removing an integer handle clears its instance count; unregistering its definition clears its definition count. Resetting a counter does not cancel cleanup already queued.
+
+The string-backed API differs: its getters expose live mutable dictionaries, `FsmApi.Error.Reset()` clears both string-backed registries, and threshold cleanup is queued through the string runtime's deferred-modification queue. These are observable contract differences, not interchangeable APIs.
+
+For the full source-backed contract and current verification map, see [Error Accounting Contract](../Design/FSM_API/Error/Error.md). Neither runtime treats every direct API exception as an automatically swallowed update failure. In particular, direct lifecycle operations can report and rethrow, so callers must retain their own exception handling.
+
 ✅ Benefits for a Non-Coder
 
 Even if you're not a coder, this system provides powerful benefits for your projects:
