@@ -64,7 +64,7 @@ These differences are part of the current contract, not evidence of complete beh
 
 ## Verification map
 
-- String-backed error API and threshold behavior: `Tests/Error/FSM_API_ErrorAPI_Tests.cs`.
+- String-backed error API and threshold behavior, including scheduled initial-Enter failures and direct forced-transition accounting: `Tests/Error/FSM_API_ErrorAPI_Tests.cs` (`ScheduledInitialEnterFailure_UsesStringInstanceErrorAccounting`, `DirectForcedTransitionFailure_UsesStringInstanceErrorAccounting`).
 - Integer ownership, snapshots, direct-update cleanup timing, threshold accumulation, reset behavior, condition-guard isolation, explicit initialization, forced-transition accounting, and teardown: `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs`.
 - Integer lifecycle and teardown edge cases: `Tests/IntegerBacked/FSMRuntime_LifecycleEdgeCase_Tests.cs` and `Tests/IntegerBacked/FSMRuntime_ReplacementLifecycle_Tests.cs`.
 
