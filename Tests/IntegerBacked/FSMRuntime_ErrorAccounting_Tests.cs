@@ -389,7 +389,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
-        public void DirectForcedTransitionFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup()
+        public void DirectForcedTransitionTargetEnterFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
