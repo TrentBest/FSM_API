@@ -474,6 +474,53 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+        [Test]
+        public void ScheduledAutomaticTransitionExitFailure_IsDiagnosticOnlyForIntegerRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var exitFailure = new InvalidOperationException("integer automatic transition Exit failed");
+            var exitCalls = 0;
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61013, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, null, null, _ =>
+                {
+                    exitCalls++;
+                    throw exitFailure;
+                }));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => true);
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61013, new TestContext());
+
+                runtime.UpdateAll();
+
+                Assert.That(reportedException, Is.SameAs(exitFailure));
+                Assert.That(exitCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.HasEnteredCurrentState, Is.False,
+                    "The throwing Exit callback still completes the source state's exit bookkeeping.");
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False,
+                    "Automatic transition Exit failures are diagnostic-only, not instance-accounted.");
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
