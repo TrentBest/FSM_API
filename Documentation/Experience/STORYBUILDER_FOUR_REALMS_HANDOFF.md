@@ -103,3 +103,8 @@ No StoryBuilder runtime dependency is added to FSM_API. This handoff is a contra
 ## Error-accounting evidence update
 
 The cross-runtime fault-injection matrix now includes paired scheduled automatic-transition source-`Exit` failure regressions: `ScheduledAutomaticTransitionExitFailure_IsDiagnosticOnlyForStringRuntime` and `ScheduledAutomaticTransitionExitFailure_IsDiagnosticOnlyForIntegerRuntime`. Both assert the original diagnostic exception, one Exit invocation, unchanged source-state identity, completed Exit bookkeeping, and no instance error count—even with both thresholds set to one. The Error design chapter, user guide, and API traceability now record this as diagnostic-only behavior, distinct from counted state callback failures and forced target-Enter failures. These additions are on `development`; exact-head CI and generated Pages artifact validation remain pending, and no public deployment is claimed.
+
+
+## Forced-transition Exit evidence update
+
+The paired fault-injection matrix now also covers direct forced-transition source-`Exit` exceptions: `DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForStringRuntime` and `DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForIntegerRuntime`. Both assert that the original exception is reported diagnostically, target `Enter` still runs while the context remains valid, the target becomes current, and no instance error count is added even when thresholds are one. The Error design chapter, user guide, and API traceability link these regressions. Validation remains pending for the newest test changes; this is evidence expansion, not a parity sign-off or deployment claim.
