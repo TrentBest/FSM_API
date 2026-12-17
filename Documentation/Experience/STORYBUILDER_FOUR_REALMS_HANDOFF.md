@@ -3,7 +3,7 @@
 **Destination ID:** `fsm-api-behavior-laboratory`  
 **Domain owner:** FSM_API  
 **Narrative owner:** StoryBuilder  
-**Status:** Partial / implemented five-beat silent, skippable, replayable cinematic; interactive browser-side Behavior Control Room; and static, artifact-derived Four Realms metadata atlas. A spatial first-person exploration world and its accessible alternate path remain future work. The latest previously validated Pages artifact is run [#49694489356](https://github.com/TrentBest/FSM_API/actions/runs/49694489356) at source `ce452cf61a88d62bac64c0c4492405d89350b0e2`; subsequent test and documentation commits are awaiting exact-head validation. The artifact is not a public deployment.  
+**Status:** Partial / implemented five-beat silent, skippable, replayable cinematic; interactive browser-side Behavior Control Room; and static, artifact-derived Four Realms metadata atlas. A spatial first-person exploration world and its accessible alternate path remain future work. The latest successful Pages build/validation is run [#49718230330](https://github.com/TrentBest/FSM_API/actions/runs/49718230330) at source `7f00489f28ad1131599c474e9b591b02d8de4c31`. Later commits `77f254be8b52c509e7d8785daed4a2abcb22f7fa` (short-branch test-fixture correction) and `5e13857373b76cc86995c7caff31dfb5c7c0096a` (branch-ledger refresh) are awaiting exact-head validation. The artifact is not a public deployment.  
 **Canonical Pages route:** Not assigned; no deployment is claimed.
 
 ## Shared authority
