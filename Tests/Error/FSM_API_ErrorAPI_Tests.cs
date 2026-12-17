@@ -553,6 +553,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void DirectForcedTransitionFailure_UsesStringInstanceErrorAccounting()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var exitFailure = new InvalidOperationException("string forced transition Exit callback failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("DirectForcedTransitionFailure", 0, "Update")
+                    .State("Active", null, null, _ => throw exitFailure)
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "DirectForcedTransitionFailure",
+                    new MockStateContext("Active", "DirectForcedTransitionFailure"));
+
+                Assert.Throws<InvalidOperationException>(() => handle.TransitionTo("Next"));
+
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(handle.IsDestroyed, Is.False,
+                    "A direct forced transition reports and rethrows while teardown remains deferred.");
+                Assert.That(_capturedExceptions, Does.Contain(exitFailure));
+
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["DirectForcedTransitionFailure"], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void ScheduledInitialEnterFailure_UsesStringInstanceErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
