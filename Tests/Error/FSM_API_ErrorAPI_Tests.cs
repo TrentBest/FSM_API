@@ -553,7 +553,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
-        public void ScheduledTransitionGuardFailure_IsDiagnosticOnlyForStringRuntime()
+        public void ScheduledTransitionGuardFailure_UsesStringInstanceErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
@@ -576,8 +576,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 Assert.DoesNotThrow(() => FsmApi.Interaction.Update("Update"));
 
                 Assert.That(handle.CurrentState, Is.EqualTo("Active"));
-                Assert.That(handle.IsDestroyed, Is.False);
-                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The string scheduler routes a thrown guard through instance-error accounting and drains threshold cleanup at the tick boundary.");
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "Threshold teardown clears the instance counter.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey("ScheduledGuardFailure"), Is.True);
                 Assert.That(_capturedExceptions, Does.Contain(guardFailure));
             }
             finally
@@ -816,8 +819,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
             var exitFailure = new InvalidOperationException("string automatic transition Exit failed");
             var exitCalls = 0;
-            Exception reportedException = null;
-            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            var reportedExceptions = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reportedExceptions.Add(exception);
+            };
             FsmApi.Error.InstanceErrorThreshold = 1;
             FsmApi.Error.DefinitionErrorThreshold = 1;
             FsmApi.Error.OnInternalApiError += handler;
@@ -840,14 +846,17 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
                 FsmApi.Interaction.Update("Update");
 
-                Assert.That(reportedException, Is.SameAs(exitFailure));
+                Assert.That(reportedExceptions, Does.Contain(exitFailure));
                 Assert.That(exitCalls, Is.EqualTo(1));
                 Assert.That(handle.CurrentState, Is.EqualTo("Active"));
                 Assert.That(handle.HasEnteredCurrentState, Is.False,
                     "The throwing Exit callback still completes the source state's exit bookkeeping.");
-                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The string scheduler accounts the propagated Exit exception and drains threshold cleanup at the tick boundary.");
                 Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
-                    "Automatic transition Exit failures are diagnostic-only, not instance-accounted.");
+                    "Threshold teardown clears the instance counter.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey("AutomaticExitFailure"), Is.False,
+                    "The definition threshold is one, so removal of this failing instance unregisters the definition.");
             }
             finally
             {
