@@ -352,6 +352,43 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
 
         [Test]
+        public void FirstUpdate_InitialEnterFailure_UsesRuntimeErrorAccounting()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("first update enter failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61011, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, _ => throw callbackException, null, null));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61011, new TestContext());
+
+                Assert.DoesNotThrow(() => runtime.UpdateAll());
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The first scheduled Update includes Enter and drains threshold cleanup at the tick boundary.");
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts()[61011], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void DirectForcedTransitionFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
