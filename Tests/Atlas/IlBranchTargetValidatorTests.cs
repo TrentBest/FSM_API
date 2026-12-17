@@ -15,7 +15,7 @@ namespace FSM_API.Tests.Atlas
         {
             var targets = IlBranchTargetValidator.GetTargets(
                 OperandType.ShortInlineBrTarget,
-                new byte[] { 0x2B, 0xFC },
+                new byte[] { 0x2B, 0xFE },
                 1, 1, 0, 0x06000001);
 
             Assert.That(targets, Is.EqualTo(new[] { (0, 0) }));
