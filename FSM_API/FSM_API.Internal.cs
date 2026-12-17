@@ -1014,7 +1014,24 @@ namespace TheSingularityWorkshop.FSM_API
                                         continue;
                                     }
 
-                                    var result = transition.Condition.Invoke(handle.Context);
+                                    bool result;
+                                    try
+                                    {
+                                        result = transition.Condition.Invoke(handle.Context);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        // Match the integer-backed scheduler: a failed guard is
+                                        // isolated to this candidate and remains diagnostic-only.
+                                        Error.InvokeInternalApiError(
+                                            $"Error evaluating transition condition from '{transition.From}' to '{transition.To}' in FSM '{handle.Name}'.",
+                                            ex);
+                                        if (handle.IsDestroyed || !handle.Context.IsValid)
+                                        {
+                                            break;
+                                        }
+                                        continue;
+                                    }
 
                                     if (handle.IsDestroyed)
                                     {
@@ -1031,7 +1048,25 @@ namespace TheSingularityWorkshop.FSM_API
                                     if (result)
                                     {
                                         exitStarted = true;
-                                        handle.ExitState(bucket.Definition.GetState(handle.CurrentState));
+                                        try
+                                        {
+                                            handle.ExitState(bucket.Definition.GetState(handle.CurrentState));
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            // Match the integer-backed scheduler: Exit failures
+                                            // are observable diagnostics, not instance failures.
+                                            // ExitState's finally block preserves completed-exit
+                                            // bookkeeping even when user code throws.
+                                            Error.InvokeInternalApiError(
+                                                $"Error during Exit logic of state '{handle.CurrentState}' in FSM '{handle.Name}'.",
+                                                ex);
+                                            if (!handle.Context.IsValid)
+                                            {
+                                                handle.HasEnteredCurrentState = false;
+                                            }
+                                            break;
+                                        }
 
                                         if (handle.IsDestroyed)
                                         {
