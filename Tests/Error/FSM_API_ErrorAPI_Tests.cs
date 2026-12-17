@@ -553,6 +553,42 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void ScheduledInitialEnterFailure_UsesStringInstanceErrorAccounting()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var enterFailure = new InvalidOperationException("string initial Enter callback failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ScheduledEnterFailure", -1, "Update")
+                    .State("Active", _ => throw enterFailure, null, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ScheduledEnterFailure",
+                    new MockStateContext("Active", "ScheduledEnterFailure"));
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(handle.IsDestroyed, Is.True,
+                    "The scheduled string Update includes initial Enter and drains threshold teardown at the tick boundary.");
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["ScheduledEnterFailure"], Is.EqualTo(1));
+                Assert.That(_capturedExceptions, Does.Contain(enterFailure));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void DirectHandleUpdate_UpdateFailure_QueuesThresholdCleanupAndStopsLaterCallbacks()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
