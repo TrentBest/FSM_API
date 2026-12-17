@@ -101,7 +101,8 @@ The integer-backed runtime uses the same two threshold settings and reports diag
 
 - `runtime.GetInstanceErrorCounts()` and `runtime.GetDefinitionErrorCounts()` return snapshots. Editing a returned dictionary does not change runtime state.
 - `runtime.ResetInstanceErrorCount(handle)` and `runtime.ResetDefinitionErrorCount(fsmID)` clear individual counts. There is no global integer-runtime reset; each runtime owns its own accounting.
-- When a scheduled integer handle crosses its instance threshold, the runtime queues removal and increments that definition's failure count. Reaching the definition threshold queues unregistration.
+- When an integer handle's `Update()` path crosses its instance threshold, the runtime queues removal and increments that definition's failure count. Reaching the definition threshold queues unregistration.
+- The integer runtime does not treat every public callback path identically: explicit `Initialize()` entry failures propagate without runtime instance accounting; `EvaluateConditions()` guard failures are diagnostic-only; and `TransitionTo()` forced-transition failures are counted by the owning runtime and then rethrown. The regression `DirectForcedTransitionFailure_RecordsInstanceErrorAndWaitsForRuntimeCleanup` verifies that a direct forced-transition call can leave cleanup pending until the next owning runtime update.
 - Pending integer lifecycle changes are processed at the end of `runtime.Update()` / `runtime.UpdateAll()`. A direct `handle.Update()` can record the failure and queue cleanup, but cleanup waits until the owning runtime next processes its lifecycle boundary.
 - Removing an integer handle clears its instance count; unregistering its definition clears its definition count. Resetting a counter does not cancel cleanup already queued.
 
