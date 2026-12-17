@@ -553,7 +553,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
-        public void DirectForcedTransitionFailure_UsesStringInstanceErrorAccounting()
+        public void DirectForcedTransitionTargetEnterFailure_UsesStringInstanceErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
             var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
