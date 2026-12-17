@@ -352,6 +352,43 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
 
         [Test]
+        public void ScheduledTransitionGuardFailure_IsDiagnosticOnlyForIntegerRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var guardFailure = new InvalidOperationException("integer transition guard failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61012, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, null, null, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => throw guardFailure);
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61012, new TestContext());
+
+                Assert.DoesNotThrow(() => runtime.UpdateAll());
+
+                Assert.That(reportedException, Is.SameAs(guardFailure));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void FirstUpdate_InitialEnterFailure_UsesRuntimeErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
