@@ -521,6 +521,47 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
 
+        [Test]
+        public void DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForIntegerRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var exitFailure = new InvalidOperationException("integer forced-transition source Exit failed");
+            var targetEnterCalls = 0;
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61014, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, null, null, _ => throw exitFailure));
+                definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61014, new TestContext());
+                handle.Initialize();
+
+                handle.TransitionTo(20);
+
+                Assert.That(reportedException, Is.SameAs(exitFailure));
+                Assert.That(targetEnterCalls, Is.EqualTo(1),
+                    "A source Exit exception is diagnostic-only and does not prevent target entry while context remains valid.");
+                Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
