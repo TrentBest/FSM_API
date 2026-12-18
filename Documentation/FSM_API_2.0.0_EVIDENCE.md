@@ -496,3 +496,13 @@ The development line now has a separate, build-derived cartography slice. It is 
 - The live branch inventory remains **28 refs**, not the required exact `development` + `master` pair. Sith evaluation is informationally successful but remains non-compliant. No branch was deleted.
 
 The atlas is a validated Pages artifact, **not a deployment**. No Pages publication, NuGet publication, release, merge to `master`, credential change, PR closure, or branch deletion occurred. The cinematic-to-FPS experience, IL decoding, PE section strata, and PDB/SourceLink mapping remain future work.
+
+
+## Current evidence update — 2026-12-17 (supersedes older dated snapshots)
+
+- Current `development` head: `bb787012074117d57aef27b202e45ca8c908be8a`.
+- Exact-head [.NET run #49981542313](https://github.com/TrentBest/FSM_API/actions/runs/49981542313): **552 passed, 0 failed, 0 skipped** on .NET 10; build reported **0 warnings and 0 errors**. Cartographer build, deterministic atlas generation/verification, package build, and artifact uploads succeeded. NuGet publication was skipped.
+- Exact documentation/experience Pages artifact run [#49981451630](https://github.com/TrentBest/FSM_API/actions/runs/49981451630) passed on `0758d0069a2326b8844a50303f83dcb04021f25f`. DocFX, browser/atlas validation, source-link validation, .NET 10 assembly/cartographer build, manifest generation, provenance stamping, Jazz Hands tests/stamping, and artifact upload succeeded.
+- **Pages is not deployed.** The build/artifact job passed; the publication gate and deploy job were skipped on the push event. Manual publication requires `workflow_dispatch` with `deploy: true` and a live branch inventory of exactly `development` and `master`. Current inventory: 28 branches. This policy remains fail-closed; no branches were deleted or modified.
+- Error-accounting work remains a focused parity investigation, not a blanket parity sign-off. The current scheduled guard/automatic Exit and direct forced-transition Exit cases have paired string/integer regressions and aligned documentation. Counter ownership, reset semantics, cleanup boundaries, invalid-context callbacks, multi-instance definition thresholds, and teardown combinations remain open in issue [#61](https://github.com/TrentBest/FSM_API/issues/61).
+- Historical readiness percentages and older branch inventories elsewhere in this ledger are snapshots, not current measurements. No weighted readiness percentage is asserted by this update.
