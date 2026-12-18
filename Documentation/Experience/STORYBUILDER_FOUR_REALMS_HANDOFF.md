@@ -122,3 +122,26 @@ This section supersedes earlier pending-validation statements above while preser
 - StoryBuilder owns narrative, scene order, place identity, and continuity. FSM_API owns the assembly-derived atlas, runtime semantics, and exact technical evidence. The spatial first-person world and accessible alternate path remain unimplemented; the current experience is cinematic + interactive browser Control Room + 2D radial atlas.
 
 Next joint work: continue the error-accounting fault matrix and source-backed classification coverage; StoryBuilder should evolve the destination from the current browser/2D experience toward a spatial first-person journey without reclassifying browser teaching models as live runtime execution. No branch deletion, master change, NuGet publication, or Pages publication was performed.
+
+
+## Exact-head refresh — 2026-12-18
+
+This update supersedes the earlier 2026-12-17 pending-validation statements above.
+
+- Current development includes the branch-reconciliation documentation through commit `8da2b81aa01b220133c062839c217bcf90cf042e`.
+- The latest runtime/test change is validated at `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6` by [.NET run #50207385422](https://github.com/TrentBest/FSM_API/actions/runs/50207385422): **557 passed, 0 failed, 0 skipped**, with 0 warnings and 0 errors. The four harvested context-suspension callback boundary tests are included.
+- The isolated assembly cartographer, deterministic atlas generation/verification, package packing, and artifact uploads succeeded. The documentation build and local-link validation succeeded. Sith Policy run #50207385447 succeeded.
+- NuGet publication and Pages deployment were skipped. The successful build/artifact is not a public deployment and is not independent public-route verification.
+- The exact tested code commit precedes only documentation-only branch reconciliation commits; no runtime source changed after the tested head.
+- Current Pages experience remains cinematic + interactive browser Behavior Control Room + 2D radial atlas. A spatial first-person exploration world and its accessible alternate path remain unimplemented. Keep this limitation visible; do not portray the atlas as runtime execution or the browser teaching model as a live .NET runtime.
+- The current branch ledger identifies a 12-ref non-PR deletion batch for owner action. All 13 open PR heads remain protected; `RefactoringToHashBacking` is retained as historical design reference. The owner controls branch deletion. No merge, master change, NuGet publication, or Pages deployment occurred.
+
+### StoryBuilder coordination — next bounded contribution
+
+The FSM_API side has supplied the technical contract and evidence boundary. StoryBuilder should keep FSM_API's destination distinct from the Performance Laboratory and other Foundry destinations:
+- **FSM_API role:** the Workshop's explicit state/lifecycle runtime and the source of truth for string-backed and integer-backed FSM semantics.
+- **Visitor premise:** enter a Behavior Control Room to inspect how a finite-state machine is defined, scheduled, transitioned, diagnosed, and torn down; then descend into the assembly-derived atlas as a separate technical inspection layer.
+- **Evidence contract:** source-backed runtime semantics and test evidence are authoritative; the browser control room is an interactive teaching projection; the radial atlas is a deterministic 2D view of compiled assembly structure, not a runtime trace.
+- **Open experience gap:** spatial first-person exploration and the accessible alternate route are still planned, not implemented.
+
+StoryBuilder owns the canonical destination, narrative beats, cross-destination links, and roster status. FSM_API owns technical wording, runtime facts, atlas evidence, tests, and the repository's own Pages artifact. Do not create a StoryBuilder dependency in the FSM_API runtime.
