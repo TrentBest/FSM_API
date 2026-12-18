@@ -1088,3 +1088,37 @@ Fresh compare evidence confirms the entire unique source footprint is confined t
 - No Windows Forms project or source folder exists on current `development`, so there is nothing to remove from the active source tree and no core project/solution references need editing.
 
 **Disposition: approved for complete branch retirement; do not archive or port the project.** The branch contains no unique work to harvest. The available GitHub connection exposes branch creation/search/ref-update and file operations, but no branch-delete operation. Accordingly, the branch ref itself remains for the owner to delete in GitHub; no files were destructively rewritten on the historical branch. This owner decision resolves the final archive question, but the live branch inventory and exact-head CI must still be checked before declaring the two-branch gate satisfied.
+
+
+### Exact-head validation and first owner deletion batch — 2026-12-18
+
+The four callback-suspension tests on `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6` are now validated by .NET workflow run [#50207385422](https://github.com/TrentBest/FSM_API/actions/runs/50207385422):
+- .NET 10 build and test job: **success**.
+- Test result: **557 passed, 0 failed, 0 skipped**.
+- Build output: **0 warnings, 0 errors**.
+- Isolated assembly cartographer build, deterministic atlas generation/verification, package packing, and artifact uploads: success.
+- Documentation build and local-link validation: success.
+- Sith Policy run #50207385447: success.
+- NuGet publication job: skipped. No package was published. No Pages deployment was performed.
+
+The exact test head is green. The current `development` head is `b5379acf6d5e0a3aa175f049975d735beeb8485d`, which adds only the branch-disposition documentation after that tested code commit.
+
+The owner has now resolved the Windows Forms question: retire the standalone project entirely; do not archive or migrate it. The quiet-XML-warning project-file review is also complete: no unique warning configuration exists, and current development's project reference set is richer.
+
+**First manual deletion batch — 12 non-PR refs approved as superseded or explicitly rejected:**
+1. `AddingUnitTests`
+2. `WindowsFormsEditor`
+3. `chore/quiet-test-xml-doc-warnings`
+4. `feature/net10-validation-lane`
+5. `fix/context-validity-execution-gate` — unique callback tests harvested and validated on development
+6. `fix/integer-array-capacity-boundary`
+7. `fix/integer-backed-array-capacity-boundary`
+8. `fix/manual-any-state-evaluation`
+9. `fix/pages-jazz-hands-docfx-fragment`
+10. `fix/sith-policy-fail-closed`
+11. `test/integer-scheduler-parity`
+12. `test/integer-scheduler-parity-development`
+
+**Retain for now:** `RefactoringToHashBacking` is historical design material with no current-runtime merge path; preserve it until the owner explicitly decides otherwise.
+
+**Protect all 13 open-PR head refs** (including #57 and #58). Do not delete, merge, or close them as part of this batch. Keep only `development` and `master` as the intended long-term branch set after the owner performs the listed deletions and later resolves any still-open PR heads. This ledger records recommendations; no branch refs were deleted or modified by this work.
