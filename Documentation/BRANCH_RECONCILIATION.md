@@ -1067,3 +1067,12 @@ This checkpoint records source/test inspection of the 13 non-PR refs against the
 - The new regression-test commit `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6` has .NET and Sith workflows queued; update this ledger with exact results only after they complete.
 
 **Manual branch deletion readiness: NOT READY.** The two remaining narrow owner-review items and the pending exact-head CI run are still open. The active two-branch publication gate remains closed while surplus refs exist.
+
+
+### Narrow follow-up — test-project configuration and remaining archive decision
+
+The remaining `chore/quiet-test-xml-doc-warnings` project-file delta has now been read in full. Its test target, compiler settings, NUnit packages, and test SDK settings match the current project. It contains no XML-warning suppression property or unique warning configuration; its only material difference is that it lacks the current `FsmApi.Atlas` project reference. It is therefore **superseded**, not a warning-fix candidate.
+
+This leaves one owner-level disposition question among the 13 unpaired refs: whether to preserve/archive the standalone `WindowsFormsEditor` source as a historical sample or permit its manual deletion after review. The other 12 refs now have an evidence-backed disposition as integrated, superseded, or selectively harvested. This does not change the rule to preserve all 13 open-PR heads.
+
+The four newly harvested callback-suspension tests are on development at `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6`. Its .NET run `50207385422` remained queued at the latest check; Sith Policy `50207385447` completed successfully. Do not mark the new tests validated until the .NET run completes. No refs or PR states were changed.
