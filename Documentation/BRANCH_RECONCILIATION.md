@@ -978,3 +978,48 @@ This snapshot supersedes the older branch-count observations above. It is a live
 **NOT READY FOR MANUAL BRANCH DELETION.** No surplus branch has been declared safe to delete by this refresh. The two stacked PRs (#54 and #43) require dependency-aware review. All 13 open PR heads remain protected; all 13 unpaired refs remain review items. The repository's exact-two-branch policy remains non-compliant until the owner has reconciled useful work and manually removes approved surplus refs.
 
 No branch was merged, deleted, renamed, or force-updated by this inventory refresh.
+
+
+## Live inventory refresh — 2026-12-17
+
+This section supersedes earlier inventory counts above. A fresh GitHub branch query returned **28 branches**: the canonical `development` and `master`, 13 open-PR head branches that must be preserved, and 13 additional noncanonical branches requiring owner review. No refs were changed.
+
+### Canonical branches
+- `development` — active source branch.
+- `master` — published immutable NuGet state.
+
+### Preserve: open pull-request heads
+| PR | Head branch | Purpose |
+|---:|---|---|
+| #58 | `test/integer-scheduler-parity-current` | Integer scheduler parity tests |
+| #57 | `fix/integer-array-capacity-current` | Integer array-capacity safety |
+| #54 | `experience/fsm-api-cinematic-arrival` | Cinematic arrival; stacked on #53 |
+| #53 | `experience/control-room-pages` | Behavior Control Room experience |
+| #51 | `feature/fsm-api-pages-lab` | Interactive Pages laboratory |
+| #49 | `feature/fsm-api-evidence-experience` | Evidence experience/docs integration |
+| #46 | `feature/fsm-api-pages-experience` | Experience-first Pages landing |
+| #43 | `docs/fsm-api-theory-and-living-svg` | FSM theory and living SVG docs; stacked on #42 |
+| #42 | `fix/integer-definition-reregistration` | Definition replacement lifecycle work |
+| #25 | `benchmark-contract-docs` | Benchmark evidence contract |
+| #22 | `docs/readme-standard` | README/documentation standard alignment |
+| #20 | `docs/benchmarking` | Benchmark documentation |
+| #18 | `feature/fsm-api-2.0` | Integer-backed runtime / 2.0 work |
+
+### Owner review required: 13 other noncanonical branches
+- `AddingUnitTests`
+- `RefactoringToHashBacking`
+- `WindowsFormsEditor`
+- `chore/quiet-test-xml-doc-warnings`
+- `feature/net10-validation-lane`
+- `fix/context-validity-execution-gate`
+- `fix/integer-array-capacity-boundary`
+- `fix/integer-backed-array-capacity-boundary`
+- `fix/manual-any-state-evaluation`
+- `fix/pages-jazz-hands-docfx-fragment`
+- `fix/sith-policy-fail-closed`
+- `test/integer-scheduler-parity`
+- `test/integer-scheduler-parity-development`
+
+These 13 refs are not automatically disposable: compare their commits and useful changes with `development`, the retained PR heads, and each other before deciding whether to adopt or discard. In particular, the similarly named integer-array and scheduler branches may contain overlapping work; review diffs before selecting a single canonical candidate. The 13 open PR head refs are retained regardless of age until their PRs are deliberately reconciled.
+
+**Sith publication implication:** the Pages publication gate requires exactly two live branches. With 28 present, it must fail closed. This ledger identifies the exact current review set; it does not authorize deletion. The owner performs final branch removal after reviewing each branch's unique work.
