@@ -473,6 +473,50 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void DefinitionFailureCount_AccumulatesAcrossDistinctScheduledStringHandleThresholdCrossings()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateFailure = new InvalidOperationException("shared scheduled string definition failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ScheduledSharedStringDefinition", -1, "Update")
+                    .State("Active", null, _ => throw updateFailure, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var first = FsmApi.Create.CreateInstance(
+                    "ScheduledSharedStringDefinition",
+                    new MockStateContext("Active", "ScheduledSharedStringDefinition"));
+                var second = FsmApi.Create.CreateInstance(
+                    "ScheduledSharedStringDefinition",
+                    new MockStateContext("Active", "ScheduledSharedStringDefinition"));
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(second.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Interaction.Exists("ScheduledSharedStringDefinition", "Update"), Is.True,
+                    "Two distinct threshold crossings must not reach a definition threshold of three.");
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty,
+                    "Instance counters are cleared when their handles are removed.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts()["ScheduledSharedStringDefinition"], Is.EqualTo(2),
+                    "Each scheduled instance removal must contribute one definition failure.");
+                Assert.That(_capturedExceptions.Count(exception => ReferenceEquals(exception, updateFailure)), Is.EqualTo(2),
+                    "Both scheduled handles must report the original callback failure.");
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
