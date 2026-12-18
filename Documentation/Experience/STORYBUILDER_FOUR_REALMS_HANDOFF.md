@@ -108,3 +108,17 @@ The cross-runtime fault-injection matrix includes paired scheduled transition-gu
 ## Forced-transition Exit evidence update
 
 The paired fault-injection matrix now also covers direct forced-transition source-`Exit` exceptions: `DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForStringRuntime` and `DirectForcedTransitionSourceExitFailure_IsDiagnosticOnlyForIntegerRuntime`. Both assert that the original exception is reported diagnostically, target `Enter` still runs while the context remains valid, the target becomes current, and no instance error count is added even when thresholds are one. The Error design chapter, user guide, and API traceability link these regressions. Validation remains pending for the newest test changes; this is evidence expansion, not a parity sign-off or deployment claim.
+
+
+## Current validation and publication status — 2026-12-17
+
+This section supersedes earlier pending-validation statements above while preserving them as historical handoff notes.
+
+- Current source branch: `development` at `bb787012074117d57aef27b202e45ca8c908be8a`.
+- Exact-head [.NET run #49981542313](https://github.com/TrentBest/FSM_API/actions/runs/49981542313) completed successfully: **552 passed, 0 failed, 0 skipped** on .NET 10; build reported **0 warnings and 0 errors**. The isolated cartographer build, deterministic atlas generation/verification, and package/artifact creation also succeeded. NuGet publication was skipped.
+- Exact-documentation-revision [Pages run #49981451630](https://github.com/TrentBest/FSM_API/actions/runs/49981451630) completed successfully on `0758d0069a2326b8844a50303f83dcb04021f25f`. DocFX generation, browser experience and atlas checks, source-link validation, .NET 10 assembly/cartographer rebuild, atlas generation, provenance stamping, Jazz Hands tests/stamping, and Pages artifact upload succeeded.
+- **No public Pages deployment is claimed.** The Pages workflow's build job succeeded, while both the Sith publication gate and the deploy job were skipped because this was a push-triggered validation run. Actual publication requires an explicit `workflow_dispatch` with `deploy: true`, and the live branch inventory must be exactly `development` and `master`. The live inventory currently contains 28 branches, so publication is fail-closed pending owner-controlled reconciliation.
+- The successful artifact corresponds to the current documentation/experience source; the subsequent `bb787012` commit only completed a test import required by the .NET suite. The Pages artifact still must not be described as a deployed site or as independent route verification.
+- StoryBuilder owns narrative, scene order, place identity, and continuity. FSM_API owns the assembly-derived atlas, runtime semantics, and exact technical evidence. The spatial first-person world and accessible alternate path remain unimplemented; the current experience is cinematic + interactive browser Control Room + 2D radial atlas.
+
+Next joint work: continue the error-accounting fault matrix and source-backed classification coverage; StoryBuilder should evolve the destination from the current browser/2D experience toward a spatial first-person journey without reclassifying browser teaching models as live runtime execution. No branch deletion, master change, NuGet publication, or Pages publication was performed.
