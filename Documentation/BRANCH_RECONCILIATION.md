@@ -1023,3 +1023,47 @@ This section supersedes earlier inventory counts above. A fresh GitHub branch qu
 These 13 refs are not automatically disposable: compare their commits and useful changes with `development`, the retained PR heads, and each other before deciding whether to adopt or discard. In particular, the similarly named integer-array and scheduler branches may contain overlapping work; review diffs before selecting a single canonical candidate. The 13 open PR head refs are retained regardless of age until their PRs are deliberately reconciled.
 
 **Sith publication implication:** the Pages publication gate requires exactly two live branches. With 28 present, it must fail closed. This ledger identifies the exact current review set; it does not authorize deletion. The owner performs final branch removal after reviewing each branch's unique work.
+
+
+## Branch archaeology checkpoint — 2026-12-17
+
+This checkpoint records source/test inspection of the 13 non-PR refs against the live `development` tree. It is selective reconciliation, not branch retirement authorization. The 13 open-PR heads remain protected.
+
+### Behavioral branches
+
+| Branch | Fresh compare to development | Evidence inspected | Disposition |
+|---|---:|---|---|
+| `fix/context-validity-execution-gate` | 17 ahead / 737 behind; 4 files | Its update-test file contains focused invalidation-at-callback-boundary cases. Existing development already covers invalid-context suspension/resumption, invalidation during update/guard/exit, manual evaluation, and forced transitions. Four missing throw/invalidation combinations were ported as tests in commit [`fb49eb4`](https://github.com/TrentBest/FSM_API/commit/fb49eb48b0e45da139755e1f587bd82b1f3d5bc6): invalidation during initial Enter; invalidation followed by an Update exception; invalidation followed by a transition-guard exception; and invalidation followed by an Exit exception with re-entry on resume. | **Useful tests selectively harvested.** The branch's runtime source is far behind and must not be merged wholesale. CI for the port is pending at this checkpoint. |
+| `fix/manual-any-state-evaluation` | 15 ahead / 934 behind; 3 files | Current development already has the eight additional Any-State evaluation regressions identified in the earlier review, with current-contract implementations and later safety coverage. | **Superseded by development.** No source/test delta identified for porting. |
+| `fix/integer-array-capacity-boundary` | 8 ahead / 516 behind; 3 files | Its ten integer capacity contract test names are all present in current development. The source/test footprint overlaps the other two capacity refs and open PR #57. | **Likely superseded.** Keep open PR #57 as the active review head; do not merge this stale branch. |
+| `fix/integer-backed-array-capacity-boundary` | 3 ahead / 469 behind; 3 files | The same ten capacity contract test names are present in current development. Pairwise comparison with the current PR head shows overlapping FSM/runtime/test files plus older documentation drift. | **Likely superseded.** No missing test method identified; preserve #57 as the active head. |
+| `test/integer-scheduler-parity` | 2 ahead / 512 behind; 1 file | Its ten parity test method names are all present in development and in the current PR #58 branch. | **Superseded by development/#58.** No unique test method identified. |
+| `test/integer-scheduler-parity-development` | 1 ahead / 469 behind; 1 file | Its ten parity test method names are all present in development and in current PR #58. Pairwise comparison shows the current PR head is five commits ahead and one behind this ref, with the parity test file as the only non-ledger difference. | **Superseded candidate.** Keep #58 open; no need to merge this historical ref. |
+
+### CI, Pages, and policy branches
+
+| Branch | Fresh compare to development | Evidence inspected | Disposition |
+|---|---:|---|---|
+| `fix/sith-policy-fail-closed` | 2 ahead / 506 behind; 1 file | `.github/workflows/sith-policy.yml` has the exact same blob SHA on the branch and development: `ad0d2434fa5379bbdf8854290f39e2596d49c270`. | **Already integrated byte-for-byte.** No port required. |
+| `fix/pages-jazz-hands-docfx-fragment` | 4 ahead / 479 behind; 3 files | Development contains the complete Jazz Hands fragment-aware stamping behavior and tests. The branch workflow is an older/smaller Pages pipeline; current development has the richer DocFX, .NET 10 assembly/cartographer, atlas, provenance, and experience validation pipeline. The script/test blobs differ, so this is semantic supersession, not byte identity. | **Superseded by current Pages pipeline.** Do not replace the newer workflow with the branch version. |
+| `feature/net10-validation-lane` | 2 ahead / 516 behind; 2 files | Branch workflow already targets .NET 10, but development also targets .NET 10 and contains the expanded current workflow. The branch's project-file delta is not sufficient evidence of a unique validation capability. | **Likely superseded.** Retain no workflow wholesale; inspect only any remaining project-property delta before owner retirement. |
+| `chore/quiet-test-xml-doc-warnings` | 2 ahead / 500 behind; 1 file | Both branch and development target `net10.0`; the project-file blobs differ, but the branch does not introduce a distinct target framework. | **Needs final narrow property review.** Do not port a broad project-file replacement; retain only a demonstrably useful warning configuration if current build evidence requires it. |
+
+### Historical and sample branches
+
+| Branch | Fresh compare to development | Evidence inspected | Disposition |
+|---|---:|---|---|
+| `AddingUnitTests` | 2 ahead / 1,336 behind; 5 files | The older FSMState tests cover constructor validation, callback invocation/null setters, and `ToString`. Current development has corresponding constructor, callback, null-action, and formatting coverage with newer API names and broader cases. | **Test coverage superseded.** No additional state-test method is needed from this branch. |
+| `RefactoringToHashBacking` | 2 ahead / 1,232 behind; 7 files | Historical refactor changes the older string-backed FSM/handle/state/transition/interaction/context implementation. It predates the current split string/integer runtime and current lifecycle/error contracts. | **Historical design only.** Do not merge; preserve branch as a reference until owner retirement. |
+| `WindowsFormsEditor` | 2 ahead / 1,429 behind; 16 files | Compare identifies a standalone WinForms editor project and designer/resource files, separate from the core library. | **Separate historical sample/tooling.** Do not pull Windows Forms dependencies into the core runtime. Decide whether its source merits a dedicated archive/sample before manual retirement. |
+
+### Reconciliation result
+
+- Four new callback-boundary regression tests were harvested from `fix/context-validity-execution-gate` into development. No stale branch was merged.
+- Sith fail-closed policy is already byte-identical to development.
+- Any-State, integer-capacity, scheduler-parity, Pages/DocFX, and FSMState test work is represented in current development or the retained current PR heads.
+- Two narrow items remain before calling the entire unpaired set dispositioned: inspect the exact warning-property delta in `chore/quiet-test-xml-doc-warnings`, and decide whether to archive the standalone `WindowsFormsEditor` source.
+- Keep all 13 open-PR head refs protected. No branch was deleted, renamed, force-updated, or merged. No PR was closed. No NuGet publication or Pages deployment was initiated.
+- The new regression-test commit `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6` has .NET and Sith workflows queued; update this ledger with exact results only after they complete.
+
+**Manual branch deletion readiness: NOT READY.** The two remaining narrow owner-review items and the pending exact-head CI run are still open. The active two-branch publication gate remains closed while surplus refs exist.
