@@ -1076,3 +1076,15 @@ The remaining `chore/quiet-test-xml-doc-warnings` project-file delta has now bee
 This leaves one owner-level disposition question among the 13 unpaired refs: whether to preserve/archive the standalone `WindowsFormsEditor` source as a historical sample or permit its manual deletion after review. The other 12 refs now have an evidence-backed disposition as integrated, superseded, or selectively harvested. This does not change the rule to preserve all 13 open-PR heads.
 
 The four newly harvested callback-suspension tests are on development at `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6`. Its .NET run `50207385422` remained queued at the latest check; Sith Policy `50207385447` completed successfully. Do not mark the new tests validated until the .NET run completes. No refs or PR states were changed.
+
+
+### Owner disposition — Windows Forms editor rejected — 2026-12-17
+
+The repository owner has explicitly decided to discard the standalone Windows Forms editor: it is not part of the FSM_API core domain, is not remembered as important, and belongs elsewhere if ever revived. No archive or migration into this repository is wanted.
+
+Fresh compare evidence confirms the entire unique source footprint is confined to the stale `WindowsFormsEditor` branch:
+- 14 files under `FSM_API_WindowsEditor/` (the standalone project, solution, forms, designer code, resources, and entry point).
+- One obsolete `.github/workflows/dotnet.yml` change that targets .NET 8 and the old master-only pipeline; current development already has the .NET 10 pipeline and current validation/atlas/docs workflow.
+- No Windows Forms project or source folder exists on current `development`, so there is nothing to remove from the active source tree and no core project/solution references need editing.
+
+**Disposition: approved for complete branch retirement; do not archive or port the project.** The branch contains no unique work to harvest. The available GitHub connection exposes branch creation/search/ref-update and file operations, but no branch-delete operation. Accordingly, the branch ref itself remains for the owner to delete in GitHub; no files were destructively rewritten on the historical branch. This owner decision resolves the final archive question, but the live branch inventory and exact-head CI must still be checked before declaring the two-branch gate satisfied.
