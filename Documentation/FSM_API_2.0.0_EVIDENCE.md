@@ -506,3 +506,18 @@ The atlas is a validated Pages artifact, **not a deployment**. No Pages publicat
 - **Pages is not deployed.** The build/artifact job passed; the publication gate and deploy job were skipped on the push event. Manual publication requires `workflow_dispatch` with `deploy: true` and a live branch inventory of exactly `development` and `master`. Current inventory: 28 branches. This policy remains fail-closed; no branches were deleted or modified.
 - Error-accounting work remains a focused parity investigation, not a blanket parity sign-off. The current scheduled guard/automatic Exit and direct forced-transition Exit cases have paired string/integer regressions and aligned documentation. Counter ownership, reset semantics, cleanup boundaries, invalid-context callbacks, multi-instance definition thresholds, and teardown combinations remain open in issue [#61](https://github.com/TrentBest/FSM_API/issues/61).
 - Historical readiness percentages and older branch inventories elsewhere in this ledger are snapshots, not current measurements. No weighted readiness percentage is asserted by this update.
+
+
+## Exact-head validation refresh — 2026-12-18
+
+This section supersedes the 2026-12-17 current-evidence snapshot above.
+
+- Current `development` head: `0410e1525711e451ee79537a8fb80ecdcb1a5b74`.
+- Runtime/test source is unchanged from the exact tested ancestor `fb49eb48b0e45da139755e1f587bd82b1f3d5bc6`; the five commits between that test head and current development modify only `Documentation/BRANCH_RECONCILIATION.md` and `Documentation/Experience/STORYBUILDER_FOUR_REALMS_HANDOFF.md`.
+- Exact .NET 10 run [#50207385422](https://github.com/TrentBest/FSM_API/actions/runs/50207385422): **557 passed, 0 failed, 0 skipped**; 0 build warnings and 0 errors. The four harvested invalid-context callback-boundary regressions are included.
+- The same run successfully built the isolated assembly cartographer, generated and verified the deterministic atlas, packed the package, and uploaded artifacts. Documentation generation and local-link validation succeeded.
+- Sith Policy run [#50207385447](https://github.com/TrentBest/FSM_API/actions/runs/50207385447) succeeded.
+- Exact-current-head workflows are also running for documentation commit `0410e152...`: .NET #1759, Documentation Pages #629, and Sith Policy #1484. Their results are intentionally not inferred from the ancestor run.
+- NuGet publication was skipped. No public Pages deployment or independent live-route verification is claimed.
+- Current branch inventory remains 28 refs. The owner has an evidence-backed first deletion batch of 12 non-PR refs in `Documentation/BRANCH_RECONCILIATION.md`; all 13 open PR heads remain protected. `RefactoringToHashBacking` is retained as historical reference.
+- The Pages experience remains cinematic + browser Behavior Control Room + 2D radial atlas. A spatial first-person world and accessible alternate path remain unimplemented.
