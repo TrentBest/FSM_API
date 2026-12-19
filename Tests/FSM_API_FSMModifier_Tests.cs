@@ -219,9 +219,58 @@ namespace TheSingularityWorkshop.FSM_API.Tests
 
 
 
+        /// <summary>
+        /// Scheduler changes update both registry metadata and the public FSM definition.
+        /// A later modifier that changes only behavior must preserve the existing rate.
+        /// </summary>
+        [Test]
+        public void FSMModifier_SchedulerChangesKeepDefinitionAndRegistryMetadataInSync()
+        {
+            var definition = FsmApi.Internal.GetFsmDefinition(FsmName, ProcessGroup);
+            var handle = FsmApi.Create.CreateInstance(FsmName, new MockStateContext(), ProcessGroup);
+
+            new FSMModifier(definition)
+                .WithProcessRate(3)
+                .ModifyDefinition();
+
+            var updated = FsmApi.Internal.GetBucket(FsmName, ProcessGroup);
+            Assert.That(updated.ProcessRate, Is.EqualTo(3));
+            Assert.That(updated.Definition.ProcessRate, Is.EqualTo(3));
+
+            new FSMModifier(definition)
+                .WithState("Additional", null, null, null)
+                .ModifyDefinition();
+
+            Assert.That(updated.ProcessRate, Is.EqualTo(3),
+                "A modifier that does not request a rate change must preserve the current scheduler rate.");
+            Assert.That(updated.Definition.ProcessRate, Is.EqualTo(3));
+            Assert.That(updated.Instances, Does.Contain(handle));
+        }
+
+        /// <summary>
+        /// Moving a definition updates its public group metadata and registry membership.
+        /// </summary>
+        [Test]
+        public void FSMModifier_ProcessGroupChangeKeepsDefinitionAndRegistryMetadataInSync()
+        {
+            var definition = FsmApi.Internal.GetFsmDefinition(FsmName, ProcessGroup);
+            var handle = FsmApi.Create.CreateInstance(FsmName, new MockStateContext(), ProcessGroup);
+
+            new FSMModifier(definition)
+                .WithProcessGroup("Reassigned")
+                .ModifyDefinition();
+
+            Assert.That(FsmApi.Internal.GetBucket(FsmName, ProcessGroup), Is.Null,
+                "The old processing-group bucket must no longer contain the definition.");
+            var moved = FsmApi.Internal.GetBucket(FsmName, "Reassigned");
+            Assert.That(moved, Is.Not.Null);
+            Assert.That(moved.Definition.ProcessingGroup, Is.EqualTo("Reassigned"));
+            Assert.That(moved.Instances, Does.Contain(handle));
+        }
+
     }
     /// <summary>
-    /// 
+    ///
     /// </summary>
     public class MockState : FSMState
     {
