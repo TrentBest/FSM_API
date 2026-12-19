@@ -942,6 +942,59 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+        [Test]
+        public void ScheduledThresholdFailure_PreservesDiagnosticEventOrderThroughThrowingExit()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateFailure = new InvalidOperationException("scheduled update failed");
+            var exitFailure = new InvalidOperationException("teardown exit failed");
+            var diagnostics = new List<(string Message, Exception Exception)>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, exception) =>
+                diagnostics.Add((message, exception));
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61021, processRate: -1);
+                definition.AddState(new IntegerFSMState(
+                    10,
+                    null,
+                    _ => throw updateFailure,
+                    _ => throw exitFailure));
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61021, new TestContext());
+
+                runtime.UpdateAll();
+
+                Assert.That(diagnostics, Has.Count.EqualTo(4));
+                Assert.That(diagnostics[0].Message, Does.Contain("Integer FSM instance '61021'"));
+                Assert.That(diagnostics[0].Exception, Is.SameAs(updateFailure));
+                Assert.That(diagnostics[1].Message, Does.Contain("recorded a failing instance removal"));
+                Assert.That(diagnostics[1].Exception, Is.Null);
+                Assert.That(diagnostics[2].Message, Does.Contain("reached its definition error threshold"));
+                Assert.That(diagnostics[2].Exception, Is.Null);
+                Assert.That(diagnostics[3].Message, Does.Contain("Error during teardown of integer FSM '61021'"));
+                Assert.That(diagnostics[3].Exception, Is.SameAs(exitFailure));
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61021), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
