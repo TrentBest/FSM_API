@@ -45,6 +45,11 @@ The `IStateContext` provides this crucial bridge:
   * **Access to Data:** It allows state actions (`onEnter`, `onUpdate`, `onExit`) and transition conditions to read and modify the specific properties of your object (e.g., `currentHealth`, `IsDoorOpen`).
   * **Execution of Logic:** It provides the methods that states will call to perform actual work (e.g., `PlayAnimation()`, `ApplyDamage()`).
   * **Execution Eligibility, Not Ownership:** `IsValid` controls whether computation may run; it does not destroy or unregister a handle. The caller owns the context, and explicit handle destruction controls instance teardown.
+  * **Persistence Is Host-Owned:** `IStateContext` is an in-memory runtime contract, not a persistence interface. FSM_API does not save, load, warehouse, cache, or own application data. A host may populate its context from its own repositories or services and persist changes through those same owners.
+
+### Memory and persistence are outside FSM_API
+
+In Workshop applications, **DataWarehouse** is the memory technology. It belongs behind the consuming application's domain boundary; FSM_API should receive only the context and behavior it needs. **SingularityWarehouse** serves a different purpose: it is the AEC-facing external software/API adapter layer, not a memory store. Neither system should be pulled into FSM_API as a runtime dependency. This separation keeps the FSM engine reusable and prevents a state-machine library from becoming an accidental data-access or integration platform.
 
 -----
 
