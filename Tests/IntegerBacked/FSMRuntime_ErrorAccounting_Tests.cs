@@ -1073,6 +1073,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
             try
             {
+                var firstContext = new TestContext { Name = "first sibling" };
+                var secondContext = new TestContext { Name = "second sibling" };
                 var definition = new IntegerFSM(61023, processRate: -1);
                 definition.AddState(new IntegerFSMState(
                     10,
@@ -1085,8 +1087,6 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                         : secondExitFailure));
                 var runtime = new IntegerFSMRuntime();
                 runtime.Register(definition);
-                var firstContext = new TestContext { Name = "first sibling" };
-                var secondContext = new TestContext { Name = "second sibling" };
                 var first = runtime.CreateInstance(61023, firstContext);
                 var second = runtime.CreateInstance(61023, secondContext);
 
