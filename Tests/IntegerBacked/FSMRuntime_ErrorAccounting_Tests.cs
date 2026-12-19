@@ -1024,19 +1024,20 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
                 Assert.DoesNotThrow(() => handle.Update());
 
-                Assert.That(diagnostics, Has.Count.EqualTo(1),
-                    "A direct handle update reports its failure immediately but leaves queued removal to its owner.");
+                Assert.That(diagnostics, Has.Count.EqualTo(3),
+                    "The direct handle reports instance failure, definition failure, and threshold scheduling immediately; structural teardown remains pending.");
+                Assert.That(diagnostics[0].Message, Does.Contain("Integer FSM instance '61022'"));
                 Assert.That(diagnostics[0].Exception, Is.SameAs(updateFailure));
+                Assert.That(diagnostics[1].Message, Does.Contain("recorded a failing instance removal"));
+                Assert.That(diagnostics[1].Exception, Is.Null);
+                Assert.That(diagnostics[2].Message, Does.Contain("reached its definition error threshold"));
+                Assert.That(diagnostics[2].Exception, Is.Null);
                 Assert.That(handle.IsDestroyed, Is.False);
                 Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
 
                 runtime.UpdateAll();
 
                 Assert.That(diagnostics, Has.Count.EqualTo(4));
-                Assert.That(diagnostics[1].Message, Does.Contain("recorded a failing instance removal"));
-                Assert.That(diagnostics[1].Exception, Is.Null);
-                Assert.That(diagnostics[2].Message, Does.Contain("reached its definition error threshold"));
-                Assert.That(diagnostics[2].Exception, Is.Null);
                 Assert.That(diagnostics[3].Message, Does.Contain("Error during teardown of integer FSM '61022'"));
                 Assert.That(diagnostics[3].Exception, Is.SameAs(exitFailure));
 
