@@ -569,3 +569,13 @@ Implementation/test head: [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https://git
 - This is a focused test/evidence increment, not a runtime source change or completion of issue #61.
 
 Branch reconciliation remains owner-controlled; the exact-two-branch policy is not yet satisfied. NuGet publication and public Pages deployment were not performed. The master branch remains untouched.
+
+## Current validated implementation checkpoint — 2026-12-19 (diagnostic ordering)
+
+Implementation/test head: [e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c](https://github.com/TrentBest/FSM_API/commit/e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c).
+
+- [.NET workflow #50429600858](https://github.com/TrentBest/FSM_API/actions/runs/50429600858) passed **564/564 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings/errors; cartographer/atlas generation and NuGet artifact packing succeeded.
+- Scheduled integer threshold failure now has an explicit diagnostic-order regression spanning instance accounting, definition accounting, threshold scheduling, and a throwing teardown Exit. It verifies original exception identity and final cleanup.
+- Integer sibling teardown resilience and numeric definition-ID reuse are also covered at this checkpoint.
+
+This is a validated test increment, not a runtime source change or full issue #61 sign-off. Exact-two-branch compliance remains blocked by surplus refs. NuGet publication and public Pages deployment were not performed; master remains untouched.
