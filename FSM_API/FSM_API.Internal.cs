@@ -833,56 +833,56 @@ namespace TheSingularityWorkshop.FSM_API
             /// when attempting to remove it from its old group (this indicates an internal inconsistency).</exception>
             internal static void SetProcessGroup(string processGroup, FsmBucket bucket)
             {
-                // Nullability: `bucket` parameter is non-nullable.
-                if (bucket == null) // Explicit null check for clarity, though compiler might warn if you use it without one later.
+                if (bucket == null)
                 {
-                    throw new ArgumentNullException(nameof(bucket), "FsmBucket cannot be null when setting its process group.");
+                    throw new ArgumentNullException(nameof(bucket));
                 }
-
-                if (!_buckets.ContainsKey(processGroup))
+                if (string.IsNullOrWhiteSpace(processGroup))
                 {
-                    // This method implicitly creates the group via GetOrCreateBucketProcessingGroup if needed.
-                    // Create.CreateProcessingGroup is likely just a wrapper around GetOrCreateBucketProcessingGroup.
-                    // If Create.CreateProcessingGroup can throw, you might want to consider that.
-                    // Assuming it works as expected.
-                    Create.CreateProcessingGroup(processGroup);
+                    throw new ArgumentException("Processing group cannot be null or empty.", nameof(processGroup));
                 }
-
-                // Nullability: bucket.Definition is FSM?
                 if (bucket.Definition == null)
                 {
-                    // If the bucket doesn't have a definition, it cannot be meaningfully moved/registered.
                     throw new InvalidOperationException("Cannot set process group for an FsmBucket with a null Definition.");
                 }
 
-                // Nullability: .First() could throw InvalidOperationException if no element matches.
-                // .Value.ContainsKey(bucket.Definition.Name) ensures the nested dictionary contains the key.
-                // .Value.Remove(bucket.Definition.Name) removes the item.
-                // We need to find the CURRENT process group of the bucket.
-                // This line looks for *any* process group that contains this bucket's definition name.
-                // This could be problematic if the same definition name exists in multiple groups
-                // (which is generally allowed if FSMs are unique *per group*).
-                // If it's unique across *all* groups, then this logic is okay, but then `bucket.Definition.Name`
-                // should probably be globally unique.
-
-                // Let's assume for now that the intent is to remove it from its *current* group
-                // wherever that might be.
-                var currentGroupEntry = _buckets.FirstOrDefault(pg => pg.Value.ContainsKey(bucket.Definition.Name)); // Use ! since we just checked Definition for null
-                if (currentGroupEntry.Value != null) // Check if FirstOrDefault found an entry
+                var definitionName = bucket.Definition.Name;
+                var targetBuckets = GetOrCreateBucketProcessingGroup(processGroup);
+                if (targetBuckets.TryGetValue(definitionName, out var targetBucket) &&
+                    !ReferenceEquals(targetBucket, bucket))
                 {
-                    currentGroupEntry.Value.Remove(bucket.Definition.Name);
-                }
-                else
-                {
-                    // This means the bucket was not found in any existing group, which might be an error state
-                    // if this method is only called for already-registered buckets.
-                    // Depending on desired behavior, you might throw an exception or log an error.
-                    Error.InvokeInternalApiError($"SetProcessGroup: FsmBucket for '{bucket.Definition.Name}' not found in any existing processing group. Adding to '{processGroup}'.", null);
+                    throw new InvalidOperationException(
+                        $"FSM definition '{definitionName}' already exists in processing group '{processGroup}'.");
                 }
 
-                // Nullability: _buckets[processGroup] is Dictionary<string, FsmBucket> (non-nullable).
-                // bucket.Definition.Name is guaranteed non-null here due to the check above.
-                _buckets[processGroup].Add(bucket.Definition.Name, bucket);
+                // Locate this exact bucket by reference. Definition names are only unique
+                // within a processing group, so searching by name alone can move the wrong FSM.
+                var sourceGroupEntry = _buckets.FirstOrDefault(group =>
+                    group.Value.TryGetValue(definitionName, out var candidate) &&
+                    ReferenceEquals(candidate, bucket));
+
+                if (sourceGroupEntry.Value != null)
+                {
+                    sourceGroupEntry.Value.Remove(definitionName);
+                }
+                else if (targetBucket == null || !ReferenceEquals(targetBucket, bucket))
+                {
+                    Error.InvokeInternalApiError(
+                        $"SetProcessGroup: FsmBucket for '{definitionName}' was not registered by reference. Adding it to '{processGroup}'.",
+                        null);
+                }
+
+                targetBuckets[definitionName] = bucket;
+                bucket.Definition.ProcessingGroup = processGroup;
+
+                // The definition cohort owns scheduling after the move. Keep every live
+                // handle's routing metadata aligned so update, destroy, and diagnostics
+                // continue to address the same bucket.
+                foreach (var handle in bucket.Instances)
+                {
+                    handle.Definition = bucket.Definition;
+                    handle.ProcessingGroup = processGroup;
+                }
             }
 
 
