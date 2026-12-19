@@ -161,3 +161,12 @@ The latest FSM_API implementation/test head is [e9c4cb2a1ef109c9b58c931b7234afaf
 A new regression verifies the scheduled integer-runtime diagnostic sequence from instance failure through definition threshold scheduling and a throwing teardown Exit, including original exception identity and final cleanup. Together with the preceding sibling-teardown and numeric-ID reuse tests, this strengthens source-backed lifecycle evidence without changing the experience's narrative ownership.
 
 The StoryBuilder boundary remains unchanged: StoryBuilder owns destination identity, scene order, and cross-destination continuity; FSM_API owns runtime semantics, tests, and compiled atlas facts. The browser Control Room remains a teaching projection, the radial atlas remains compiled-structure evidence rather than a runtime trace, and spatial first-person exploration plus the accessible alternate route remain unimplemented. No public Pages deployment is claimed.
+
+
+## Technical evidence refresh — 2026-12-19 (direct integer threshold call)
+
+The FSM_API implementation/test checkpoint advanced to [b9ba716eeace39b1f6ebcfa5e29b0c605536d418](https://github.com/TrentBest/FSM_API/commit/b9ba716eeace39b1f6ebcfa5e29b0c605536d418). Exact-head [.NET workflow #50431669009](https://github.com/TrentBest/FSM_API/actions/runs/50431669009) passed **565/565 tests**, 0 failed, 0 skipped; the .NET 10 build/test step reported 0 warnings and 0 errors. The isolated cartographer build, deterministic atlas generation/verification, documentation build, and NuGet artifact packing succeeded.
+
+The direct integer-handle threshold regression now records the observed order precisely: three threshold-related diagnostics occur during the direct handle update, but structural removal waits for the owning runtime's next update boundary. A throwing teardown Exit then produces the fourth diagnostic. The test verifies exception identity and final handle, definition, and counter cleanup.
+
+This is runtime evidence owned by FSM_API. It does not alter StoryBuilder's destination or narrative authority. The browser Control Room remains an illustrative teaching projection, the radial atlas remains compiled-structure evidence rather than a runtime trace, and spatial first-person exploration plus its accessible alternate route remain unimplemented. The successful build is not a public Pages deployment; NuGet publication and Pages deployment were skipped.
