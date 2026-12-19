@@ -19,19 +19,16 @@
     "feature/fsm-api-pages-experience",
     "feature/fsm-api-pages-lab",
     "fix/integer-array-capacity-current",
-    "fix/integer-backed-array-capacity-boundary",
     "fix/integer-definition-reregistration",
-    "fix/manual-any-state-evaluation",
-    "fix/pages-jazz-hands-docfx-fragment",
     "fix/sith-policy-fail-closed",
     "master",
     "test/integer-scheduler-parity",
     "test/integer-scheduler-parity-current",
     "test/integer-scheduler-parity-development"
   ],
-  "branch_count": 22,
+  "branch_count": 19,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-19T02:23:27Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/50431215551",
-  "triggering_commit": "caf8be64eec51cb6037cc39f2009442504aca96b"
+  "evaluated_at": "2026-12-19T02:24:08Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/50431299413",
+  "triggering_commit": "13301dc5883f49b293a01ca335525400ff052546"
 }
