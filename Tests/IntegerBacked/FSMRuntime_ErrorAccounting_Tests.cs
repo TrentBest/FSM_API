@@ -569,6 +569,287 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
 
+        [Test]
+        public void ContextInvalidatedThenThrownByInitialEnter_SuspendsIntegerHandleUntilReentry()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new TestContext();
+            var enterCalls = 0;
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var callbackFailure = new InvalidOperationException("integer Enter invalidated context");
+            var reported = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reported.Add(exception);
+            };
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61015, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, ctx =>
+                {
+                    enterCalls++;
+                    if (enterCalls == 1)
+                    {
+                        ctx.IsValid = false;
+                        throw callbackFailure;
+                    }
+                }, _ => updateCalls++, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => { guardCalls++; return true; });
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61015, context);
+
+                runtime.UpdateAll();
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(enterCalls, Is.EqualTo(1));
+                Assert.That(updateCalls, Is.Zero);
+                Assert.That(guardCalls, Is.Zero);
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(reported, Does.Contain(callbackFailure));
+
+                runtime.UpdateAll();
+                Assert.That(enterCalls, Is.EqualTo(1), "An invalid context must suspend the next scheduled update.");
+
+                context.IsValid = true;
+                runtime.UpdateAll();
+
+                Assert.That(enterCalls, Is.EqualTo(2), "A failed Enter must be retried after context re-entry.");
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1),
+                    "A successful re-entry does not reset the cumulative instance error count.");
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByUpdate_SuspendsIntegerHandleAndSkipsTransitions()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new TestContext();
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var callbackFailure = new InvalidOperationException("integer Update invalidated context");
+            var reported = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reported.Add(exception);
+            };
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61016, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, null, ctx =>
+                {
+                    updateCalls++;
+                    if (updateCalls == 1)
+                    {
+                        ctx.IsValid = false;
+                        throw callbackFailure;
+                    }
+                }, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => { guardCalls++; return true; });
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61016, context);
+
+                runtime.UpdateAll();
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.Zero);
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.HasEnteredCurrentState, Is.True);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(reported, Does.Contain(callbackFailure));
+
+                runtime.UpdateAll();
+                Assert.That(updateCalls, Is.EqualTo(1), "An invalid context must suspend scheduled updates.");
+
+                context.IsValid = true;
+                runtime.UpdateAll();
+
+                Assert.That(updateCalls, Is.EqualTo(2));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts()[handle], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByTransitionGuard_StopsIntegerTransitionEvaluation()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new TestContext();
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var laterGuardCalls = 0;
+            var guardFailure = new InvalidOperationException("integer guard invalidated context");
+            var reported = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reported.Add(exception);
+            };
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61017, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, null, _ => updateCalls++, null));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddState(new IntegerFSMState(30, null, null, null));
+                definition.AddAnyStateTransition(20, ctx =>
+                {
+                    guardCalls++;
+                    ctx.IsValid = false;
+                    throw guardFailure;
+                });
+                definition.AddAnyStateTransition(30, _ => { laterGuardCalls++; return true; });
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61017, context);
+
+                runtime.UpdateAll();
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(laterGuardCalls, Is.Zero);
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False,
+                    "Transition-condition failures remain diagnostic-only.");
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(reported, Does.Contain(guardFailure));
+
+                context.IsValid = true;
+                runtime.UpdateAll();
+
+                Assert.That(guardCalls, Is.EqualTo(2));
+                Assert.That(laterGuardCalls, Is.Zero);
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByExit_RequiresIntegerHandleReentryBeforeResuming()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new TestContext();
+            var enterCalls = 0;
+            var updateCalls = 0;
+            var exitCalls = 0;
+            var guardCalls = 0;
+            var exitFailure = new InvalidOperationException("integer Exit invalidated context");
+            var reported = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reported.Add(exception);
+            };
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61018, processRate: -1);
+                definition.AddState(new IntegerFSMState(10, _ => enterCalls++, _ => updateCalls++, ctx =>
+                {
+                    exitCalls++;
+                    if (exitCalls == 1)
+                    {
+                        ctx.IsValid = false;
+                        throw exitFailure;
+                    }
+                }));
+                definition.AddState(new IntegerFSMState(20, null, null, null));
+                definition.AddTransition(10, 20, _ => { guardCalls++; return true; });
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61018, context);
+
+                runtime.UpdateAll();
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(enterCalls, Is.EqualTo(1));
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(exitCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False,
+                    "Exit failures are diagnostic-only.");
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(reported, Does.Contain(exitFailure));
+
+                runtime.UpdateAll();
+                Assert.That(enterCalls, Is.EqualTo(1), "The invalid context must suspend re-entry.");
+
+                context.IsValid = true;
+                runtime.UpdateAll();
+
+                Assert.That(enterCalls, Is.EqualTo(2));
+                Assert.That(updateCalls, Is.EqualTo(2));
+                Assert.That(guardCalls, Is.EqualTo(2));
+                Assert.That(exitCalls, Is.EqualTo(2));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetInstanceErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
