@@ -235,6 +235,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests
 
             var updated = FsmApi.Internal.GetBucket(FsmName, ProcessGroup);
             Assert.That(updated.ProcessRate, Is.EqualTo(3));
+            Assert.That(updated.Counter, Is.EqualTo(3),
+                "A new positive process rate starts with the same cadence phase as a newly registered definition.");
             Assert.That(updated.Definition.ProcessRate, Is.EqualTo(3));
 
             new FSMModifier(definition)
