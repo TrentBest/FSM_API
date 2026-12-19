@@ -266,6 +266,12 @@ namespace TheSingularityWorkshop.FSM_API.Tests
             Assert.That(moved, Is.Not.Null);
             Assert.That(moved.Definition.ProcessingGroup, Is.EqualTo("Reassigned"));
             Assert.That(moved.Instances, Does.Contain(handle));
+            Assert.That(handle.ProcessingGroup, Is.EqualTo("Reassigned"),
+                "Every live handle must route lifecycle operations through its new cohort.");
+
+            FsmApi.Interaction.DestroyInstance(handle);
+            Assert.That(moved.Instances, Does.Not.Contain(handle),
+                "A moved handle must remain destroyable through its updated processing-group identity.");
         }
 
     }
