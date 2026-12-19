@@ -337,3 +337,15 @@ Corrected the string-backed reset test to match implementation: `FsmApi.Error.Re
 - The string and integer error-accounting test suites now each include sibling-instance definition-failure accumulation. The integer regression `DefinitionFailureCount_AccumulatesAcrossDistinctThresholdCrossingInstances` verifies two separate handles contribute two definition failures, while the definition remains registered below its configured threshold; the string counterpart is `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`.
 
 This is a stronger source/test evidence checkpoint, not completion of issue #61. Remaining work includes the full paired invalid-context/exception combinations, all direct-versus-scheduled lifecycle traces, and deliberate decisions for the existing counter ownership/getter/reset differences. The 557-test result is a verified suite checkpoint, not a claim that every public behavior or every parity cell is covered.
+
+
+## Exact-head validation refresh — 2026-12-19
+
+Current implementation/test checkpoint: [`c2ff237c84701b0780ef51e6315d0c058f971de4`](https://github.com/TrentBest/FSM_API/commit/c2ff237c84701b0780ef51e6315d0c058f971de4).
+
+- [.NET workflow #50416558782](https://github.com/TrentBest/FSM_API/actions/runs/50416558782) passed **561/561 tests**, 0 failed, 0 skipped. The .NET 10 test/build job, configured library target-framework builds, deterministic atlas generation/verification, package artifact generation, and DocFX documentation build succeeded.
+- Four integer-backed invalid-context-plus-exception regressions now pair with the four string-runtime regressions: initial Enter, Update, transition guard, and Exit. The tests assert suppression of later work while invalid and resumption after context re-entry, with accounting/diagnostic behavior differentiated by callback stage.
+- [Sith Policy #50416558785](https://github.com/TrentBest/FSM_API/actions/runs/50416558785) completed as an evaluator but remains non-compliant because surplus branches remain. The required branch set is exactly `development` and `master`.
+- NuGet artifact generation succeeded, but publication was skipped. Pages deployment was not performed. No public deployment is claimed.
+
+This supersedes the 557-test exact-head checkpoint above. It does not close issue #61 or establish complete string/integer diagnostic parity; direct-versus-scheduled lifecycle traces, broader teardown/sibling ordering, and remaining fault-injection combinations are still open.
