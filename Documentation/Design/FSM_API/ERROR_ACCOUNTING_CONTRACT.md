@@ -142,3 +142,15 @@ Current implementation/test checkpoint: [e9c4cb2a1ef109c9b58c931b7234afaf7767ab9
 - The preceding sibling teardown and numeric-ID reuse regressions remain included in the same validated source head.
 
 The integer scheduled threshold/teardown ordering cell is now explicitly tested. This does not establish complete cross-runtime event-order parity: string and integer runtimes intentionally have different cleanup owners and direct-handle cleanup boundaries, and those observable differences still require deliberate contract treatment. Issue #61 remains open. NuGet publication and Pages deployment were skipped.
+
+
+## Exact-head evidence refresh — 2026-12-19 (direct integer handle ordering)
+
+Current validated implementation/test checkpoint: [b9ba716eeace39b1f6ebcfa5e29b0c605536d418](https://github.com/TrentBest/FSM_API/commit/b9ba716eeace39b1f6ebcfa5e29b0c605536d418).
+
+- [.NET workflow #50431669009](https://github.com/TrentBest/FSM_API/actions/runs/50431669009) passed **565/565 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings and 0 errors; the isolated cartographer build, deterministic atlas generation/verification, documentation build, and NuGet artifact packing succeeded.
+- `DirectThresholdFailure_PreservesDiagnosticOrderUntilOwningRuntimeProcessesRemoval` verifies the direct integer handle path: instance failure, failing-instance-removal record, and definition-threshold diagnostic are emitted during the direct `handle.Update()`; structural removal remains pending until the owning runtime processes its next update boundary; a throwing teardown `Exit` then produces the fourth diagnostic.
+- The test asserts original exception identity, final handle destruction, definition removal, and empty instance/definition counter snapshots after cleanup.
+- This corrects the first assertion attempt, which expected only one immediate diagnostic. The observed implementation contract is three immediate diagnostics with deferred structural teardown; the corrected exact-head test now proves that distinction.
+
+This is one more discriminating lifecycle cell, not full cross-runtime parity. Issue #61 remains open for remaining direct/scheduled entry points, paired event traces, and deliberate handling of representation-specific ownership/getter/reset semantics. Sith Policy evaluator completed successfully; NuGet publication and Pages deployment were skipped. No full parity sign-off or public deployment is implied.
