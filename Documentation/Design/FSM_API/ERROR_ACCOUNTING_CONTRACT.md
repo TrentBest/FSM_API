@@ -132,3 +132,13 @@ Current implementation/test checkpoint: [676c2d1750ddef2fbfb3a6996873374ad5e9035
 - The integer runtime catches callback exceptions inside DestroyHandle, so a failing sibling Exit remains diagnostic-only and does not abort the sibling teardown loop. These tests verify the existing behavior; this slice contains no runtime implementation change.
 
 This closes the specifically identified integer sibling-teardown and numeric-definition-counter-lifetime test gaps. Issue #61 remains open for the remaining direct-versus-scheduled traces, broader lifecycle/event ordering, and deliberate representation-specific counter contract decisions. NuGet publication and Pages deployment were skipped; no public deployment is claimed.
+
+## Exact-head evidence refresh — 2026-12-19 (diagnostic ordering)
+
+Current implementation/test checkpoint: [e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c](https://github.com/TrentBest/FSM_API/commit/e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c).
+
+- [.NET workflow #50429600858](https://github.com/TrentBest/FSM_API/actions/runs/50429600858) passed **564/564 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings and 0 errors; cartographer/atlas and NuGet artifact steps succeeded.
+- ScheduledThresholdFailure_PreservesDiagnosticEventOrderThroughThrowingExit verifies the integer scheduled path emits diagnostics in this order: instance failure, definition failure, definition-threshold scheduling, then teardown Exit failure. It asserts original exception identity at both callback boundaries and confirms handle removal, definition unregistration, and counter cleanup.
+- The preceding sibling teardown and numeric-ID reuse regressions remain included in the same validated source head.
+
+The integer scheduled threshold/teardown ordering cell is now explicitly tested. This does not establish complete cross-runtime event-order parity: string and integer runtimes intentionally have different cleanup owners and direct-handle cleanup boundaries, and those observable differences still require deliberate contract treatment. Issue #61 remains open. NuGet publication and Pages deployment were skipped.
