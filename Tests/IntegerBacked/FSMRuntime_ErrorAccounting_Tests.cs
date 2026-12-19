@@ -850,6 +850,98 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+        [Test]
+        public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var exitFailure = new InvalidOperationException("one sibling Exit failed");
+            Exception reportedException = null;
+            var exitCalls = new List<string>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reportedException = exception;
+            };
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61019, processRate: 0);
+                definition.AddState(new IntegerFSMState(10, null, null, context =>
+                {
+                    exitCalls.Add(context.Name);
+                    if (context.Name == "throwing sibling")
+                    {
+                        throw exitFailure;
+                    }
+                }));
+
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var firstContext = new TestContext { Name = "first sibling" };
+                var throwingContext = new TestContext { Name = "throwing sibling" };
+                var first = runtime.CreateInstance(61019, firstContext);
+                var throwing = runtime.CreateInstance(61019, throwingContext);
+
+                Assert.That(runtime.Unregister(61019), Is.True);
+
+                Assert.That(reportedException, Is.SameAs(exitFailure));
+                Assert.That(exitCalls, Is.EquivalentTo(new[] { "first sibling", "throwing sibling" }));
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(throwing.IsDestroyed, Is.True);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(runtime.Contains(61019), Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void Unregister_ClearsDefinitionErrorCountBeforeSameIdIsRegisteredAgain()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 5;
+
+            try
+            {
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(CreateUpdateFailureDefinition(61020));
+                var failingHandle = runtime.CreateInstance(61020, new TestContext());
+                runtime.UpdateAll();
+
+                Assert.That(failingHandle.IsDestroyed, Is.True);
+                Assert.That(runtime.GetDefinitionErrorCounts()[61020], Is.EqualTo(1));
+
+                Assert.That(runtime.Unregister(61020), Is.True);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+
+                var replacement = new IntegerFSM(61020, processRate: -1);
+                replacement.AddState(new IntegerFSMState(10, null, null, null));
+                runtime.Register(replacement);
+                var replacementHandle = runtime.CreateInstance(61020, new TestContext());
+                runtime.UpdateAll();
+
+                Assert.That(replacementHandle.IsDestroyed, Is.False);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty,
+                    "A reused numeric definition ID starts with a fresh definition error lifetime.");
+            }
+            finally
+            {
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
