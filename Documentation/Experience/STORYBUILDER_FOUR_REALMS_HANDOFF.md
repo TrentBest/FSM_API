@@ -15,6 +15,8 @@ This experience consumes two distinct authorities:
 
 The atlas must never become a story database, and StoryBuilder must never infer code facts from a scene description. A story record may refer to an atlas entity by `semanticId`; it must not copy or silently rewrite the entity's metadata identity.
 
+The atlas is also not an application memory or persistence system. FSM_API owns only its source-derived technical manifest; consuming applications own their data and use **DataWarehouse** for Workshop memory where appropriate. **SingularityWarehouse** remains the separate AEC-facing external software/API adapter layer. Neither belongs in the FSM_API runtime or in the atlas as a substitute memory store.
+
 ## Visitor journey contract
 
 Use the shared StoryBuilder [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md). The opening should be repository-specific, user-paced, caption-complete, skippable, replayable, and followed by a real exploration mode.
