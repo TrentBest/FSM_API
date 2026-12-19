@@ -1137,3 +1137,17 @@ The branch inventory therefore remains **28**, not 2. No refs were deleted, rena
 The new implementation/test checkpoint [`c2ff237c84701b0780ef51e6315d0c058f971de4`](https://github.com/TrentBest/FSM_API/commit/c2ff237c84701b0780ef51e6315d0c058f971de4) passed [.NET run #50416558782](https://github.com/TrentBest/FSM_API/actions/runs/50416558782): **561 passed, 0 failed, 0 skipped**. The four integer invalid-context-plus-exception regressions now mirror the string-runtime cases. The error-accounting contract, API traceability, and readiness evidence were refreshed on development afterward. Latest documentation/evidence commits are still undergoing their own push-triggered workflow validation; do not infer those runs from the earlier code-head pass.
 
 **Manual branch deletion readiness: the previously approved 12-ref batch remains ready, but not executed.** Preserve all 13 open PR heads and `RefactoringToHashBacking`. Exact-two-branch compliance remains blocked until owner cleanup and later resolution of open PRs.
+
+
+## Live governance checkpoint — 2026-12-19
+
+This checkpoint supersedes the older branch-count snapshots above for the current repository state. It does not retroactively complete the historical review items.
+
+- Exact active development head: `22e6d949c824b9e31806c486b439c44b235d2015`.
+- Live branch inventory: 15 refs. Canonical refs are `development` and `master`; the 13 surplus refs observed are `RefactoringToHashBacking`, `benchmark-contract-docs`, `docs/benchmarking`, `docs/fsm-api-theory-and-living-svg`, `docs/readme-standard`, `experience/control-room-pages`, `experience/fsm-api-cinematic-arrival`, `feature/fsm-api-2.0`, `feature/fsm-api-evidence-experience`, `feature/fsm-api-pages-experience`, `feature/fsm-api-pages-lab`, `fix/integer-array-capacity-current`, `fix/integer-definition-reregistration`, and `test/integer-scheduler-parity-current`.
+- Live open PR inventory: 13. PRs #58, #57, #54, #53, #51, #49, #46, #43, #42, #25, #22, #20, and #18 remain open. Their branch/PR relationships and unique content still require a deliberate disposition; an open PR is not permission to merge or close it.
+- Exact-head validation on `22e6d949`: .NET run [50536452734](https://github.com/TrentBest/FSM_API/actions/runs/50536452734) passed; Sith Policy run [50536452839](https://github.com/TrentBest/FSM_API/actions/runs/50536452839) passed; Documentation Pages run [50536453113](https://github.com/TrentBest/FSM_API/actions/runs/50536453113) passed.
+- The successful Sith workflow is a passing workflow result, not proof that the live repository has only two refs. The live inventory above still shows 15. Do not mark branch reconciliation complete from that workflow alone.
+- No branch was deleted, no PR was merged or closed, `master` was not changed, and no NuGet package was published.
+
+**Current disposition: NOT READY FOR MANUAL BRANCH DELETION.** Preserve this snapshot as the current count and retain the detailed historical branch review above as the work-disposition evidence. Before owner deletion, reconcile each surplus branch's unique commits and associated PR, then refresh this ledger again.
