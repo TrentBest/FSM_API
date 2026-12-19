@@ -145,3 +145,11 @@ The FSM_API side has supplied the technical contract and evidence boundary. Stor
 - **Open experience gap:** spatial first-person exploration and the accessible alternate route are still planned, not implemented.
 
 StoryBuilder owns the canonical destination, narrative beats, cross-destination links, and roster status. FSM_API owns technical wording, runtime facts, atlas evidence, tests, and the repository's own Pages artifact. Do not create a StoryBuilder dependency in the FSM_API runtime.
+
+## Technical evidence refresh — 2026-12-19
+
+The FSM_API implementation/test checkpoint advanced to [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https://github.com/TrentBest/FSM_API/commit/676c2d1750ddef2fbfb3a6996873374ad5e9035f). Exact-head [.NET workflow #50429331622](https://github.com/TrentBest/FSM_API/actions/runs/50429331622) passed **563/563 tests**, 0 failed, 0 skipped. The .NET 10 build/test step, isolated cartographer build, deterministic atlas generation/verification, and NuGet artifact packing succeeded.
+
+New integer-runtime regressions establish that definition teardown continues across sibling handles when one Exit callback throws, and that unregistering a numeric definition clears its error-counter lifetime before the ID is reused. This is runtime/test evidence owned by FSM_API; it does not change the StoryBuilder narrative or spatial-design ownership.
+
+The experience boundary remains unchanged: StoryBuilder owns destination identity and narrative; FSM_API owns runtime semantics, tests, and assembly-derived atlas evidence. The browser Control Room remains a teaching projection, the radial atlas remains a compiled-structure view rather than a runtime trace, and spatial first-person exploration plus its accessible alternate route remain unimplemented. No public Pages deployment is claimed.
