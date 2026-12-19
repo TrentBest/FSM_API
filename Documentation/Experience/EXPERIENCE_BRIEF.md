@@ -30,7 +30,7 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 | Surface | Classification | Boundary |
 |---|---|---|
 | C# FSM_API library and public facade | Implemented | Source and API contract are authoritative |
-| .NET 10 regression suite | Verified at exact source revision | 568/568 passed at exact development head `4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798ff`; all six configured library targets compile, while runtime tests run on .NET 10 only. All six configured library targets compile, but runtime tests run on .NET 10 only |
+| .NET 10 regression suite | Verified at exact source revision | 568/568 passed at exact development head `4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798ff`; all six configured library targets compile, while runtime tests run on .NET 10 only |
 | Behavior Control Room browser stations | Implemented teaching models | They do not load or execute the .NET assembly in the browser |
 | Cinematic arrival | Implemented | Five captioned beats, skip/replay, focus handoff, reduced motion; no autoplay audio |
 | Pages artifact | Verified at exact source revision | Build/artifact upload is not a deployment or live-route observation |
@@ -47,7 +47,7 @@ Latest exact-head validated development checkpoint: [`4ca4eb7de9ad97d5c5f4aaf4ff
 - [Sith Policy #50547931741](https://github.com/TrentBest/FSM_API/actions/runs/50547931741): workflow evaluator passed, but the live branch inventory remains **16 refs**, not the required two.
 - The current inventory contains 16 refs: `development`, `master`, 13 open-PR head refs, and the historical `RefactoringToHashBacking` branch. Preserve all open PRs until their unique work is reconciled. The owner has already removed the earlier non-PR cleanup batch; no branch deletion, PR merge/closure, or master change occurred in this session.
 
-The Pages experience remains a validated artifact, not a live deployment. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified`.
+The Pages experience remains a validated artifact, not a live deployment. StoryBuilder retains `canonicalRoute: null` and `readiness: partial` until an authorized deployment completes and the live route is independently observed.
 
 ## Publication and visitor trust
 
