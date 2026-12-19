@@ -559,3 +559,13 @@ Implementation/test head: [`c2ff237c84701b0780ef51e6315d0c058f971de4`](https://g
 - NuGet package artifact generation is not a release: publication was skipped. Pages deployment was not performed. No public Pages deployment, merge to `master`, or branch deletion occurred.
 
 Issue #61 remains open for direct-versus-scheduled lifecycle traces, expanded teardown and sibling failure ordering, diagnostic event ordering, and intentional representation-specific contract decisions. Broader 2.0 readiness gates in issue #37 also remain separate from this test checkpoint.
+
+## Current validated implementation checkpoint — 2026-12-19 (integer teardown)
+
+Implementation/test head: [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https://github.com/TrentBest/FSM_API/commit/676c2d1750ddef2fbfb3a6996873374ad5e9035f).
+
+- [.NET workflow #50429331622](https://github.com/TrentBest/FSM_API/actions/runs/50429331622) passed **563/563 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings/errors; cartographer build, deterministic atlas generation/verification, and NuGet artifact packing succeeded.
+- Added integer-backed sibling teardown and numeric definition-ID reuse regressions. Throwing Exit remains diagnostic-only while sibling destruction continues; unregister clears definition counters before a replacement definition reuses the same ID.
+- This is a focused test/evidence increment, not a runtime source change or completion of issue #61.
+
+Branch reconciliation remains owner-controlled; the exact-two-branch policy is not yet satisfied. NuGet publication and public Pages deployment were not performed. The master branch remains untouched.
