@@ -121,3 +121,14 @@ Current validated implementation/test checkpoint: [`c2ff237c84701b0780ef51e6315d
 - NuGet package artifact generation is not publication. NuGet publication and Pages deployment were skipped; no public Pages deployment is claimed.
 
 This supersedes the 557-test checkpoint above for the current implementation head. Issue #61 remains open: direct-versus-scheduled traces, additional teardown/sibling combinations, event ordering, and deliberate treatment of representation-specific contracts still require evidence. No full diagnostic-parity sign-off is implied.
+
+## Exact-head evidence refresh — 2026-12-19 (integer teardown/lifetime)
+
+Current implementation/test checkpoint: [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https://github.com/TrentBest/FSM_API/commit/676c2d1750ddef2fbfb3a6996873374ad5e9035f).
+
+- [.NET workflow #50429331622](https://github.com/TrentBest/FSM_API/actions/runs/50429331622) passed **563/563 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings and 0 errors; isolated cartographer build, deterministic atlas generation/verification, and NuGet artifact packing succeeded. Documentation validation is tracked separately and is not inferred from this test result.
+- Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows verifies integer definition teardown attempts every sibling even when one Exit callback throws, reports the original exception, destroys all detached handles, and clears instance/definition counters.
+- Unregister_ClearsDefinitionErrorCountBeforeSameIdIsRegisteredAgain verifies that unregistering a definition clears its accumulated numeric-ID counter before that ID is reused.
+- The integer runtime catches callback exceptions inside DestroyHandle, so a failing sibling Exit remains diagnostic-only and does not abort the sibling teardown loop. These tests verify the existing behavior; this slice contains no runtime implementation change.
+
+This closes the specifically identified integer sibling-teardown and numeric-definition-counter-lifetime test gaps. Issue #61 remains open for the remaining direct-versus-scheduled traces, broader lifecycle/event ordering, and deliberate representation-specific counter contract decisions. NuGet publication and Pages deployment were skipped; no public deployment is claimed.
