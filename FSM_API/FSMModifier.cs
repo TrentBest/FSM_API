@@ -42,6 +42,7 @@ namespace TheSingularityWorkshop.FSM_API
         {
             this.fsm = fsm;
             _existingProcessRate = fsm.ProcessRate;
+            _modifiedProcessRate = _existingProcessRate;
             _existingProcessGroup = fsm.ProcessingGroup;
             _modifiedProcessGroup = _existingProcessGroup;
             _existingFSMName = fsm.Name;
@@ -272,10 +273,12 @@ namespace TheSingularityWorkshop.FSM_API
             if (_modifiedProcessGroup != _existingProcessGroup)
             {
                 FsmApi.Internal.SetProcessGroup(_modifiedProcessGroup, bucket);
+                bucket.Definition.ProcessingGroup = _modifiedProcessGroup;
             }
             if (_modifiedProcessRate != _existingProcessRate)
             {
                 bucket.ProcessRate = _modifiedProcessRate;
+                bucket.Definition.ProcessRate = _modifiedProcessRate;
             }
 
             foreach (var state in _statesToRemove)
