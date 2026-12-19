@@ -153,3 +153,11 @@ The FSM_API implementation/test checkpoint advanced to [676c2d1750ddef2fbfb3a699
 New integer-runtime regressions establish that definition teardown continues across sibling handles when one Exit callback throws, and that unregistering a numeric definition clears its error-counter lifetime before the ID is reused. This is runtime/test evidence owned by FSM_API; it does not change the StoryBuilder narrative or spatial-design ownership.
 
 The experience boundary remains unchanged: StoryBuilder owns destination identity and narrative; FSM_API owns runtime semantics, tests, and assembly-derived atlas evidence. The browser Control Room remains a teaching projection, the radial atlas remains a compiled-structure view rather than a runtime trace, and spatial first-person exploration plus its accessible alternate route remain unimplemented. No public Pages deployment is claimed.
+
+## Technical evidence refresh — 2026-12-19 (diagnostic ordering)
+
+The latest FSM_API implementation/test head is [e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c](https://github.com/TrentBest/FSM_API/commit/e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c). Exact-head [.NET workflow #50429600858](https://github.com/TrentBest/FSM_API/actions/runs/50429600858) passed **564/564 tests**, 0 failed, 0 skipped, with 0 .NET 10 build warnings/errors. Cartographer/atlas generation and NuGet artifact packing succeeded.
+
+A new regression verifies the scheduled integer-runtime diagnostic sequence from instance failure through definition threshold scheduling and a throwing teardown Exit, including original exception identity and final cleanup. Together with the preceding sibling-teardown and numeric-ID reuse tests, this strengthens source-backed lifecycle evidence without changing the experience's narrative ownership.
+
+The StoryBuilder boundary remains unchanged: StoryBuilder owns destination identity, scene order, and cross-destination continuity; FSM_API owns runtime semantics, tests, and compiled atlas facts. The browser Control Room remains a teaching projection, the radial atlas remains compiled-structure evidence rather than a runtime trace, and spatial first-person exploration plus the accessible alternate route remain unimplemented. No public Pages deployment is claimed.
