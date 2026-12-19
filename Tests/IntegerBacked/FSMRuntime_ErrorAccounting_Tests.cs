@@ -1080,12 +1080,20 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                 definition.AddState(new IntegerFSMState(
                     10,
                     null,
-                    context => throw ReferenceEquals(context, firstContext)
-                        ? firstUpdateFailure
-                        : secondUpdateFailure,
-                    context => throw ReferenceEquals(context, firstContext)
-                        ? firstExitFailure
-                        : secondExitFailure));
+                    context =>
+                    {
+                        if (ReferenceEquals(context, firstContext))
+                            throw firstUpdateFailure;
+
+                        throw secondUpdateFailure;
+                    },
+                    context =>
+                    {
+                        if (ReferenceEquals(context, firstContext))
+                            throw firstExitFailure;
+
+                        throw secondExitFailure;
+                    }));
                 var runtime = new IntegerFSMRuntime();
                 runtime.Register(definition);
                 var first = runtime.CreateInstance(61023, firstContext);
