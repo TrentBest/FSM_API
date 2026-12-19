@@ -103,6 +103,10 @@ Your application owns the object and its data
 
 FSM_API is a foundational behavior package. It does not depend on FSM_COS, MicroBundleDomain, or any Workshop application layer.
 
+### Data and memory ownership
+
+FSM_API is deliberately persistence-agnostic. It does not implement a memory store, data warehouse, database, cache, or application data repository. The host application owns its context objects and all durable data. When a Workshop application needs the Workshop's memory technology, that responsibility belongs to **DataWarehouse** and the appropriate application/domain integration—not to FSM_API. **SingularityWarehouse** is a separate AEC-facing external software/API adapter layer; it is not the Workshop memory technology and is not an FSM_API dependency. FSM_API may invoke application behavior through an `IStateContext`, but it must not absorb either product's responsibilities.
+
 ---
 
 ## 🟢 04 — See it in a minute
