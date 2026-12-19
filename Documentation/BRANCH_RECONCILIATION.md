@@ -1151,3 +1151,17 @@ This checkpoint supersedes the older branch-count snapshots above for the curren
 - No branch was deleted, no PR was merged or closed, `master` was not changed, and no NuGet package was published.
 
 **Current disposition: NOT READY FOR MANUAL BRANCH DELETION.** Preserve this snapshot as the current count and retain the detailed historical branch review above as the work-disposition evidence. Before owner deletion, reconcile each surplus branch's unique commits and associated PR, then refresh this ledger again.
+
+
+## Live governance checkpoint — 2026-12-19 (post-cleanup refresh)
+
+This snapshot supersedes the preceding 15-ref checkpoint for current inventory. The owner-side cleanup has removed the previously listed non-PR batch; the remaining refs are now concentrated in active PR heads plus one historical branch.
+
+- Exact development head before this ledger refresh: `e06a4b366f91f50158ed8ba0e80e6eaee1065bd8`.
+- Live branch inventory: **16 refs**. Canonical refs: `development`, `master`. The 13 open-PR head refs are `benchmark-contract-docs`, `docs/benchmarking`, `docs/fsm-api-theory-and-living-svg`, `docs/readme-standard`, `experience/control-room-pages`, `experience/fsm-api-cinematic-arrival`, `feature/fsm-api-2.0`, `feature/fsm-api-evidence-experience`, `feature/fsm-api-pages-experience`, `feature/fsm-api-pages-lab`, `fix/integer-array-capacity-current`, `fix/integer-definition-reregistration`, and `test/integer-scheduler-parity-current`. The sole non-PR surplus ref is `RefactoringToHashBacking`.
+- Live open PRs: 13 — #58, #57, #54, #53, #51, #49, #46, #43, #42, #25, #22, #20, and #18. Preserve all open PR heads. #54 remains stacked on #53; do not treat those as independent base-branch merges.
+- The previous 12-ref manual deletion batch is no longer present. This is reflected as observed state, not attributed to any action taken in this session.
+- Exact code-head validation at `9aa330931501b3eed1190226b8a80e5b1da15c5f`: [.NET #50547753499](https://github.com/TrentBest/FSM_API/actions/runs/50547753499) passed **568/568 tests**, 0 failed, 0 skipped, 0 warnings/errors; [Sith Policy #50547753558](https://github.com/TrentBest/FSM_API/actions/runs/50547753558) passed. The Pages artifact build for the subsequent documentation checkpoint is queued; no public deployment is claimed.
+- The Pages workflow's publication gate explicitly requires exactly `development` and `master`. With 16 live refs and 13 open PRs, deployment remains blocked. The owner must resolve the open PRs and decide whether to retire `RefactoringToHashBacking`; no merge, PR closure, or branch deletion was performed here.
+
+**Current disposition: implementation/test checkpoint green; Pages publication remains governance-blocked.** NuGet remains frozen; `master` remains untouched.
