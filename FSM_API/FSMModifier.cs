@@ -278,6 +278,7 @@ namespace TheSingularityWorkshop.FSM_API
             if (_modifiedProcessRate != _existingProcessRate)
             {
                 bucket.ProcessRate = _modifiedProcessRate;
+                bucket.Counter = _modifiedProcessRate > 0 ? _modifiedProcessRate : 0;
                 bucket.Definition.ProcessRate = _modifiedProcessRate;
             }
 
