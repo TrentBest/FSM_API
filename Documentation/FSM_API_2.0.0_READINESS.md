@@ -1,18 +1,19 @@
 # FSM_API 2.0.0 — Development Readiness
 
-**Last reviewed:** 2026-12-09 (local date; workflow evidence timestamps are UTC 2026-12-10)  
+**Last reviewed:** 2026-12-18 (exact-head evidence refreshed; see current checkpoint below)  
 **Branch:** `development`
 
 ## Current verified checkpoint
 
-Latest exact-head validated development checkpoint: [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
+**Current development head:** [`d9d60435d72345e1d5d2423763c78a3ab8835671`](https://github.com/TrentBest/FSM_API/commit/d9d60435d72345e1d5d2423763c78a3ab8835671).
 
-- [.NET workflow #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723) completed successfully. All six configured library target frameworks compiled; the .NET 10 suite passed **534/534**, with **0 failed, 0 skipped, 0 warnings, and 0 errors**. The documentation build also completed successfully. Package and DLL artifacts were generated; NuGet publication was skipped.
-- [Pages workflow #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160) completed successfully. Workflow-contract validation, browser JavaScript syntax/behavior tests, source-link validation, DocFX generation, exact-source provenance, Jazz Hands stamping tests, and artifact upload passed. The `github-pages` artifact is **68,666,559 bytes**. Deployment and CiAi publication jobs were skipped.
-- [Sith Policy #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728) completed its inventory evaluation. The live branch inventory is **28 refs**, so the exact-two-branch rule remains **NON-COMPLIANT**. A successful evaluator job is not policy compliance.
-- Codecov patch status is successful for this checkpoint.
+- [.NET workflow #50229950749](https://github.com/TrentBest/FSM_API/actions/runs/50229950749) passed at this exact head. The .NET 10 suite reports **557 passed, 0 failed, 0 skipped**; the configured six-target library build, deterministic atlas verification, package artifact generation, and documentation build succeeded with zero build warnings/errors.
+- [Documentation Pages workflow #50229951121](https://github.com/TrentBest/FSM_API/actions/runs/50229951121) passed artifact validation. This is not a public deployment.
+- [Sith Policy workflow #50229950710](https://github.com/TrentBest/FSM_API/actions/runs/50229950710) completed its evaluator successfully, but the repository remains non-compliant with the exact-two-branch rule because surplus refs remain.
+- The latest source/test checkpoint includes four string-runtime context-invalidation regressions covering invalidation during Enter and invalidation followed by exceptions during Update, transition guard, and Exit. These verify suppression of later work and the need for context re-entry; they do not claim integer parity for the same cases.
+- Issue #61 remains open. The paired error-accounting suites include multi-instance definition-failure accumulation and several lifecycle/error paths, but the full cross-runtime fault-injection matrix and direct/scheduled trace parity are not signed off.
 
-These results establish a validated development build and Pages artifact. They do not establish a live Pages deployment, package publication, or release approval.
+This exact-head checkpoint supersedes older test counts and workflow states elsewhere in this historical document. NuGet publication and public Pages deployment remain unperformed; no merge to `master` or branch deletion occurred.
 
 ## Public API and runtime status
 
