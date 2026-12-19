@@ -3,22 +3,6 @@ name: FSM_API Documentation Pages
 on:
   push:
     branches: [development]
-    paths:
-      - "README.md"
-      - "index.md"
-      - "docfx.json"
-      - "Documentation/**"
-      - "FSM_API/**/*.cs"
-      - "FSM_API/**/*.csproj"
-      - "api/**"
-      - "scripts/validate_doc_links.py"
-      - "scripts/test_fsm_api_experience.cjs"
-      - "scripts/test_four_realms_atlas.cjs"
-      - "tools/FsmApi.Atlas/**"
-      - "scripts/validate_pages_workflow.py"
-      - "scripts/stamp_pages_jazz_hands.py"
-      - "scripts/tests/**"
-      - ".github/workflows/pages.yml"
   pull_request:
     # Also validate the cinematic PR stacked on the Control Room foundation.
     branches: [development, 'experience/**']
@@ -41,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Authorize publication of the validated Pages artifact"
+        description: "Request a validated Pages redeployment on development"
         required: true
         default: false
         type: boolean
@@ -199,9 +183,50 @@ jobs:
         with:
           path: _site
 
+  source-validation-gate:
+    name: Require exact-source .NET validation before deployment
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Wait for successful .NET validation of this exact source SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            run_json="$(gh api "repos/$GH_REPO/actions/runs?head_sha=$SOURCE_SHA&per_page=100")"
+            state="$(jq -r '[.workflow_runs[] | select(.name == ".NET" and .event == "push")] | sort_by(.created_at) | last | if . == null then "missing" else (.status + ":" + (.conclusion // "pending") + ":" + .html_url) end' <<< "$run_json")"
+            case "$state" in
+              completed:success:*)
+                echo "PASS: exact-source .NET validation: ${state#completed:success:}"
+                exit 0
+                ;;
+              completed:*)
+                echo "::error::Exact-source .NET workflow did not pass: $state"
+                exit 1
+                ;;
+              missing)
+                echo "Waiting for exact-source .NET workflow to register ($attempt/60)."
+                ;;
+              *)
+                echo "Waiting for exact-source .NET workflow ($state; $attempt/60)."
+                ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Timed out waiting for exact-source .NET validation."
+          exit 1
+
   sith-publication-gate:
     name: Verify exact Sith branch inventory before publication
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -229,9 +254,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    name: Publish through CiAi after explicit approval
+    name: Publish through CiAi after exact-source and Sith gates
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
-    needs: [build, sith-publication-gate]
+    needs: [build, source-validation-gate, sith-publication-gate]
     permissions:
       pages: write
       id-token: write
