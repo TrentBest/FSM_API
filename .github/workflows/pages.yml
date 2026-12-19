@@ -255,7 +255,7 @@ jobs:
 
   deploy:
     name: Publish through CiAi after exact-source and Sith gates
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs: [build, source-validation-gate, sith-publication-gate]
     permissions:
       pages: write
