@@ -359,3 +359,13 @@ Implementation/test checkpoint: [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https
 - No runtime source changed in this slice; the tests characterize existing teardown behavior.
 
 This is not a full parity sign-off. Issue #61 remains open for remaining direct-versus-scheduled traces, lifecycle/diagnostic ordering, and representation-specific counter ownership/getter/reset semantics. NuGet publication and Pages deployment were not performed.
+
+## Exact-head validation refresh — 2026-12-19 (integer diagnostic ordering)
+
+Implementation/test checkpoint: [e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c](https://github.com/TrentBest/FSM_API/commit/e9c4cb2a1ef109c9b58c931b7234afaf7767ab9c).
+
+- [.NET workflow #50429600858](https://github.com/TrentBest/FSM_API/actions/runs/50429600858) passed **564/564 tests**, 0 failed, 0 skipped; .NET 10 build/test reported 0 warnings/errors, and cartographer/atlas plus NuGet artifact generation succeeded.
+- ScheduledThresholdFailure_PreservesDiagnosticEventOrderThroughThrowingExit verifies instance-failure, definition-failure, definition-threshold, and throwing-teardown diagnostics in order, preserving both original exception objects and confirming final structural/counter cleanup.
+- The sibling-teardown and numeric-ID reuse tests from the preceding checkpoint are included.
+
+This is a focused diagnostic-order evidence increment, not full error-accounting parity. Issue #61 remains open for remaining direct-versus-scheduled lifecycle traces and representation-specific ownership/getter/reset semantics. No NuGet publication or public Pages deployment occurred.
