@@ -1055,6 +1055,64 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             }
         }
 
+        [Test]
+        public void DefinitionThresholdTeardown_ContinuesRemovingSiblingHandlesWhenExitThrows()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var firstUpdateFailure = new InvalidOperationException("first sibling update failed");
+            var secondUpdateFailure = new InvalidOperationException("second sibling update failed");
+            var firstExitFailure = new InvalidOperationException("first sibling exit failed");
+            var secondExitFailure = new InvalidOperationException("second sibling exit failed");
+            var diagnostics = new List<(string Message, Exception Exception)>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, exception) =>
+                diagnostics.Add((message, exception));
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 2;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61023, processRate: -1);
+                definition.AddState(new IntegerFSMState(
+                    10,
+                    null,
+                    context => throw ReferenceEquals(context, firstContext)
+                        ? firstUpdateFailure
+                        : secondUpdateFailure,
+                    context => throw ReferenceEquals(context, firstContext)
+                        ? firstExitFailure
+                        : secondExitFailure));
+                var runtime = new IntegerFSMRuntime();
+                runtime.Register(definition);
+                var firstContext = new TestContext { Name = "first sibling" };
+                var secondContext = new TestContext { Name = "second sibling" };
+                var first = runtime.CreateInstance(61023, firstContext);
+                var second = runtime.CreateInstance(61023, secondContext);
+
+                runtime.UpdateAll();
+
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(second.IsDestroyed, Is.True,
+                    "A throwing Exit callback on one sibling must not prevent teardown of the other.");
+                Assert.That(runtime.Contains(61023), Is.False,
+                    "The definition threshold must unregister after both threshold-crossing siblings are removed.");
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(diagnostics.Count(x => ReferenceEquals(x.Exception, firstUpdateFailure)), Is.EqualTo(1));
+                Assert.That(diagnostics.Count(x => ReferenceEquals(x.Exception, secondUpdateFailure)), Is.EqualTo(1));
+                Assert.That(diagnostics.Count(x => ReferenceEquals(x.Exception, firstExitFailure)), Is.EqualTo(1));
+                Assert.That(diagnostics.Count(x => ReferenceEquals(x.Exception, secondExitFailure)), Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
         private static IntegerFSM CreateUpdateFailureDefinition(int fsmID)
         {
             var definition = new IntegerFSM(fsmID, processRate: -1);
