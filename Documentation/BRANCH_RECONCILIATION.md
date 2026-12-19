@@ -1122,3 +1122,18 @@ The owner has now resolved the Windows Forms question: retire the standalone pro
 **Retain for now:** `RefactoringToHashBacking` is historical design material with no current-runtime merge path; preserve it until the owner explicitly decides otherwise.
 
 **Protect all 13 open-PR head refs** (including #57 and #58). Do not delete, merge, or close them as part of this batch. Keep only `development` and `master` as the intended long-term branch set after the owner performs the listed deletions and later resolves any still-open PR heads. This ledger records recommendations; no branch refs were deleted or modified by this work.
+
+
+### Live inventory refresh — 2026-12-19
+
+Fresh GitHub API inventory after the current development work confirms **28 branch refs**:
+
+- Canonical: `development`, `master`.
+- Open PR head refs: 13; preserve all of them. Current PR heads are #58 `test/integer-scheduler-parity-current`, #57 `fix/integer-array-capacity-current`, #54 `experience/fsm-api-cinematic-arrival`, #53 `experience/control-room-pages`, #51 `feature/fsm-api-pages-lab`, #49 `feature/fsm-api-evidence-experience`, #46 `feature/fsm-api-pages-experience`, #43 `docs/fsm-api-theory-and-living-svg`, #42 `fix/integer-definition-reregistration`, #25 `benchmark-contract-docs`, #22 `docs/readme-standard`, #20 `docs/benchmarking`, and #18 `feature/fsm-api-2.0`.
+- Non-PR refs: 13. The previously approved 12-ref manual deletion batch remains present and unchanged. `RefactoringToHashBacking` remains the sole non-PR historical reference to retain for now.
+
+The branch inventory therefore remains **28**, not 2. No refs were deleted, renamed, force-updated, or merged. The GitHub connection still does not provide a branch-delete action; the owner-controlled manual batch remains outstanding. Open PR head refs must not be folded into that deletion batch.
+
+The new implementation/test checkpoint [`c2ff237c84701b0780ef51e6315d0c058f971de4`](https://github.com/TrentBest/FSM_API/commit/c2ff237c84701b0780ef51e6315d0c058f971de4) passed [.NET run #50416558782](https://github.com/TrentBest/FSM_API/actions/runs/50416558782): **561 passed, 0 failed, 0 skipped**. The four integer invalid-context-plus-exception regressions now mirror the string-runtime cases. The error-accounting contract, API traceability, and readiness evidence were refreshed on development afterward. Latest documentation/evidence commits are still undergoing their own push-triggered workflow validation; do not infer those runs from the earlier code-head pass.
+
+**Manual branch deletion readiness: the previously approved 12-ref batch remains ready, but not executed.** Preserve all 13 open PR heads and `RefactoringToHashBacking`. Exact-two-branch compliance remains blocked until owner cleanup and later resolution of open PRs.
