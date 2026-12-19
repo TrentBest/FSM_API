@@ -1,7 +1,7 @@
 # FSM_API 2.0.0 — Public API Traceability
 
 **Status:** Current source-backed inventory; not a parity sign-off.  
-**Reviewed:** 2026-12-09 (exact-head .NET/Pages validation at `f4bc518b8382c9942104e5b68ed64455b7e52a5d`; later documentation changes are source-linked)
+**Reviewed:** 2026-12-18 (exact-head validation at `d9d60435d72345e1d5d2423763c78a3ab8835671`; current evidence addendum below)
 **Branch:** `development`
 
 This document maps the concise `FSM_API.FsmApi` consumer facade to the authoritative string-backed implementation, the independent integer-backed runtime, and the available verification/documentation evidence. It is intentionally explicit about gaps. A public method existing is not proof of behavioral parity.
@@ -324,3 +324,16 @@ The transfer contract, public API contract, and README now state this explicitly
 ## Global diagnostic reset contract regression — 2026-12-09
 
 Corrected the string-backed reset test to match implementation: `FsmApi.Error.Reset()` clears instance and definition counters but does **not** reset the shared threshold configuration. Renamed the test to `Reset_ClearsAllErrorCountsWithoutChangingThresholdConfiguration`, added explicit assertions that thresholds remain at the configured values, and restored prior thresholds in a `finally` block to prevent cross-test contamination. Exact-head .NET test job [#48255810784](https://github.com/TrentBest/FSM_API/actions/runs/48255810784) at [commit 81c5ed8](https://github.com/TrentBest/FSM_API/commit/81c5ed81ba2dffc045bbb7fce0afb4b55f3f6422) passed **527/527 tests**, 0 failed, 0 skipped, 0 build warnings, and 0 errors. Documentation generation and Pages artifact validation for this exact revision are still pending; NuGet publication was skipped. This adds reset-scope evidence but does not close issue #61's cross-representation fault-injection matrix.
+
+
+## Exact-head evidence refresh — 2026-12-18
+
+**Current development head:** [`d9d60435d72345e1d5d2423763c78a3ab8835671`](https://github.com/TrentBest/FSM_API/commit/d9d60435d72345e1d5d2423763c78a3ab8835671).
+
+- [.NET workflow #50229950749](https://github.com/TrentBest/FSM_API/actions/runs/50229950749) completed successfully at this exact head. The integrated .NET 10 test checkpoint is **557 passed, 0 failed, 0 skipped**, with zero build warnings/errors; the configured library target-framework build, deterministic atlas generation/verification, package artifact generation, and documentation build all succeeded.
+- [Sith Policy #50229950710](https://github.com/TrentBest/FSM_API/actions/runs/50229950710) completed successfully as an evaluator. It does not establish exact-two-branch compliance: the live inventory still contains surplus refs.
+- [FSM_API Documentation Pages #50229951121](https://github.com/TrentBest/FSM_API/actions/runs/50229951121) completed successfully. This validates the artifact workflow, not a public Pages deployment. Deployment and NuGet publication remain unperformed.
+- Four string-runtime context-invalidation regressions are now part of the tested source: `ContextInvalidatedDuringOnEnter_StopsRemainingWorkForThatTick`, `ContextInvalidatedThenThrownByOnUpdate_StopsTransitionEvaluation`, `ContextInvalidatedThenThrownByTransitionGuard_StopsFurtherTransitions`, and `ContextInvalidatedThenThrownByOnExit_RequiresReentryBeforeResuming`. They establish that invalidation remains an execution gate even when a callback also throws, that later work is suppressed for the invalid context, and that the handle is not spuriously destroyed. These tests do not establish integer-runtime parity for the same combinations.
+- The string and integer error-accounting test suites now each include sibling-instance definition-failure accumulation. The integer regression `DefinitionFailureCount_AccumulatesAcrossDistinctThresholdCrossingInstances` verifies two separate handles contribute two definition failures, while the definition remains registered below its configured threshold; the string counterpart is `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`.
+
+This is a stronger source/test evidence checkpoint, not completion of issue #61. Remaining work includes the full paired invalid-context/exception combinations, all direct-versus-scheduled lifecycle traces, and deliberate decisions for the existing counter ownership/getter/reset differences. The 557-test result is a verified suite checkpoint, not a claim that every public behavior or every parity cell is covered.
