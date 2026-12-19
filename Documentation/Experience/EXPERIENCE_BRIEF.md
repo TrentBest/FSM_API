@@ -3,7 +3,7 @@
 **Visitor identity:** FSM_API — Behavior Control Room  
 **Owning repository:** [TrentBest/FSM_API](https://github.com/TrentBest/FSM_API)  
 **Coordinator:** [StoryBuilder](https://github.com/TrentBest/StoryBuilder)  
-**Status:** Source and exact-head build/Pages artifact are verified at `f4bc518b8382c9942104e5b68ed64455b7e52a5d`; the public destination remains intentionally undeployed and unverified.
+**Status:** Source and exact-head build/Pages artifact are verified at `4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798ff`; the current publication pipeline attempts a development deployment automatically only after exact-source .NET and Sith branch validation. The current 16-ref inventory blocks publication, so the public destination remains undeployed and unverified.
 
 ## Domain and purpose
 
@@ -30,7 +30,7 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 | Surface | Classification | Boundary |
 |---|---|---|
 | C# FSM_API library and public facade | Implemented | Source and API contract are authoritative |
-| .NET 10 regression suite | Verified at exact source revision | 534/534 passed at the latest exact-head validated checkpoint; subsequent development changes are documentation-only. All six configured library targets compile, but runtime tests run on .NET 10 only |
+| .NET 10 regression suite | Verified at exact source revision | 568/568 passed at exact development head `4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798ff`; all six configured library targets compile, while runtime tests run on .NET 10 only. All six configured library targets compile, but runtime tests run on .NET 10 only |
 | Behavior Control Room browser stations | Implemented teaching models | They do not load or execute the .NET assembly in the browser |
 | Cinematic arrival | Implemented | Five captioned beats, skip/replay, focus handoff, reduced motion; no autoplay audio |
 | Pages artifact | Verified at exact source revision | Build/artifact upload is not a deployment or live-route observation |
@@ -40,20 +40,20 @@ The five-beat arrival introduces purpose, ownership, composition, proof, and han
 
 ## Current exact evidence
 
-Latest exact-head validated development checkpoint: [`f4bc518b8382c9942104e5b68ed64455b7e52a5d`](https://github.com/TrentBest/FSM_API/commit/f4bc518b8382c9942104e5b68ed64455b7e52a5d).
+Latest exact-head validated development checkpoint: [`4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798ff`](https://github.com/TrentBest/FSM_API/commit/4ca4eb7de9ad97d5c5f4aaf4ff1345a0622798).
 
-- [.NET workflow #48456174723](https://github.com/TrentBest/FSM_API/actions/runs/48456174723): all six configured library target frameworks compiled; .NET 10 tests **534 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. Documentation generation passed. Package/DLL artifacts were generated; NuGet publication was skipped.
-- [Pages workflow #48456175160](https://github.com/TrentBest/FSM_API/actions/runs/48456175160): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. Artifact size: **68,666,559 bytes**. Deployment was skipped.
-- [Sith Policy #48456174728](https://github.com/TrentBest/FSM_API/actions/runs/48456174728): inventory evaluation completed; the live branch inventory remains **28 refs**, so the exact-two-branch rule is not satisfied.
-- The current inventory contains 28 refs: 2 canonical refs, 13 open-PR head branches, and 13 unpaired noncanonical refs. All open-PR heads are preserved; unpaired refs require individual review. No branch deletion occurred.
+- [.NET workflow #50547931738](https://github.com/TrentBest/FSM_API/actions/runs/50547931738): all six configured library target frameworks compiled; .NET 10 tests **568 passed, 0 failed, 0 skipped**; **0 warnings and 0 errors**. Documentation generation passed. Package/DLL artifacts were generated; NuGet publication was skipped.
+- [Pages workflow #50547931959](https://github.com/TrentBest/FSM_API/actions/runs/50547931959): browser behavior, workflow contract, source links, DocFX, exact provenance, Jazz Hands stamping, and artifact upload passed. This is a validated artifact, not a public deployment.
+- [Sith Policy #50547931741](https://github.com/TrentBest/FSM_API/actions/runs/50547931741): workflow evaluator passed, but the live branch inventory remains **16 refs**, not the required two.
+- The current inventory contains 16 refs: `development`, `master`, 13 open-PR head refs, and the historical `RefactoringToHashBacking` branch. Preserve all open PRs until their unique work is reconciled. The owner has already removed the earlier non-PR cleanup batch; no branch deletion, PR merge/closure, or master change occurred in this session.
 
 The Pages experience remains a validated artifact, not a live deployment. StoryBuilder retains `canonicalRoute: null` and `readiness: unverified`.
 
 ## Publication and visitor trust
 
-StoryBuilder's destination record must retain `canonicalRoute: null` and `readiness: unverified` until the owner explicitly authorizes deployment and a live route is observed. A green build or uploaded artifact is not publication. The browser stations are explanatory models, not runtime execution, benchmark evidence, or proof of a live route.
+StoryBuilder's destination record must retain `canonicalRoute: null` and `readiness: partial` until an authorized deployment completes and a live route is independently observed. A green build or uploaded artifact is not publication. The browser stations are explanatory models, not runtime execution, benchmark evidence, or proof of a live route.
 
-The Pages workflow permits artifact validation on PRs and development pushes. Deployment is a separate manual dispatch on `development` with `deploy: true`, and it additionally requires a successful artifact plus an exact-two-branch Sith check. No deployment, NuGet publication, release, `master` update, credential change, or branch deletion is authorized by this brief.
+The Pages workflow builds on every `development` push and on pull requests. A development push attempts deployment through the SHA-pinned CiAi reusable workflow only after the exact-source `.NET` push workflow succeeds, the Pages artifact passes browser/DocFX/provenance/Jazz Hands validation, and a fresh Sith check confirms exactly `development` and `master`. A manual `workflow_dispatch` with `deploy: true` remains available for an explicit redeployment; pull requests never deploy. With 16 refs, the current Sith gate blocks publication. No NuGet publication, release, `master` update, credential change, PR closure, or branch deletion is authorized by this brief.
 
 ## Coordination links
 
