@@ -7,9 +7,7 @@
   ],
   "actual_branches": [
     "RefactoringToHashBacking",
-    "WindowsFormsEditor",
     "benchmark-contract-docs",
-    "chore/quiet-test-xml-doc-warnings",
     "development",
     "docs/benchmarking",
     "docs/fsm-api-theory-and-living-svg",
@@ -20,9 +18,6 @@
     "feature/fsm-api-evidence-experience",
     "feature/fsm-api-pages-experience",
     "feature/fsm-api-pages-lab",
-    "feature/net10-validation-lane",
-    "fix/context-validity-execution-gate",
-    "fix/integer-array-capacity-boundary",
     "fix/integer-array-capacity-current",
     "fix/integer-backed-array-capacity-boundary",
     "fix/integer-definition-reregistration",
@@ -34,9 +29,9 @@
     "test/integer-scheduler-parity-current",
     "test/integer-scheduler-parity-development"
   ],
-  "branch_count": 27,
+  "branch_count": 22,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-19T02:22:30Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/50431185804",
-  "triggering_commit": "e0d1ab0adc835559dedda6c90ba2de936a9f96ed"
+  "evaluated_at": "2026-12-19T02:23:27Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_API/actions/runs/50431215551",
+  "triggering_commit": "caf8be64eec51cb6037cc39f2009442504aca96b"
 }
