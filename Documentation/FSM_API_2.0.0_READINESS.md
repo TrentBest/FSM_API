@@ -547,3 +547,15 @@ The public XML docs for `FsmApi.Error.Reset()`, the source-backed error-accounti
 Exact-head [.NET run #48449117573](https://github.com/TrentBest/FSM_API/actions/runs/48449117573) at [commit 9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb](https://github.com/TrentBest/FSM_API/commit/9aab36814ac6cb782a89abffbfeb2a9d6bfc72fb) passed **534/534 tests**, 0 failed, 0 skipped, with all six configured target frameworks compiled and 0 warnings/errors. NuGet publication was skipped. Pages artifact validation for this new documentation revision is pending.
 
 Issue #61 remains open for the full callback fault-injection matrix, direct-versus-scheduled trace parity beyond the covered update/teardown paths, and complete sibling/reset/teardown combinations. Issue #37 remains open for the broader 2.0 capability, identity/serialization/compiler, consumer compatibility, and equivalent-workload performance gates. The branch inventory and publication restrictions remain unchanged.
+
+
+## Current validated checkpoint — 2026-12-19
+
+Implementation/test head: [`c2ff237c84701b0780ef51e6315d0c058f971de4`](https://github.com/TrentBest/FSM_API/commit/c2ff237c84701b0780ef51e6315d0c058f971de4).
+
+- [.NET workflow #50416558782](https://github.com/TrentBest/FSM_API/actions/runs/50416558782) passed **561/561 tests**, 0 failed, 0 skipped. The .NET 10 test/build job, configured library target-framework builds, deterministic atlas generation/verification, package artifact generation, and documentation generation succeeded.
+- The four integer-backed context-invalidated-then-thrown regressions now cover initial Enter, Update, transition guard, and Exit, paired with the existing string-runtime cases. This closes that specifically identified coverage gap; it does not complete the cross-runtime diagnostic/lifecycle parity matrix.
+- [Sith Policy #50416558785](https://github.com/TrentBest/FSM_API/actions/runs/50416558785) completed its evaluator but reports non-compliance while surplus branch refs remain. The two-branch target remains exactly `development` and `master`; owner-controlled branch cleanup is still outstanding.
+- NuGet package artifact generation is not a release: publication was skipped. Pages deployment was not performed. No public Pages deployment, merge to `master`, or branch deletion occurred.
+
+Issue #61 remains open for direct-versus-scheduled lifecycle traces, expanded teardown and sibling failure ordering, diagnostic event ordering, and intentional representation-specific contract decisions. Broader 2.0 readiness gates in issue #37 also remain separate from this test checkpoint.
