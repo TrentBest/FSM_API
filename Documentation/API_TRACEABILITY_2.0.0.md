@@ -349,3 +349,13 @@ Current implementation/test checkpoint: [`c2ff237c84701b0780ef51e6315d0c058f971d
 - NuGet artifact generation succeeded, but publication was skipped. Pages deployment was not performed. No public deployment is claimed.
 
 This supersedes the 557-test exact-head checkpoint above. It does not close issue #61 or establish complete string/integer diagnostic parity; direct-versus-scheduled lifecycle traces, broader teardown/sibling ordering, and remaining fault-injection combinations are still open.
+
+## Exact-head validation refresh — 2026-12-19 (integer teardown)
+
+Implementation/test checkpoint: [676c2d1750ddef2fbfb3a6996873374ad5e9035f](https://github.com/TrentBest/FSM_API/commit/676c2d1750ddef2fbfb3a6996873374ad5e9035f).
+
+- [.NET workflow #50429331622](https://github.com/TrentBest/FSM_API/actions/runs/50429331622) passed **563/563 tests**, 0 failed, 0 skipped. The .NET 10 build/test step reported 0 warnings/errors; cartographer build, deterministic atlas verification, and package artifact packing succeeded.
+- Integer teardown evidence now includes Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows and Unregister_ClearsDefinitionErrorCountBeforeSameIdIsRegisteredAgain. Together they verify sibling cleanup despite a throwing Exit callback, original-exception diagnostics, counter clearing, and a fresh definition-error lifetime after numeric ID reuse.
+- No runtime source changed in this slice; the tests characterize existing teardown behavior.
+
+This is not a full parity sign-off. Issue #61 remains open for remaining direct-versus-scheduled traces, lifecycle/diagnostic ordering, and representation-specific counter ownership/getter/reset semantics. NuGet publication and Pages deployment were not performed.
