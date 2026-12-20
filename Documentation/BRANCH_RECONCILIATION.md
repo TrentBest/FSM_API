@@ -1165,3 +1165,27 @@ This snapshot supersedes the preceding 15-ref checkpoint for current inventory. 
 - The Pages workflow's publication gate explicitly requires exactly `development` and `master`. With 16 live refs and 13 open PRs, deployment remains blocked. The owner must resolve the open PRs and decide whether to retire `RefactoringToHashBacking`; no merge, PR closure, or branch deletion was performed here.
 
 **Current disposition: implementation/test checkpoint green; Pages publication remains governance-blocked.** NuGet remains frozen; `master` remains untouched.
+
+## Live reconciliation checkpoint — 2026-12-19
+
+**Observed development head:** `35f100ce0dbb8fd8f9a8b2e2fc3ec4b7a9a974fa` (before this checkpoint's Pages-gate refinement commits).
+
+**Live branch inventory:** 16 refs. The exact names observed were:
+
+- Canonical: `development`, `master`.
+- Open-PR heads: `benchmark-contract-docs` (#25), `docs/benchmarking` (#20), `docs/fsm-api-theory-and-living-svg` (#43), `docs/readme-standard` (#22), `experience/control-room-pages` (#53), `experience/fsm-api-cinematic-arrival` (#54), `feature/fsm-api-2.0` (#18), `feature/fsm-api-evidence-experience` (#49), `feature/fsm-api-pages-experience` (#46), `feature/fsm-api-pages-lab` (#51), `fix/integer-array-capacity-current` (#57), `fix/integer-definition-reregistration` (#42), `test/integer-scheduler-parity-current` (#58).
+- Historical unpaired branch: `RefactoringToHashBacking`.
+
+**Targeted PR reconciliation performed in this checkpoint:**
+
+| PR | Current comparison | Finding | Safe disposition |
+|---|---|---|---|
+| #57 | 4 commits ahead / 520 behind; 4-file compare | Maximum array-index bounds and sparse/max-capacity tests already exist on development. PR's immediate Register implementation does not preserve current deferred structural-mutation behavior. | Superseded; do not port wholesale. Review comment added; branch/PR preserved. |
+| #58 | 1 commit ahead / 520 behind; 1-file compare | All ten parity test names exist on development. Current invalid-context test preserves an already-invalid caller-owned context at construction; PR version invalidates only after construction and is weaker/stale. | Superseded; no port needed. Review comment added; branch/PR preserved. |
+| #42 | 140 commits ahead / 561 behind; 27-file compare | Broad older tick-boundary/lifecycle work; current development has newer scheduler, mutation-boundary, transfer, and error-accounting behavior. PR #43 is stacked on #42. | Design/test reference only. Extract individual missing cases; preserve both PRs and branches. Review comment added. |
+
+Open PRs not yet individually reviewed: #54, #53, #51, #49, #46, #43, #25, #22, #20, and #18. Do not infer they are safe to delete merely because they are old or highly divergent. #43 is stacked on #42 and must be considered together for unique documentation/theory/SVG content.
+
+**Pages publication observation:** development push `35f100ce0dbb8fd8f9a8b2e2fc3ec4b7a9a974fa` passed exact-source .NET validation (run [#50548620598](https://github.com/TrentBest/FSM_API/actions/runs/50548620598)) and completed the Pages artifact build/upload (run [#50548620808](https://github.com/TrentBest/FSM_API/actions/runs/50548620808), artifact 68,789,864 bytes). The only blocked step was the live Sith inventory check, which observed 16 refs. No public deployment occurred. The Pages gate is being refined to report a successful, explicit publication hold and skip deployment unless its output affirmatively authorizes publication; this does not relax the two-branch requirement.
+
+**Governance:** no branch deletion, PR merge/closure, PR retarget, master change, release, or NuGet publication occurred. The ledger remains **NOT READY FOR MANUAL BRANCH DELETION**.
