@@ -57,19 +57,23 @@ checks = {
     ),
     "Sith publication gate runs on development pushes or explicit manual redeploy": re.search(
         r"(?m)^  sith-publication-gate:\n"
-        r"    name: Verify exact Sith branch inventory before publication\n"
+        r"    name: Evaluate Sith branch inventory before publication\n"
         r"    if: \$\{\{ github\.event_name == 'push' \|\| "
         r"\(github\.event_name == 'workflow_dispatch' && github\.ref == 'refs/heads/development' "
         r"&& inputs\.deploy == true\) \}\}$",
         workflow,
     ),
-    "Sith publication gate queries the live branch inventory and fails closed": all(
+    "Sith publication gate queries the live branch inventory and emits an explicit hold decision": all(
         token in workflow
         for token in (
             'gh api --paginate "repos/$GH_REPO/branches?per_page=100"',
             "set -euo pipefail",
             "printf '%s\\n' development master",
             'diff -u "$expected_file" "$actual_file"',
+            'publish_allowed=false',
+            'publish_allowed=true',
+            'Pages publication held by Sith policy',
+            'needs.sith-publication-gate.outputs.publish_allowed == \'true\'',
         )
     ),
     "deployment requires Pages build, exact-source .NET, and Sith gates": re.search(
