@@ -262,7 +262,7 @@ jobs:
           echo "publish_allowed=true" >> "$GITHUB_OUTPUT"
           {
             echo "## Sith publication gate"
-            echo "- Live branch inventory: exactly `development` and `master`."
+            echo 'Live branch inventory: exactly `development` and `master`.'
             echo "- Publication is eligible after exact-source .NET validation and Pages build both succeed."
           } >> "$GITHUB_STEP_SUMMARY"
 
