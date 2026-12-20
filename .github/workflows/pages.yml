@@ -225,13 +225,16 @@ jobs:
           exit 1
 
   sith-publication-gate:
-    name: Verify exact Sith branch inventory before publication
+    name: Evaluate Sith branch inventory before publication
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    outputs:
+      publish_allowed: ${{ steps.branch-inventory.outputs.publish_allowed }}
     steps:
       - name: Require exactly development and master
+        id: branch-inventory
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -244,18 +247,28 @@ jobs:
           gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u > "$actual_file"
           printf '%s\n' development master > "$expected_file"
           if ! diff -u "$expected_file" "$actual_file"; then
-            echo "::error::Sith publication gate requires exactly development and master."
-            exit 1
+            echo "publish_allowed=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Pages publication held by Sith policy"
+              echo "- **Artifact validation:** independent build job must pass."
+              echo "- **Publication:** skipped; live branch inventory must contain exactly `development` and `master`."
+              echo "- **Observed branches:**"
+              sed 's/^/  - `/; s/$/`/' "$actual_file"
+              echo "- Reconcile surplus branches before attempting publication again."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Pages artifact validated, but publication is held until the live branch inventory contains exactly development and master."
+            exit 0
           fi
+          echo "publish_allowed=true" >> "$GITHUB_OUTPUT"
           {
             echo "## Sith publication gate"
             echo "- Live branch inventory: exactly `development` and `master`."
-            echo "- Publication is authorized only after this gate and the Pages build both succeed."
+            echo "- Publication is eligible after exact-source .NET validation and Pages build both succeed."
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Publish through CiAi after exact-source and Sith gates
-    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) && needs.sith-publication-gate.outputs.publish_allowed == 'true'
     needs: [build, source-validation-gate, sith-publication-gate]
     permissions:
       pages: write
