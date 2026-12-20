@@ -80,10 +80,11 @@ checks = {
         r"(?m)^    needs: \[build, source-validation-gate, sith-publication-gate\]$",
         workflow,
     ),
-    "deployment runs only on development pushes or explicit manual redeploy": re.search(
+    "deployment requires an affirmative Sith output as well as a development push or manual redeploy": re.search(
         r"(?m)^    if: github\.ref == 'refs/heads/development' && "
         r"\(github\.event_name == 'push' \|\| "
-        r"\(github\.event_name == 'workflow_dispatch' && inputs\.deploy == true\)\)$",
+        r"\(github\.event_name == 'workflow_dispatch' && inputs\.deploy == true\)\) "
+        r"&& needs\.sith-publication-gate\.outputs\.publish_allowed == 'true'$",
         workflow,
     ),
     "deployment delegates to a SHA-pinned CiAi reusable workflow": re.search(
