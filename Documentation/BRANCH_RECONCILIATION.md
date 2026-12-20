@@ -1189,3 +1189,62 @@ Open PRs not yet individually reviewed: #54, #53, #51, #49, #46, #43, #25, #22, 
 **Pages publication observation:** development push `35f100ce0dbb8fd8f9a8b2e2fc3ec4b7a9a974fa` passed exact-source .NET validation (run [#50548620598](https://github.com/TrentBest/FSM_API/actions/runs/50548620598)) and completed the Pages artifact build/upload (run [#50548620808](https://github.com/TrentBest/FSM_API/actions/runs/50548620808), artifact 68,789,864 bytes). The only blocked step was the live Sith inventory check, which observed 16 refs. No public deployment occurred. The Pages gate is being refined to report a successful, explicit publication hold and skip deployment unless its output affirmatively authorizes publication; this does not relax the two-branch requirement.
 
 **Governance:** no branch deletion, PR merge/closure, PR retarget, master change, release, or NuGet publication occurred. The ledger remains **NOT READY FOR MANUAL BRANCH DELETION**.
+
+
+## Live governance checkpoint — 2026-12-20 (current branch audit)
+
+**Observed development head before this ledger update:** `317f118552624b90b7d3974e12c47814abe30132`.
+
+A fresh GitHub inventory reports **16 branches**: canonical `development` and `master`, plus 14 surplus refs. The 13 open-PR head refs remain:
+- `benchmark-contract-docs`
+- `docs/benchmarking`
+- `docs/fsm-api-theory-and-living-svg`
+- `docs/readme-standard`
+- `experience/control-room-pages`
+- `experience/fsm-api-cinematic-arrival`
+- `feature/fsm-api-2.0`
+- `feature/fsm-api-evidence-experience`
+- `feature/fsm-api-pages-experience`
+- `feature/fsm-api-pages-lab`
+- `fix/integer-array-capacity-current`
+- `fix/integer-definition-reregistration`
+- `test/integer-scheduler-parity-current`
+
+The additional historical branch is `RefactoringToHashBacking`.
+
+### Fresh compare against development
+
+| Branch | Ahead | Behind | Current disposition |
+|---|---:|---:|---|
+| `RefactoringToHashBacking` | 2 | 1,292 | Preserve as historical source experiment; inspect unique commits before retirement. |
+| `benchmark-contract-docs` | 1 | 906 | Preserve pending content/PR reconciliation. |
+| `docs/benchmarking` | 3 | 1,285 | Preserve benchmark methodology until its evidence is reconciled. |
+| `docs/fsm-api-theory-and-living-svg` | 225 | 566 | Preserve; large theory/visual documentation candidate. |
+| `docs/readme-standard` | 4 | 1,246 | Preserve release-readiness and README content until reconciled. |
+| `experience/control-room-pages` | 34 | 531 | Preserve; Pages experience foundation. |
+| `experience/fsm-api-cinematic-arrival` | 37 | 531 | Preserve; stacked cinematic experience work. |
+| `feature/fsm-api-2.0` | 93 | 1,292 | Historical implementation/test source; do not merge wholesale. |
+| `feature/fsm-api-evidence-experience` | 264 | 547 | Preserve substantial evidence/experience work; reconcile selectively. |
+| `feature/fsm-api-pages-experience` | 8 | 566 | Preserve Pages experience changes pending review. |
+| `feature/fsm-api-pages-lab` | 74 | 543 | Preserve Pages lab work pending review. |
+| `fix/integer-array-capacity-current` | 4 | 525 | Preserve regression work until exact test/source disposition is recorded. |
+| `fix/integer-definition-reregistration` | 140 | 566 | Preserve runtime candidate; review its PR against current development before any port/retirement. |
+| `test/integer-scheduler-parity-current` | 1 | 525 | Preserve test intent until confirmed present and equivalent on development. |
+
+All 14 surplus refs have unique commits relative to `development` in this comparison. **No additional branch is cleared for deletion.** This is a reconciliation inventory, not a deletion authorization.
+
+### API naming and release boundary
+
+The current `development` source already provides:
+- `TheSingularityWorkshop.FSM_API.FsmApi` as the authoritative implementation.
+- `FSM_API.FsmApi` as a concise forwarding facade over the same runtime.
+- The established namespace call shape `using TheSingularityWorkshop.FSM_API;` followed by `FsmApi.Create...`.
+- The concise namespace call shape `using FSM_API;` followed by `FsmApi.Create...`.
+
+The README and getting-started guide on `development` already use the established namespace form. The project file still declares package version `1.0.13`; 2.0 release metadata/publication remains an owner-controlled future gate. The readiness and public API contract documents remain authoritative for parity, compatibility, target framework, documentation, and release acceptance criteria. The old `feature/fsm-api-2.0` branch is not a safe source-of-truth merge target merely because of its name.
+
+### Pages and publication
+
+This documentation checkpoint triggers the development Pages validation workflow. The Pages workflow may build and validate its artifact, but its Sith gate must hold public deployment while the live branch inventory is above exactly `development` + `master`. No NuGet publication is authorized.
+
+**Current disposition: NOT READY FOR MANUAL BRANCH DELETION.** Preserve unique work, reconcile selectively on `development`, then refresh this inventory. No branch deletion, PR merge/closure, master change, or package publication was performed by this checkpoint.
