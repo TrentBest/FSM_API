@@ -6,6 +6,19 @@ Development verification in downstream repositories should use FSM_API source fr
 
 Investigate the Renderer DestroyInstance disposal failure with a focused reproduction. Determine whether the caller violates the documented main-thread/deferred-mutation contract or whether an internal instance-registry invariant is broken. Inspect every registry mutation path, add a regression test if a defect is confirmed, and report exact commit and workflow evidence. Do not suppress the exception or change public API behavior without evidence.
 
+## Workshop-wide state authority — mandatory
+
+FSM_API is the shared state-machine authority for behavioral lifecycles across Workshop consumers. Before implementing or changing stateful behavior in any sibling repository:
+
+- Read [FSM_API_LLM_USAGE.md](FSM_API_LLM_USAGE.md) and verify API symbols against current `development` source/tests. Repository truth outranks training-data familiarity.
+- Use FSM_API definitions, `IStateContext`, `FSMHandle`, transitions, and `FsmApi.Interaction.Update(processingGroup)` for persistent behavior whose valid actions depend on its current mode.
+- Do not create a parallel FSM engine, generic `IStateMachine` layer, hand-written lifecycle dispatcher, or duplicate scheduler as a substitute for FSM_API.
+- Keep ordinary domain data and genuinely stateless decisions in their owning application; do not force every enum or conditional into an FSM.
+- The consumer owns its context/domain data and update cadence. FSM_API owns FSM definitions, handles, transition evaluation, and its supported lifecycle operations. FSM_Execution owns Hub workflow orchestration/outcomes; FSM_COS owns MicroBundle composition; presentation and host concerns remain with their respective owners.
+- For development validation, use the established ProjectReference to FSM_API `development`; use the intentionally published NuGet package for release builds.
+
+Track the cross-repository consumer inventory, migration candidates, owner-repo issues, and evidence in [issue #65](https://github.com/TrentBest/FSM_API/issues/65). Keep implementation changes in the owning consumer repository and link its issue/PR back to #65. Do not classify a consumer as compliant or noncompliant from keyword search alone; inspect its current branch, project references, implementation, and tests.
+
 ## 2026-10-18: Registry concurrency contract narrowed
 
 The public README describes the supported execution model as **main-thread operations with deferred mutation handling**. The API source confirms that Interaction.MoveInstance queues its structural change with QueueDeferredModification, but Interaction.DestroyInstance calls Internal.DestroyInstance synchronously. The internal destroy path immediately mutates bucket.Instances with List.Remove; creation and moves also mutate the registry lists.
