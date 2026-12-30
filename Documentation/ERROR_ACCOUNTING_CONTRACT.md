@@ -69,3 +69,27 @@ The following matrix is the required coverage plan. It is not a claim that every
 4. Add exact-head .NET 10 evidence and link the completed test matrix from the evidence ledger and API traceability record.
 
 Until those items are verified, error-accounting parity remains an open release gate tracked by [issue #61](https://github.com/TrentBest/FSM_API/issues/61) and the broader correctness gate [issue #37](https://github.com/TrentBest/FSM_API/issues/37).
+
+## Existing test evidence (development)
+
+The matrix above is a coverage target, not a claim that every cell is complete. The following test files were inspected on the current branch:
+
+- `Tests/Error/FSM_API_ErrorAPI_Tests.cs` (blob `90d24725ab478802cd7caf0c909a63753d5e0f75`)
+- `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs` (blob `240c29db67865d46620ba680f708ca9c01b56db3`)
+
+| Area | String-backed evidence | Integer-backed evidence | Assessment |
+|---|---|---|---|
+| Instance/definition counters and threshold scheduling | `InvokeInstanceError_ThresholdReached_...`, `InvokeDefinitionError_ThresholdReached_...` | `FirstUpdate_InitialEnterFailure_...`, `DefinitionThreshold_CumulatesOneFailurePerRemovedInstance` | Covered at the accounting/scheduling level |
+| Multiple instances contributing to definition threshold | `DefinitionFailureCount_AccumulatesAcrossDistinctStringHandleThresholdCrossings`, `...ScheduledStringHandleThresholdCrossings` | `DefinitionFailureCount_AccumulatesAcrossDistinctThresholdCrossingInstances` | Covered |
+| Getter/reset semantics | `ErrorCountGetters_ExposeLiveMutableDictionaries_...`, `Reset_ClearsAllErrorCounts...` | `ErrorCounters_AreOwnedByRuntimeAndGettersReturnSnapshots`, `ResetInstanceErrorCount_DoesNotCancelPendingThresholdRemoval` | Covered; semantics intentionally differ |
+| Direct versus scheduled threshold cleanup | `DirectHandleUpdate_UpdateFailure_...`, `InteractionUpdate_UpdateFailure_...` | `DirectHandleUpdate_ThresholdCrossingWaitsForOwningRuntimeUpdate`, `ScheduledThresholdFailure_...`, `DirectThresholdFailure_...` | Covered for update-failure path |
+| Enter callback failures | `ScheduledInitialEnterFailure_...`, `DirectForcedTransitionTargetEnterFailure_...` | `FirstUpdate_InitialEnterFailure_...`, `DirectForcedTransitionTargetEnterFailure_...` | Covered for scheduled initial entry and direct forced target entry; initialization/reset entry have separate diagnostic-only behavior in integer tests |
+| Transition-condition failures | `ScheduledTransitionGuardFailure_...` | `ManualConditionGuardFailure_...`, `ScheduledTransitionGuardFailure_...` | Covered as diagnostic-only; not counted as instance failures |
+| Exit callback failures | `ScheduledAutomaticTransitionExitFailure_...`, `DirectForcedTransitionSourceExitFailure_...` | `ScheduledAutomaticTransitionExitFailure_...`, `DirectForcedTransitionSourceExitFailure_...` | Covered for transition exits |
+| Teardown exit exceptions | `InstanceThresholdTeardown_RemovesRegisteredHandleWhenExitThrows`, `DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows` | `RemoveInstance_ExitFailureIsDiagnosticOnlyAndDoesNotPreventTeardown`, `Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows`, `ScheduledThresholdFailure_...` | Covered for teardown continuation and cleanup |
+| Invalid-context recovery after callback failure | No dedicated matching error-accounting test identified in this file | Four `ContextInvalidatedThenThrownBy...` tests | String-backed parity evidence remains incomplete |
+| Forced transition source/target failures | `DirectForcedTransitionTargetEnterFailure_...`, `DirectForcedTransitionSourceExitFailure_...` | Matching integer tests | Covered for the tested target-enter/source-exit paths |
+
+### Evidence boundary
+
+This inventory is based on test names and assertions in the two files above, not on a newly executed test run. The exact-head .NET workflow is the execution evidence for the current commit. In particular, do not infer that all invalid-context, callback-phase, or diagnostic-order combinations are covered merely because the broad matrix row is present. Remaining work includes adding equivalent string-backed invalid-context recovery cases and checking any unrepresented callback/error paths against the public contract.
