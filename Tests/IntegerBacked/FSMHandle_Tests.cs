@@ -307,5 +307,45 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(handle.IsDestroyed, Is.False);
         }
 
+
+        [Test]
+        public void ResetFSMInstance_TargetEntryFailureDoesNotRepeatSourceExitOnRetry()
+        {
+            var sourceExitCount = 0;
+            var targetEnterAttempts = 0;
+            var targetEntryFailure = new System.InvalidOperationException("first reset entry failed");
+            var fsm = new IntegerFSM(33);
+            fsm.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCount++));
+            fsm.AddState(new IntegerFSMState(20, _ =>
+            {
+                targetEnterAttempts++;
+                if (targetEnterAttempts == 1)
+                {
+                    throw targetEntryFailure;
+                }
+            }, null, null));
+            fsm.AddTransition(10, 20, _ => false);
+
+            var handle = new IntegerFSMHandle(fsm, new TestContext());
+            handle.Initialize();
+            handle.TransitionTo(20);
+
+            var thrown = Assert.Throws<System.InvalidOperationException>(() => handle.ResetFSMInstance());
+
+            Assert.That(thrown, Is.SameAs(targetEntryFailure));
+            Assert.That(sourceExitCount, Is.EqualTo(1));
+            Assert.That(targetEnterAttempts, Is.EqualTo(1));
+            Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+            Assert.That(handle.HasEnteredCurrentState, Is.False);
+
+            Assert.DoesNotThrow(() => handle.ResetFSMInstance());
+
+            Assert.That(sourceExitCount, Is.EqualTo(1),
+                "A retry after failed target entry must not invoke Exit again for the already-exited source state.");
+            Assert.That(targetEnterAttempts, Is.EqualTo(2));
+            Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+            Assert.That(handle.HasEnteredCurrentState, Is.True);
+        }
+
     }
 }
