@@ -946,6 +946,44 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void StateUpdate_UnregisterDuringRuntimeUpdateSkipsTransitionsAndExitsSourceOnce()
+        {
+            var updateCalls = 0;
+            var sourceExitCalls = 0;
+            var guardCalls = 0;
+            var targetEnterCalls = 0;
+            var definition = new IntegerFSM(61027, processRate: -1);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, _ =>
+            {
+                updateCalls++;
+                Assert.That(runtime.Unregister(61027), Is.True);
+            }, _ => sourceExitCalls++));
+            definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+            definition.AddAnyStateTransition(20, _ =>
+            {
+                guardCalls++;
+                return true;
+            });
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61027, new TestContext());
+
+            runtime.UpdateAll();
+
+            Assert.That(updateCalls, Is.EqualTo(1));
+            Assert.That(sourceExitCalls, Is.EqualTo(1),
+                "Unregistering from the active state's Update callback must tear down that source exactly once.");
+            Assert.That(guardCalls, Is.Zero,
+                "Transition guards must not run after the active state's Update callback schedules teardown.");
+            Assert.That(targetEnterCalls, Is.Zero);
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61027), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
