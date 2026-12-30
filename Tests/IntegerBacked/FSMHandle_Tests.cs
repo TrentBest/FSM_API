@@ -321,45 +321,51 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                 if (exception != null) reportedExceptions.Add(exception);
             };
             FsmApi.Error.OnInternalApiError += handler;
-            var fsm = new IntegerFSM(33);
-            fsm.AddState(new IntegerFSMState(10, _ =>
+
+            try
             {
-                targetEnterAttempts++;
-                if (targetEnterAttempts == 2)
+                var fsm = new IntegerFSM(33);
+                fsm.AddState(new IntegerFSMState(10, _ =>
                 {
-                    throw targetEntryFailure;
-                }
-            }, null, null));
-            fsm.AddState(new IntegerFSMState(20, null, null, _ =>
+                    targetEnterAttempts++;
+                    if (targetEnterAttempts == 2)
+                    {
+                        throw targetEntryFailure;
+                    }
+                }, null, null));
+                fsm.AddState(new IntegerFSMState(20, null, null, _ =>
+                {
+                    sourceExitCount++;
+                    throw sourceExitFailure;
+                }));
+                var handle = new IntegerFSMHandle(fsm, new TestContext());
+                handle.Initialize();
+                handle.TransitionTo(20);
+
+                var thrown = Assert.Throws<System.InvalidOperationException>(() => handle.ResetFSMInstance());
+
+                Assert.That(thrown, Is.SameAs(targetEntryFailure));
+                Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
+                    "The source Exit diagnostic must precede the target Enter diagnostic, preserving both original exceptions.");
+                Assert.That(sourceExitCount, Is.EqualTo(1));
+                Assert.That(targetEnterAttempts, Is.EqualTo(2));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+
+                Assert.DoesNotThrow(() => handle.ResetFSMInstance());
+
+                Assert.That(sourceExitCount, Is.EqualTo(1),
+                    "A retry after failed target entry must not invoke Exit again for the already-exited source state.");
+                Assert.That(targetEnterAttempts, Is.EqualTo(3));
+                Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+                Assert.That(handle.HasEnteredCurrentState, Is.True);
+                Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
+                    "Retry must not emit either callback diagnostic again.");
+            }
+            finally
             {
-                sourceExitCount++;
-                throw sourceExitFailure;
-            }));
-            var handle = new IntegerFSMHandle(fsm, new TestContext());
-            handle.Initialize();
-            handle.TransitionTo(20);
-
-            var thrown = Assert.Throws<System.InvalidOperationException>(() => handle.ResetFSMInstance());
-
-            Assert.That(thrown, Is.SameAs(targetEntryFailure));
-            Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
-                "The source Exit diagnostic must precede the target Enter diagnostic, preserving both original exceptions.");
-            Assert.That(sourceExitCount, Is.EqualTo(1));
-            Assert.That(targetEnterAttempts, Is.EqualTo(2));
-            Assert.That(handle.CurrentStateID, Is.EqualTo(20));
-            Assert.That(handle.HasEnteredCurrentState, Is.False);
-
-            Assert.DoesNotThrow(() => handle.ResetFSMInstance());
-
-            Assert.That(sourceExitCount, Is.EqualTo(1),
-                "A retry after failed target entry must not invoke Exit again for the already-exited source state.");
-            Assert.That(targetEnterAttempts, Is.EqualTo(3));
-            Assert.That(handle.CurrentStateID, Is.EqualTo(10));
-            Assert.That(handle.HasEnteredCurrentState, Is.True);
-            Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
-                "Retry must not emit either callback diagnostic again.");
-
-            FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
         }
 
     }
