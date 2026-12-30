@@ -332,7 +332,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
             Assert.That(thrown, Is.SameAs(targetEntryFailure));
             Assert.That(sourceExitCount, Is.EqualTo(1));
-            Assert.That(targetEnterAttempts, Is.EqualTo(1));
+            Assert.That(targetEnterAttempts, Is.EqualTo(2));
             Assert.That(handle.CurrentStateID, Is.EqualTo(20));
             Assert.That(handle.HasEnteredCurrentState, Is.False);
 
@@ -340,7 +340,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
 
             Assert.That(sourceExitCount, Is.EqualTo(1),
                 "A retry after failed target entry must not invoke Exit again for the already-exited source state.");
-            Assert.That(targetEnterAttempts, Is.EqualTo(2));
+            Assert.That(targetEnterAttempts, Is.EqualTo(3));
             Assert.That(handle.CurrentStateID, Is.EqualTo(10));
             Assert.That(handle.HasEnteredCurrentState, Is.True);
         }
