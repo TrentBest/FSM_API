@@ -1020,6 +1020,42 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ScheduledStateTransition_UnregisterDuringSourceExitDoesNotEnterTargetOrExitSourceTwice()
+        {
+            var conditionCalls = 0;
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var definition = new IntegerFSM(61029, processRate: -1);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, null, _ =>
+            {
+                sourceExitCalls++;
+                Assert.That(runtime.Unregister(61029), Is.True);
+            }));
+            definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+            definition.AddTransition(10, 20, _ =>
+            {
+                conditionCalls++;
+                return true;
+            });
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61029, new TestContext());
+
+            runtime.UpdateAll();
+
+            Assert.That(conditionCalls, Is.EqualTo(1));
+            Assert.That(sourceExitCalls, Is.EqualTo(1),
+                "A scheduled state transition whose source Exit unregisters the definition must not repeat that Exit during deferred teardown.");
+            Assert.That(targetEnterCalls, Is.Zero,
+                "The target must not be entered after the source Exit callback schedules owner teardown.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61029), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
