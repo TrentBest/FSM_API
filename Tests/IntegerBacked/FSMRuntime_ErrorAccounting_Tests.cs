@@ -882,6 +882,37 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ForcedTransition_UnregisterFromTargetEnterExitsCommittedTargetOnce()
+        {
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var targetExitCalls = 0;
+            var definition = new IntegerFSM(61025, processRate: 0);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
+            definition.AddState(new IntegerFSMState(20, _ =>
+            {
+                targetEnterCalls++;
+                Assert.That(runtime.Unregister(61025), Is.True);
+            }, null, _ => targetExitCalls++));
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61025, new TestContext());
+            handle.Initialize();
+
+            Assert.DoesNotThrow(() => handle.TransitionTo(20));
+
+            Assert.That(sourceExitCalls, Is.EqualTo(1));
+            Assert.That(targetEnterCalls, Is.EqualTo(1));
+            Assert.That(targetExitCalls, Is.EqualTo(1),
+                "Re-entrant teardown from target Enter must exit the committed target, not re-exit the source.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61025), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
