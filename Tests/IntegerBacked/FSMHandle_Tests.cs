@@ -315,17 +315,15 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var targetEnterAttempts = 0;
             var targetEntryFailure = new System.InvalidOperationException("first reset entry failed");
             var fsm = new IntegerFSM(33);
-            fsm.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCount++));
-            fsm.AddState(new IntegerFSMState(20, _ =>
+            fsm.AddState(new IntegerFSMState(10, _ =>
             {
                 targetEnterAttempts++;
-                if (targetEnterAttempts == 1)
+                if (targetEnterAttempts == 2)
                 {
                     throw targetEntryFailure;
                 }
             }, null, null));
-            fsm.AddTransition(10, 20, _ => false);
-
+            fsm.AddState(new IntegerFSMState(20, null, null, _ => sourceExitCount++));
             var handle = new IntegerFSMHandle(fsm, new TestContext());
             handle.Initialize();
             handle.TransitionTo(20);
