@@ -521,3 +521,22 @@ This section supersedes the 2026-12-17 current-evidence snapshot above.
 - NuGet publication was skipped. No public Pages deployment or independent live-route verification is claimed.
 - Current branch inventory remains 28 refs. The owner has an evidence-backed first deletion batch of 12 non-PR refs in `Documentation/BRANCH_RECONCILIATION.md`; all 13 open PR heads remain protected. `RefactoringToHashBacking` is retained as historical reference.
 - The Pages experience remains cinematic + browser Behavior Control Room + 2D radial atlas. A spatial first-person world and accessible alternate path remain unimplemented.
+
+
+## String/integer invalid-context fault-injection parity — 2026-12-29
+
+The string-backed error-accounting suite now has four additional regressions in `Tests/Error/FSM_API_ErrorAPI_Tests.cs`, committed at [`3534297def193b06e2dd1a4547152d58ddaa27bd`](https://github.com/TrentBest/FSM_API/commit/3534297def193b06e2dd1a4547152d58ddaa27bd):
+
+- `ContextInvalidatedThenThrownByInitialEnter_SuspendsStringHandleUntilReentry`
+- `ContextInvalidatedThenThrownByUpdate_SuspendsStringHandleAndSkipsTransitions`
+- `ContextInvalidatedThenThrownByTransitionGuard_StopsStringTransitionEvaluation`
+- `ContextInvalidatedThenThrownByExit_RequiresStringHandleReentryBeforeResuming`
+
+These cases complement the four integer-backed tests with matching callback phases in `Tests/IntegerBacked/FSMRuntime_ErrorAccounting_Tests.cs`. The assertions cover invalid-context suspension, suppression of later work, recovery after the context becomes valid again, and the existing distinction between instance-accounted Enter/Update failures and diagnostic-only transition-guard/Exit failures. They do not normalize the representations' counter ownership, getter mutability, reset scope, or cleanup boundaries.
+
+Exact-head validation for commit `3534297`:
+- [.NET workflow #52697123308](https://github.com/TrentBest/FSM_API/actions/runs/52697123308) passed.
+- [Documentation Pages workflow #52697123680](https://github.com/TrentBest/FSM_API/actions/runs/52697123680) passed its source validation, DocFX, provenance, and artifact-upload jobs. Its final CiAi publication job was skipped; no live Pages deployment is claimed.
+- [Sith Policy workflow #52697123311](https://github.com/TrentBest/FSM_API/actions/runs/52697123311) passed its configured evaluator. The live branch inventory remains 16 refs, so this workflow result is not a claim of exact-two-branch compliance.
+
+This closes the specific invalid-context-plus-throw test gap for the four corresponding callback phases. It does **not** close issue #61 or the broader error-accounting release gate: exact direct-versus-scheduled lifecycle traces, teardown ordering combinations, and representation-specific counter/getter/reset/cleanup semantics remain explicit differences or outstanding proof. No runtime implementation changed. NuGet publication, Pages deployment, merge to `master`, and branch deletion did not occur.
