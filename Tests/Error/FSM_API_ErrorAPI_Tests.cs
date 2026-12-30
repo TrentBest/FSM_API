@@ -24,6 +24,12 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         private List<string> _capturedErrorMessages;
         private List<Exception> _capturedExceptions;
         private int _eventInvokeCount;
+
+        private sealed class MutableTestContext : IStateContext
+        {
+            public string Name { get; set; } = "StringContextRecovery";
+            public bool IsValid { get; set; } = true;
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -943,6 +949,262 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
             finally
             {
                 FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+
+        [Test]
+        public void ContextInvalidatedThenThrownByInitialEnter_SuspendsStringHandleUntilReentry()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new MutableTestContext();
+            var enterCalls = 0;
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var callbackFailure = new InvalidOperationException("string Enter invalidated context");
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("StringContextInitialEnter", -1, "Update")
+                    .State("Active", ctx =>
+                    {
+                        enterCalls++;
+                        if (enterCalls == 1)
+                        {
+                            ctx.IsValid = false;
+                            throw callbackFailure;
+                        }
+                    }, _ => updateCalls++, null)
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "Next", _ => { guardCalls++; return true; })
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance("StringContextInitialEnter", context);
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(enterCalls, Is.EqualTo(1));
+                Assert.That(updateCalls, Is.Zero);
+                Assert.That(guardCalls, Is.Zero);
+                Assert.That(handle.CurrentState, Is.EqualTo("Active"));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(_capturedExceptions, Does.Contain(callbackFailure));
+
+                FsmApi.Interaction.Update("Update");
+                Assert.That(enterCalls, Is.EqualTo(1), "An invalid context must suspend scheduled updates.");
+
+                context.IsValid = true;
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(enterCalls, Is.EqualTo(2), "A failed Enter must be retried after context re-entry.");
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentState, Is.EqualTo("Next"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1),
+                    "A successful re-entry does not reset cumulative instance error accounting.");
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByUpdate_SuspendsStringHandleAndSkipsTransitions()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new MutableTestContext();
+            var updateCalls = 0;
+            var guardCalls = 0;
+            var callbackFailure = new InvalidOperationException("string Update invalidated context");
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("StringContextUpdate", -1, "Update")
+                    .State("Active", null, ctx =>
+                    {
+                        updateCalls++;
+                        if (updateCalls == 1)
+                        {
+                            ctx.IsValid = false;
+                            throw callbackFailure;
+                        }
+                    }, null)
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "Next", _ => { guardCalls++; return true; })
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance("StringContextUpdate", context);
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.Zero);
+                Assert.That(handle.CurrentState, Is.EqualTo("Active"));
+                Assert.That(handle.HasEnteredCurrentState, Is.True);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
+                Assert.That(_capturedExceptions, Does.Contain(callbackFailure));
+
+                FsmApi.Interaction.Update("Update");
+                Assert.That(updateCalls, Is.EqualTo(1), "An invalid context must suspend scheduled updates.");
+
+                context.IsValid = true;
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(updateCalls, Is.EqualTo(2));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentState, Is.EqualTo("Next"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts()[handle], Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByTransitionGuard_StopsStringTransitionEvaluation()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new MutableTestContext();
+            var firstGuardCalls = 0;
+            var laterGuardCalls = 0;
+            var guardFailure = new InvalidOperationException("string guard invalidated context");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("StringContextGuard", -1, "Update")
+                    .State("Active", null, null, null)
+                    .State("FirstTarget", null, null, null)
+                    .State("LaterTarget", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "FirstTarget", ctx =>
+                    {
+                        firstGuardCalls++;
+                        if (firstGuardCalls == 1)
+                        {
+                            ctx.IsValid = false;
+                            throw guardFailure;
+                        }
+                        return false;
+                    })
+                    .Transition("Active", "LaterTarget", _ => { laterGuardCalls++; return true; })
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance("StringContextGuard", context);
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(firstGuardCalls, Is.EqualTo(1));
+                Assert.That(laterGuardCalls, Is.Zero);
+                Assert.That(handle.CurrentState, Is.EqualTo("Active"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "Transition-condition failures remain diagnostic-only.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(_capturedExceptions, Does.Contain(guardFailure));
+
+                context.IsValid = true;
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(firstGuardCalls, Is.EqualTo(2));
+                Assert.That(laterGuardCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentState, Is.EqualTo("LaterTarget"));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
+        public void ContextInvalidatedThenThrownByExit_RequiresStringHandleReentryBeforeResuming()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var context = new MutableTestContext();
+            var enterCalls = 0;
+            var updateCalls = 0;
+            var exitCalls = 0;
+            var guardCalls = 0;
+            var exitFailure = new InvalidOperationException("string Exit invalidated context");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("StringContextExit", -1, "Update")
+                    .State("Active", _ => enterCalls++, _ => updateCalls++, ctx =>
+                    {
+                        exitCalls++;
+                        if (exitCalls == 1)
+                        {
+                            ctx.IsValid = false;
+                            throw exitFailure;
+                        }
+                    })
+                    .State("Next", null, null, null)
+                    .WithInitialState("Active")
+                    .Transition("Active", "Next", _ => { guardCalls++; return true; })
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance("StringContextExit", context);
+
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(context.IsValid, Is.False);
+                Assert.That(enterCalls, Is.EqualTo(1));
+                Assert.That(updateCalls, Is.EqualTo(1));
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(exitCalls, Is.EqualTo(1));
+                Assert.That(handle.CurrentState, Is.EqualTo("Active"));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "Exit failures remain diagnostic-only.");
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(_capturedExceptions, Does.Contain(exitFailure));
+
+                FsmApi.Interaction.Update("Update");
+                Assert.That(enterCalls, Is.EqualTo(1), "An invalid context must suspend re-entry.");
+
+                context.IsValid = true;
+                FsmApi.Interaction.Update("Update");
+
+                Assert.That(enterCalls, Is.EqualTo(2));
+                Assert.That(updateCalls, Is.EqualTo(2));
+                Assert.That(guardCalls, Is.EqualTo(2));
+                Assert.That(exitCalls, Is.EqualTo(2));
+                Assert.That(handle.CurrentState, Is.EqualTo("Next"));
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            }
+            finally
+            {
                 FsmApi.Error.Reset();
                 FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
                 FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
