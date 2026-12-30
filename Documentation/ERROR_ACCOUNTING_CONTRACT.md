@@ -1,0 +1,71 @@
+# Error Accounting Contract
+
+**Status:** implementation contract snapshot; parity is not yet declared complete.  
+**Source branch:** `development`  
+**Assessment:** 2026-12-29
+
+This document records the observable error-accounting behavior currently implemented by the string-backed and integer-backed FSM runtimes. It is deliberately explicit about representation-specific ownership and cleanup boundaries.
+
+## Shared threshold meaning
+
+- `InstanceErrorThreshold` is the cumulative number of reported failures for one live instance that causes its removal to be scheduled.
+- `DefinitionErrorThreshold` is the cumulative number of instance removals attributed to one definition that causes definition teardown to be scheduled.
+- Successful updates do not automatically clear either counter. These are cumulative counts, not consecutive-failure streaks.
+- A threshold crossing is acted on once for a pending instance/definition. Further updates skip an instance marked pending destruction.
+- The threshold values are shared configuration on `FsmApi.Error`; the counters are not shared between the two runtime representations.
+
+## Representation comparison
+
+| Concern | String-backed runtime | Integer-backed runtime |
+|---|---|---|
+| Instance counter owner | Static `FsmApi.Error` registry, keyed by `FSMHandle` | Owning `FSMRuntime`, keyed by `FSMHandleInt` |
+| Definition counter key | Definition name (`string`) | Definition ID (`int`) |
+| Instance threshold action | Marks handle pending and enqueues deferred teardown | Marks handle pending and adds it to the runtime's pending-removal list |
+| Definition threshold action | Enqueues definition destruction through the deferred queue | Adds definition ID to pending unregistration |
+| Cleanup boundary | Deferred queue processing by the string runtime's update path | End of the owning runtime's `Update` / `UpdateAll` call |
+| Counter getters | Return the live mutable dictionaries | Return defensive dictionary snapshots |
+| Instance reset | `FsmApi.Error.ResetInstanceErrorCount(handle)` | `runtime.ResetInstanceErrorCount(handle)` |
+| Definition reset | `FsmApi.Error.ResetDefinitionErrorCount(name)` | `runtime.ResetDefinitionErrorCount(id)` |
+| Global reset | `FsmApi.Error.Reset()` clears both string registries; it does not cancel already queued teardown | No global reset; counters belong to each runtime |
+
+## Direct versus scheduled operations
+
+For integer-backed handles, the handle's error reporter records the failure and queues threshold cleanup on its owning runtime. A direct `FSMHandleInt.Update()` can therefore cross a threshold without immediately draining pending lifecycle work. The next owning runtime `Update` or `UpdateAll` call reaches the cleanup boundary in its `finally` path. Runtime-scheduled updates reach that boundary at the end of the same call.
+
+For string-backed handles, threshold cleanup is enqueued in the shared deferred-modification queue. The instance is marked pending immediately, preventing later callbacks from continuing while structural removal waits for deferred processing. `FsmApi.Error.Reset()` clears counters but does not cancel teardown actions already queued.
+
+## Diagnostic and counter semantics
+
+- Each reported instance failure increments that instance's counter and emits an internal API diagnostic.
+- When the instance threshold is crossed, one definition-level failure is recorded for the resulting instance removal.
+- Multiple instances of one definition therefore contribute independently to the definition counter, once each when they reach their instance threshold.
+- Integer counters remain isolated to their owning runtime. They are not routed through the string-backed static registries.
+- String getter results are mutable live dictionaries despite historical XML comments describing them as read-only. Integer getter results are snapshots. Consumers must not assume the same mutability semantics across representations.
+- Integer instance counters are cleared during instance removal; integer definition counters are cleared during unregistration. String counters are cleared by the corresponding teardown/reset paths.
+
+## Fault-injection and parity verification matrix
+
+The following matrix is the required coverage plan. It is not a claim that every cell is already covered by tests.
+
+| Failure source | String-backed | Integer-backed | Required observation |
+|---|---|---|---|
+| Enter callback | Verify | Verify | Counter increment, diagnostic, threshold action |
+| Update callback | Verify | Verify | Counter increment, pending state, cleanup boundary |
+| Exit callback | Verify | Verify | Exception isolation and teardown result |
+| Transition condition | Verify | Verify | Counter ownership and callback continuation |
+| Forced transition | Verify | Verify | Error reporting and lifecycle state |
+| Invalid context | Verify | Verify | Suspension/resumption and counter behavior |
+| Teardown callback | Verify | Verify | Exception isolation and counter cleanup |
+| Direct handle update | Verify | Verify | Deferred cleanup timing |
+| Runtime-scheduled update | Verify | Verify | Same-tick versus next-tick cleanup |
+| Multiple instances, one definition | Verify | Verify | Definition count increments once per failed-instance removal |
+| Getter/reset semantics | Verify | Verify | Live dictionary versus snapshot; reset ownership |
+
+## Remaining parity decisions
+
+1. Decide whether the string getter's live-dictionary behavior is intentionally public or should be replaced only through a compatibility-reviewed API change.
+2. Decide whether direct integer handle operations should remain pending until the owning runtime next updates, or whether the handle should expose/trigger an explicit safe drain boundary. Do not silently drain lifecycle mutations from inside a callback.
+3. Complete the fault-injection matrix above against both representations, including exact diagnostics and teardown exceptions.
+4. Add exact-head .NET 10 evidence and link the completed test matrix from the evidence ledger and API traceability record.
+
+Until those items are verified, error-accounting parity remains an open release gate tracked by [issue #61](https://github.com/TrentBest/FSM_API/issues/61) and the broader correctness gate [issue #37](https://github.com/TrentBest/FSM_API/issues/37).
