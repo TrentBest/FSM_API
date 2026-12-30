@@ -273,5 +273,39 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(handle.CurrentStateID, Is.EqualTo(20));
         }
 
+
+        [Test]
+        public void Initialize_EntryFailureLeavesHandleEligibleForRetry()
+        {
+            var callbackException = new System.InvalidOperationException("first initialize attempt failed");
+            var enterAttempts = 0;
+            var fsm = new IntegerFSM(32);
+            fsm.AddState(new IntegerFSMState(10, _ =>
+            {
+                enterAttempts++;
+                if (enterAttempts == 1)
+                {
+                    throw callbackException;
+                }
+            }, null, null));
+
+            var handle = new IntegerFSMHandle(fsm, new TestContext());
+
+            var thrown = Assert.Throws<System.InvalidOperationException>(() => handle.Initialize());
+
+            Assert.That(thrown, Is.SameAs(callbackException));
+            Assert.That(enterAttempts, Is.EqualTo(1));
+            Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+            Assert.That(handle.HasEnteredCurrentState, Is.False);
+            Assert.That(handle.IsDestroyed, Is.False);
+
+            Assert.DoesNotThrow(() => handle.Initialize());
+
+            Assert.That(enterAttempts, Is.EqualTo(2));
+            Assert.That(handle.CurrentStateID, Is.EqualTo(10));
+            Assert.That(handle.HasEnteredCurrentState, Is.True);
+            Assert.That(handle.IsDestroyed, Is.False);
+        }
+
     }
 }
