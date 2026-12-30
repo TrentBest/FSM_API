@@ -957,6 +957,48 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void ResetFSMInstance_TargetEntryFailure_PropagatesAndRemainsDiagnosticOnlyForStringRuntime()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var callbackException = new InvalidOperationException("string reset initial entry failed");
+            Exception reportedException = null;
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) => reportedException = exception;
+            FsmApi.Error.InstanceErrorThreshold = 5;
+            FsmApi.Error.DefinitionErrorThreshold = 3;
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("StringResetEntryFailure", 0, "Update")
+                    .State("Initial", _ => throw callbackException, null, null)
+                    .State("Active", null, null, null)
+                    .WithInitialState("Initial")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "StringResetEntryFailure",
+                    new MockStateContext("Initial", "StringResetEntryFailure"));
+
+                handle.TransitionTo("Active");
+
+                Assert.Throws<InvalidOperationException>(() => handle.ResetFSMInstance());
+
+                Assert.That(reportedException, Is.SameAs(callbackException));
+                Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False,
+                    "A direct reset target-entry failure is diagnostic-only, not instance-accounted.");
+                Assert.That(handle.IsDestroyed, Is.False);
+                Assert.That(handle.CurrentState, Is.EqualTo("Initial"));
+                Assert.That(handle.HasEnteredCurrentState, Is.False);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void ContextInvalidatedThenThrownByInitialEnter_SuspendsStringHandleUntilReentry()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
