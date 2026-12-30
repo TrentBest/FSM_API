@@ -913,6 +913,39 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void TransitionGuard_UnregisterDuringUpdatePreventsTransitionAndExitsSourceOnce()
+        {
+            var sourceExitCalls = 0;
+            var guardCalls = 0;
+            var targetEnterCalls = 0;
+            var definition = new IntegerFSM(61026, processRate: -1);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
+            definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+            definition.AddAnyStateTransition(20, _ =>
+            {
+                guardCalls++;
+                Assert.That(runtime.Unregister(61026), Is.True);
+                return true;
+            });
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61026, new TestContext());
+
+            runtime.UpdateAll();
+
+            Assert.That(guardCalls, Is.EqualTo(1));
+            Assert.That(sourceExitCalls, Is.EqualTo(1),
+                "A pending unregister from a transition guard must tear down the active source exactly once.");
+            Assert.That(targetEnterCalls, Is.Zero,
+                "A transition must not proceed after its guard schedules owner teardown.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61026), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
