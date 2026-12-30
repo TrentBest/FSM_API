@@ -245,7 +245,7 @@ namespace TheSingularityWorkshop.FSM_API.IntegerBacked
         /// <summary>Invokes this handle's Exit callback while preventing same-handle reentrant duplication.</summary>
         internal void ExitState(FSMState state)
         {
-            if (state == null || _isExecutingExitCallback)
+            if (state == null || _isExecutingExitCallback || HasExitedCurrentState)
             {
                 return;
             }
