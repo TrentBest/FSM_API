@@ -1248,3 +1248,31 @@ The README and getting-started guide on `development` already use the establishe
 This documentation checkpoint triggers the development Pages validation workflow. The Pages workflow may build and validate its artifact, but its Sith gate must hold public deployment while the live branch inventory is above exactly `development` + `master`. No NuGet publication is authorized.
 
 **Current disposition: NOT READY FOR MANUAL BRANCH DELETION.** Preserve unique work, reconcile selectively on `development`, then refresh this inventory. No branch deletion, PR merge/closure, master change, or package publication was performed by this checkpoint.
+
+
+## Live inventory refresh (2026-12-29)
+
+This refresh replaces the stale branch-count assumptions in earlier audit notes with the current GitHub branch listing. It is an observation update only; it does not authorize branch deletion, PR closure, history rewriting, or a merge to `master`.
+
+**Observed refs:** `development` = `cee81bdc095edd940334d6e229f01e145a63d905`; `master` = `01a9e64dbb707f057e883beb2b2bf9ac3000b471`. The live branch endpoint returned **16 branches**: the two enduring branches plus **14 surplus branches**. The exact-two-branch gate therefore remains non-compliant.
+
+| Surplus branch | Current head | Open PR / current evidence |
+|---|---|---|
+| `RefactoringToHashBacking` | `d18ca45d2013762367db140673c41d2fafa44c30` | No open PR was present in the current open-PR listing; historical design evidence still needs disposition. |
+| `benchmark-contract-docs` | `52461ccb9c9826785428cadee50c2bea7b4798f9` | PR #25 open/draft; benchmark methodology and evidence require review. |
+| `docs/benchmarking` | `b0b8ab4fb806e9fc6cb090d14b7c4512fa53877d` | PR #20 open/draft; preserve reproducible evidence only. |
+| `docs/fsm-api-theory-and-living-svg` | `6701ee9ff3ce0f7320041084442c7f3872581bab` | PR #43 open/draft, based on `fix/integer-definition-reregistration`; dependent branch relationship must be resolved. |
+| `docs/readme-standard` | `b6b0b39e2156f5123f38fbed584b3281fcba258a` | PR #22 open; compare documentation against current standard before retirement. |
+| `experience/control-room-pages` | `3d3960da38de9e8939b707374ea64bb4d0a02b95` | PR #53 open/draft; experience source needs explicit disposition. |
+| `experience/fsm-api-cinematic-arrival` | `9836d3436dcde3cab28f9c6b5d9b5ede0a86e760` | PR #54 open/draft, based on the Control Room branch. |
+| `feature/fsm-api-2.0` | `dd96646a3718923bb87a48af695a0c5b6819db8e` | PR #18 open/draft; historical implementation is 93 commits ahead / 1,292 behind in the current issue #66 assessment; not a wholesale merge source. |
+| `feature/fsm-api-evidence-experience` | `df9a36d301c1694b99fb3819fad3928031064e74` | PR #49 open/draft; source and documentation overlap require selective review. |
+| `feature/fsm-api-pages-experience` | `8eb9171fa96fe1bcc300f0a3adf130fbc39b8554` | PR #46 open/draft; Pages experience source requires disposition. |
+| `feature/fsm-api-pages-lab` | `61116d7074856522ca511bb6f39547628d9ffb38` | PR #51 open; Pages experience source requires disposition. |
+| `fix/integer-array-capacity-current` | `2def5ab6de0f3ca865be0de3aa588be857d3d64d` | PR #57 open/draft; current compare reports 4 unique commits and 4 changed files. |
+| `fix/integer-definition-reregistration` | `c806ed96b20d7b1c22c835e2eb4610e3efcf9586` | PR #42 open/draft; current compare reports 140 unique commits and 24 changed files; PR #43 is based on this branch. |
+| `test/integer-scheduler-parity-current` | `4ab73e6502081bd6eff0633de0aa152d4cfbd632` | PR #58 open/draft; current compare reports 1 unique commit and 1 changed test file. |
+
+The current open-PR listing contains **13 PRs** associated with these surplus branches. In particular, PRs #42, #43, #54, and #58 have branch dependencies or unique commits that must not be discarded by a blanket cleanup. The latest development CI evidence visible during this refresh is green for commit `cee81bdc095edd940334d6e229f01e145a63d905`: .NET run #1815, Sith Policy run #1554, and FSM_API Documentation Pages run #672 all completed successfully on 2026-12-20.
+
+**Disposition:** not ready for manual branch deletion. Keep the current branch heads intact while the unique work and dependent PRs are reconciled. Continue all integration on `development`; leave `master` unchanged. No branches were created, deleted, renamed, or merged by this refresh. No NuGet/package operation was performed.
