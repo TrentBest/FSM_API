@@ -1097,6 +1097,49 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ScheduledTransition_TargetEnterUnregistersAndThrowsStillExitsTargetOnce()
+        {
+            var guardCalls = 0;
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var targetExitCalls = 0;
+            var expected = new InvalidOperationException("target entry failed after unregister");
+            var definition = new IntegerFSM(61031, processRate: -1);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
+            definition.AddState(new IntegerFSMState(20, _ =>
+            {
+                targetEnterCalls++;
+                Assert.That(runtime.Unregister(61031), Is.True);
+                throw expected;
+            }, null, _ => targetExitCalls++));
+            definition.AddTransition(10, 20, _ =>
+            {
+                guardCalls++;
+                return true;
+            });
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61031, new TestContext());
+
+            runtime.UpdateAll();
+            Assert.That(handle.CurrentStateID, Is.EqualTo(20));
+            Assert.That(handle.HasEnteredCurrentState, Is.False);
+
+            runtime.UpdateAll();
+
+            Assert.That(guardCalls, Is.EqualTo(1));
+            Assert.That(sourceExitCalls, Is.EqualTo(1));
+            Assert.That(targetEnterCalls, Is.EqualTo(1));
+            Assert.That(targetExitCalls, Is.EqualTo(1),
+                "Deferred teardown must exit the committed target once even when its Enter callback unregisters and throws.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61031), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
