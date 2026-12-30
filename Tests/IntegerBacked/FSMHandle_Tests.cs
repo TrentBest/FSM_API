@@ -315,6 +315,12 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var targetEnterAttempts = 0;
             var sourceExitFailure = new System.InvalidOperationException("source exit failed during reset");
             var targetEntryFailure = new System.InvalidOperationException("first reset entry failed");
+            var reportedExceptions = new System.Collections.Generic.List<System.Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reportedExceptions.Add(exception);
+            };
+            FsmApi.Error.OnInternalApiError += handler;
             var fsm = new IntegerFSM(33);
             fsm.AddState(new IntegerFSMState(10, _ =>
             {
@@ -336,6 +342,8 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             var thrown = Assert.Throws<System.InvalidOperationException>(() => handle.ResetFSMInstance());
 
             Assert.That(thrown, Is.SameAs(targetEntryFailure));
+            Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
+                "The source Exit diagnostic must precede the target Enter diagnostic, preserving both original exceptions.");
             Assert.That(sourceExitCount, Is.EqualTo(1));
             Assert.That(targetEnterAttempts, Is.EqualTo(2));
             Assert.That(handle.CurrentStateID, Is.EqualTo(20));
@@ -348,6 +356,10 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
             Assert.That(targetEnterAttempts, Is.EqualTo(3));
             Assert.That(handle.CurrentStateID, Is.EqualTo(10));
             Assert.That(handle.HasEnteredCurrentState, Is.True);
+            Assert.That(reportedExceptions, Is.EqualTo(new[] { sourceExitFailure, targetEntryFailure }),
+                "Retry must not emit either callback diagnostic again.");
+
+            FsmApi.Error.OnInternalApiError -= handler;
         }
 
     }
