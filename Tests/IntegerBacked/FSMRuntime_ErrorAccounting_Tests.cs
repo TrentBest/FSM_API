@@ -852,6 +852,36 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ForcedTransition_UnregisterFromSourceExitDoesNotInvokeExitTwice()
+        {
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var definition = new IntegerFSM(61024, processRate: 0);
+            var runtime = new IntegerFSMRuntime();
+
+            definition.AddState(new IntegerFSMState(10, null, null, _ =>
+            {
+                sourceExitCalls++;
+                Assert.That(runtime.Unregister(61024), Is.True);
+            }));
+            definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+
+            runtime.Register(definition);
+            var handle = runtime.CreateInstance(61024, new TestContext());
+            handle.Initialize();
+
+            Assert.DoesNotThrow(() => handle.TransitionTo(20));
+
+            Assert.That(sourceExitCalls, Is.EqualTo(1),
+                "Unregistering from the active Exit callback must not cause teardown to invoke that same Exit again.");
+            Assert.That(targetEnterCalls, Is.Zero,
+                "A forced transition must stop after its Exit callback destroys the owning handle.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(runtime.Contains(61024), Is.False);
+            Assert.That(runtime.GetHandleCount(0), Is.Zero);
+        }
+
+        [Test]
         public void Unregister_ContinuesDestroyingSiblingHandlesWhenExitThrows()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
