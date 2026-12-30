@@ -313,6 +313,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         {
             var sourceExitCount = 0;
             var targetEnterAttempts = 0;
+            var sourceExitFailure = new System.InvalidOperationException("source exit failed during reset");
             var targetEntryFailure = new System.InvalidOperationException("first reset entry failed");
             var fsm = new IntegerFSM(33);
             fsm.AddState(new IntegerFSMState(10, _ =>
@@ -323,7 +324,11 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                     throw targetEntryFailure;
                 }
             }, null, null));
-            fsm.AddState(new IntegerFSMState(20, null, null, _ => sourceExitCount++));
+            fsm.AddState(new IntegerFSMState(20, null, null, _ =>
+            {
+                sourceExitCount++;
+                throw sourceExitFailure;
+            }));
             var handle = new IntegerFSMHandle(fsm, new TestContext());
             handle.Initialize();
             handle.TransitionTo(20);
