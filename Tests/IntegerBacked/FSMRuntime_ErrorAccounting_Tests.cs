@@ -1056,6 +1056,62 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ScheduledStateTransition_SourceExitUnregistersAndThrowsDoesNotRepeatExitOrEnterTarget()
+        {
+            var conditionCalls = 0;
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var sourceExitFailure = new InvalidOperationException("source exit failed after unregister");
+            var diagnostics = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) diagnostics.Add(exception);
+            };
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61032, processRate: -1);
+                var runtime = new IntegerFSMRuntime();
+
+                definition.AddState(new IntegerFSMState(10, null, null, _ =>
+                {
+                    sourceExitCalls++;
+                    Assert.That(runtime.Unregister(61032), Is.True);
+                    throw sourceExitFailure;
+                }));
+                definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+                definition.AddTransition(10, 20, _ =>
+                {
+                    conditionCalls++;
+                    return true;
+                });
+
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61032, new TestContext());
+
+                runtime.UpdateAll();
+
+                Assert.That(conditionCalls, Is.EqualTo(1));
+                Assert.That(sourceExitCalls, Is.EqualTo(1),
+                    "Deferred teardown must not invoke a source Exit callback again after it unregisters and throws.");
+                Assert.That(targetEnterCalls, Is.Zero,
+                    "A target must not be entered when its source Exit callback fails.");
+                Assert.That(diagnostics, Has.Count.EqualTo(1));
+                Assert.That(diagnostics[0], Is.SameAs(sourceExitFailure));
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61032), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
         public void ScheduledTransition_TargetEnterUnregistersDefinitionAndExitsTargetOnce()
         {
             var guardCalls = 0;
