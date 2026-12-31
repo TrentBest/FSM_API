@@ -961,6 +961,56 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void ForcedTransition_TargetEnterUnregistersAndThrowsExitsCommittedTargetOnce()
+        {
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var targetExitCalls = 0;
+            var targetEnterFailure = new InvalidOperationException("forced target enter failed after unregister");
+            var diagnostics = new List<(string Message, Exception Exception)>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, exception) =>
+                diagnostics.Add((message, exception));
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61034, processRate: 0);
+                var runtime = new IntegerFSMRuntime();
+                definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
+                definition.AddState(new IntegerFSMState(20, _ =>
+                {
+                    targetEnterCalls++;
+                    Assert.That(runtime.Unregister(61034), Is.True);
+                    throw targetEnterFailure;
+                }, null, _ => targetExitCalls++));
+
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61034, new TestContext());
+                handle.Initialize();
+
+                var thrown = Assert.Throws<InvalidOperationException>(() => handle.TransitionTo(20));
+
+                Assert.That(thrown, Is.SameAs(targetEnterFailure));
+                Assert.That(sourceExitCalls, Is.EqualTo(1));
+                Assert.That(targetEnterCalls, Is.EqualTo(1));
+                Assert.That(targetExitCalls, Is.EqualTo(1),
+                    "Re-entrant teardown must exit the committed target exactly once even when its Enter callback throws.");
+                Assert.That(diagnostics, Has.Count.EqualTo(1));
+                Assert.That(diagnostics[0].Message, Does.Contain("Enter logic of integer state '20'"));
+                Assert.That(diagnostics[0].Exception, Is.SameAs(targetEnterFailure));
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61034), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
         public void TransitionGuard_UnregisterDuringUpdatePreventsTransitionAndExitsSourceOnce()
         {
             var sourceExitCalls = 0;
