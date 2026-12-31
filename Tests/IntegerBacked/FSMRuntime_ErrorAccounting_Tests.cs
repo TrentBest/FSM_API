@@ -995,9 +995,12 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
                 Assert.That(targetEnterCalls, Is.EqualTo(1));
                 Assert.That(targetExitCalls, Is.EqualTo(1),
                     "Re-entrant teardown must exit the committed target exactly once even when its Enter callback throws.");
-                Assert.That(diagnostics, Has.Count.EqualTo(1));
+                Assert.That(diagnostics, Has.Count.EqualTo(2),
+                    "The FSM callback reports the Enter failure, then the direct handle reports the failed TransitionTo operation.");
                 Assert.That(diagnostics[0].Message, Does.Contain("Enter logic of integer state '20'"));
                 Assert.That(diagnostics[0].Exception, Is.SameAs(targetEnterFailure));
+                Assert.That(diagnostics[1].Message, Does.Contain("Transition to integer state 20 failed"));
+                Assert.That(diagnostics[1].Exception, Is.SameAs(targetEnterFailure));
                 Assert.That(handle.IsDestroyed, Is.True);
                 Assert.That(runtime.Contains(61034), Is.False);
                 Assert.That(runtime.GetHandleCount(0), Is.Zero);
