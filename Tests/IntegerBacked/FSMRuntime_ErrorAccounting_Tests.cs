@@ -1047,6 +1047,57 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void TransitionGuard_UnregistersAndThrowsDuringUpdateExitsSourceOnceWithoutTransition()
+        {
+            var sourceExitCalls = 0;
+            var guardCalls = 0;
+            var targetEnterCalls = 0;
+            var guardFailure = new InvalidOperationException("integer transition guard unregistered then failed");
+            var reported = new List<Exception>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (_, exception) =>
+            {
+                if (exception != null) reported.Add(exception);
+            };
+            var definition = new IntegerFSM(61035, processRate: -1);
+            var runtime = new IntegerFSMRuntime();
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                definition.AddState(new IntegerFSMState(10, null, null, _ => sourceExitCalls++));
+                definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+                definition.AddAnyStateTransition(20, _ =>
+                {
+                    guardCalls++;
+                    Assert.That(runtime.Unregister(61035), Is.True);
+                    throw guardFailure;
+                });
+
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61035, new TestContext());
+
+                Assert.DoesNotThrow(() => runtime.UpdateAll());
+
+                Assert.That(guardCalls, Is.EqualTo(1));
+                Assert.That(reported, Has.Count.EqualTo(1));
+                Assert.That(reported[0], Is.SameAs(guardFailure));
+                Assert.That(sourceExitCalls, Is.EqualTo(1),
+                    "Deferred unregister teardown must exit the source once even when the transition guard throws.");
+                Assert.That(targetEnterCalls, Is.Zero,
+                    "A failed guard must never commit the target transition.");
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61035), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
         public void StateUpdate_UnregisterDuringRuntimeUpdateSkipsTransitionsAndExitsSourceOnce()
         {
             var updateCalls = 0;
