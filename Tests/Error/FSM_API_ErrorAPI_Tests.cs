@@ -1030,9 +1030,12 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                     "Re-entrant definition destruction must not invoke the throwing source Exit callback a second time.");
                 Assert.That(targetEnterCalls, Is.Zero,
                     "The target must not be entered after the source Exit callback destroys its definition.");
-                Assert.That(diagnostics, Has.Count.EqualTo(1));
-                Assert.That(diagnostics[0].Message, Does.Contain("forced transition to 'Next'"));
+                Assert.That(diagnostics, Has.Count.EqualTo(2),
+                    "The FSM callback reports the Exit failure, then the direct handle reports the failed TransitionTo operation.");
+                Assert.That(diagnostics[0].Message, Does.Contain("Exit logic of state 'Active'"));
                 Assert.That(diagnostics[0].Exception, Is.SameAs(sourceExitFailure));
+                Assert.That(diagnostics[1].Message, Does.Contain("forced transition to 'Next'"));
+                Assert.That(diagnostics[1].Exception, Is.SameAs(sourceExitFailure));
                 Assert.That(handle.IsDestroyed, Is.True);
                 Assert.That(FsmApi.Interaction.Exists("ForcedExitDestroyThrow", "Update"), Is.False);
                 Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
