@@ -998,6 +998,54 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
 
 
         [Test]
+        public void DirectForcedTransition_SourceExitDestroysDefinitionAndThrowsDoesNotRepeatExitOrEnterTarget()
+        {
+            var sourceExitFailure = new InvalidOperationException("string forced source Exit failed after definition destruction");
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var diagnostics = new List<(string Message, Exception Exception)>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, exception) =>
+                diagnostics.Add((message, exception));
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ForcedExitDestroyThrow", 0, "Update")
+                    .State("Active", null, null, _ =>
+                    {
+                        sourceExitCalls++;
+                        FsmApi.Interaction.DestroyFiniteStateMachine("ForcedExitDestroyThrow", "Update");
+                        throw sourceExitFailure;
+                    })
+                    .State("Next", _ => targetEnterCalls++, null, null)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ForcedExitDestroyThrow",
+                    new MockStateContext("Active", "ForcedExitDestroyThrow"));
+
+                Assert.DoesNotThrow(() => handle.TransitionTo("Next"));
+
+                Assert.That(sourceExitCalls, Is.EqualTo(1),
+                    "Re-entrant definition destruction must not invoke the throwing source Exit callback a second time.");
+                Assert.That(targetEnterCalls, Is.Zero,
+                    "The target must not be entered after the source Exit callback destroys its definition.");
+                Assert.That(diagnostics, Has.Count.EqualTo(1));
+                Assert.That(diagnostics[0].Message, Does.Contain("forced transition to 'Next'"));
+                Assert.That(diagnostics[0].Exception, Is.SameAs(sourceExitFailure));
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Interaction.Exists("ForcedExitDestroyThrow", "Update"), Is.False);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
         public void ResetFSMInstance_TargetEntryFailure_PropagatesAndRemainsDiagnosticOnlyForStringRuntime()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
