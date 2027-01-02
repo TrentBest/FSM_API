@@ -930,6 +930,56 @@ namespace TheSingularityWorkshop.FSM_API.Tests.IntegerBacked
         }
 
         [Test]
+        public void DirectForcedTransition_SourceExitUnregistersDefinitionAndThrowsDoesNotRepeatExitOrEnterTarget()
+        {
+            var sourceExitFailure = new InvalidOperationException("integer forced source Exit failed after definition unregistration");
+            var sourceExitCalls = 0;
+            var targetEnterCalls = 0;
+            var diagnostics = new List<(string Message, Exception Exception)>();
+            FsmApi.Error.InternalApiErrorEventHandler handler = (message, exception) =>
+                diagnostics.Add((message, exception));
+            FsmApi.Error.OnInternalApiError += handler;
+
+            try
+            {
+                var definition = new IntegerFSM(61036, processRate: 0);
+                var runtime = new IntegerFSMRuntime();
+                definition.AddState(new IntegerFSMState(10, null, null, _ =>
+                {
+                    sourceExitCalls++;
+                    Assert.That(runtime.Unregister(61036), Is.True);
+                    throw sourceExitFailure;
+                }));
+                definition.AddState(new IntegerFSMState(20, _ => targetEnterCalls++, null, null));
+
+                runtime.Register(definition);
+                var handle = runtime.CreateInstance(61036, new TestContext());
+                handle.Initialize();
+                diagnostics.Clear();
+
+                Assert.DoesNotThrow(() => handle.TransitionTo(20));
+
+                Assert.That(sourceExitCalls, Is.EqualTo(1),
+                    "Re-entrant definition unregistration must not invoke the throwing source Exit callback a second time.");
+                Assert.That(targetEnterCalls, Is.Zero,
+                    "The target must not be entered after the source Exit callback unregisters its definition.");
+                Assert.That(diagnostics, Has.Count.EqualTo(1),
+                    "Definition unregistration tears down the handle during Exit; the callback failure is reported once without a second handle-operation diagnostic.");
+                Assert.That(diagnostics[0].Message, Does.Contain("Exit logic of integer state '10'"));
+                Assert.That(diagnostics[0].Exception, Is.SameAs(sourceExitFailure));
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(runtime.Contains(61036), Is.False);
+                Assert.That(runtime.GetHandleCount(0), Is.Zero);
+                Assert.That(runtime.GetInstanceErrorCounts(), Is.Empty);
+                Assert.That(runtime.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.OnInternalApiError -= handler;
+            }
+        }
+
+        [Test]
         public void ForcedTransition_UnregisterFromTargetEnterExitsCommittedTargetOnce()
         {
             var sourceExitCalls = 0;
