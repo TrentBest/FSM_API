@@ -564,6 +564,72 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         }
 
         [Test]
+        public void DefinitionThresholdTeardown_ContinuesDestroyingSiblingsWhenExitThrows()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var firstUpdateFailure = new InvalidOperationException("first string sibling update failed");
+            var secondUpdateFailure = new InvalidOperationException("second string sibling update failed");
+            var firstExitFailure = new InvalidOperationException("first string sibling exit failed");
+            var secondExitFailure = new InvalidOperationException("second string sibling exit failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 2;
+
+            try
+            {
+                var firstContext = new MutableTestContext { Name = "first string sibling" };
+                var secondContext = new MutableTestContext { Name = "second string sibling" };
+                FsmApi.Create.CreateFiniteStateMachine("StringSiblingThresholdTeardown", 0, "Update")
+                    .State("Active", null, context =>
+                    {
+                        if (ReferenceEquals(context, firstContext))
+                            throw firstUpdateFailure;
+
+                        throw secondUpdateFailure;
+                    }, context =>
+                    {
+                        if (ReferenceEquals(context, firstContext))
+                            throw firstExitFailure;
+
+                        throw secondExitFailure;
+                    })
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+
+                var first = FsmApi.Create.CreateInstance("StringSiblingThresholdTeardown", firstContext);
+                var second = FsmApi.Create.CreateInstance("StringSiblingThresholdTeardown", secondContext);
+
+                // Exclude the ordinary registration diagnostic from this lifecycle trace.
+                _capturedErrorMessages.Clear();
+                _capturedExceptions.Clear();
+                _eventInvokeCount = 0;
+
+                Assert.DoesNotThrow(() => first.Update());
+                Assert.DoesNotThrow(() => second.Update());
+                FsmApi.Internal.ProcessDeferredModifications();
+
+                Assert.That(first.IsDestroyed, Is.True);
+                Assert.That(second.IsDestroyed, Is.True,
+                    "A throwing Exit callback on one threshold-crossing sibling must not prevent the other's teardown.");
+                Assert.That(FsmApi.Interaction.Exists("StringSiblingThresholdTeardown", "Update"), Is.False,
+                    "The definition threshold must unregister after both threshold-crossing siblings are removed.");
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+                Assert.That(_capturedExceptions.Count(x => ReferenceEquals(x, firstUpdateFailure)), Is.EqualTo(1));
+                Assert.That(_capturedExceptions.Count(x => ReferenceEquals(x, secondUpdateFailure)), Is.EqualTo(1));
+                Assert.That(_capturedExceptions.Count(x => ReferenceEquals(x, firstExitFailure)), Is.EqualTo(1));
+                Assert.That(_capturedExceptions.Count(x => ReferenceEquals(x, secondExitFailure)), Is.EqualTo(1));
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void DefinitionTeardown_ContinuesDestroyingSiblingsWhenExitThrows()
         {
             var exitCalls = 0;
