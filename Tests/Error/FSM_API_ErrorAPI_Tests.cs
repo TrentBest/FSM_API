@@ -818,6 +818,58 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         }
 
         [Test]
+        public void InteractionUpdate_ThresholdFailurePreservesDiagnosticOrderThroughThrowingExit()
+        {
+            var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
+            var previousDefinitionThreshold = FsmApi.Error.DefinitionErrorThreshold;
+            var updateFailure = new InvalidOperationException("scheduled string update failed");
+            var exitFailure = new InvalidOperationException("scheduled string teardown exit failed");
+            FsmApi.Error.InstanceErrorThreshold = 1;
+            FsmApi.Error.DefinitionErrorThreshold = 1;
+
+            try
+            {
+                FsmApi.Create.CreateFiniteStateMachine("ScheduledStringThresholdFailure", -1, "Update")
+                    .State("Active", null, _ => throw updateFailure, _ => throw exitFailure)
+                    .WithInitialState("Active")
+                    .BuildDefinition();
+                var handle = FsmApi.Create.CreateInstance(
+                    "ScheduledStringThresholdFailure",
+                    new MockStateContext("Active", "ScheduledStringThresholdFailure"));
+
+                // Ignore registration noise so this captures only the scheduled failure lifecycle.
+                _capturedErrorMessages.Clear();
+                _capturedExceptions.Clear();
+                _eventInvokeCount = 0;
+
+                Assert.DoesNotThrow(() => FsmApi.Interaction.Update("Update"));
+
+                Assert.That(_eventInvokeCount, Is.EqualTo(5));
+                Assert.That(_capturedErrorMessages[0], Does.Contain("FSM Instance 'ScheduledStringThresholdFailure'"));
+                Assert.That(_capturedExceptions[0], Is.SameAs(updateFailure));
+                Assert.That(_capturedErrorMessages[1], Does.Contain("hit InstanceErrorThreshold"));
+                Assert.That(_capturedExceptions[1], Is.Null);
+                Assert.That(_capturedErrorMessages[2], Does.Contain("has had a failing instance removed"));
+                Assert.That(_capturedExceptions[2], Is.Null);
+                Assert.That(_capturedErrorMessages[3], Does.Contain("hit DefinitionErrorThreshold"));
+                Assert.That(_capturedExceptions[3], Is.Null);
+                Assert.That(_capturedErrorMessages[4], Does.Contain("teardown"));
+                Assert.That(_capturedExceptions[4], Is.SameAs(exitFailure));
+
+                Assert.That(handle.IsDestroyed, Is.True);
+                Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+                Assert.That(FsmApi.Error.GetErrorCounts(), Is.Empty);
+                Assert.That(FsmApi.Error.GetDefinitionErrorCounts(), Is.Empty);
+            }
+            finally
+            {
+                FsmApi.Error.Reset();
+                FsmApi.Error.InstanceErrorThreshold = previousInstanceThreshold;
+                FsmApi.Error.DefinitionErrorThreshold = previousDefinitionThreshold;
+            }
+        }
+
+        [Test]
         public void DirectHandleUpdate_ThresholdFailurePreservesDiagnosticOrderUntilDeferredTeardown()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
