@@ -1023,6 +1023,7 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
                 var handle = FsmApi.Create.CreateInstance(
                     "ForcedExitDestroyThrow",
                     new MockStateContext("Active", "ForcedExitDestroyThrow"));
+                diagnostics.Clear();
 
                 Assert.DoesNotThrow(() => handle.TransitionTo("Next"));
 
