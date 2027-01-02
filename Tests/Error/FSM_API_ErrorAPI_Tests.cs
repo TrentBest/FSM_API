@@ -640,6 +640,47 @@ namespace TheSingularityWorkshop.FSM_API.Tests.Error
         }
 
         [Test]
+        public void TransitionGuard_DestroysDefinitionAndThrowsDuringUpdateExitsSourceOnceWithoutTransition()
+        {
+            var guardCalls = 0;
+            var exitCalls = 0;
+            var targetEnterCalls = 0;
+            var guardFailure = new InvalidOperationException("string transition guard failed after definition destruction");
+
+            FsmApi.Create.CreateFiniteStateMachine("GuardUnregisterThrow", -1, "Update")
+                .State("Active", null, null, _ => exitCalls++)
+                .State("Next", _ => targetEnterCalls++, null, null)
+                .WithInitialState("Active")
+                .Transition("Active", "Next", _ =>
+                {
+                    guardCalls++;
+                    FsmApi.Interaction.DestroyFiniteStateMachine("GuardUnregisterThrow", "Update");
+                    throw guardFailure;
+                })
+                .BuildDefinition();
+
+            var handle = FsmApi.Create.CreateInstance(
+                "GuardUnregisterThrow",
+                new MockStateContext("Active", "GuardUnregisterThrow"));
+
+            Assert.DoesNotThrow(() => FsmApi.Interaction.Update("Update"));
+
+            Assert.That(guardCalls, Is.EqualTo(1));
+            Assert.That(exitCalls, Is.EqualTo(1),
+                "Destroying the definition from its guard must exit the active source exactly once.");
+            Assert.That(targetEnterCalls, Is.Zero,
+                "A throwing guard must not enter the transition target.");
+            Assert.That(handle.IsDestroyed, Is.True);
+            Assert.That(FsmApi.Interaction.Exists("GuardUnregisterThrow", "Update"), Is.False);
+            Assert.That(FsmApi.Internal.TotalFsmHandleCount, Is.Zero);
+            Assert.That(FsmApi.Error.GetErrorCounts().ContainsKey(handle), Is.False);
+            Assert.That(FsmApi.Error.GetDefinitionErrorCounts().ContainsKey("GuardUnregisterThrow"), Is.False);
+            Assert.That(_capturedExceptions, Does.Contain(guardFailure),
+                "The original guard exception must remain observable through diagnostics.");
+        }
+
+
+        [Test]
         public void DirectForcedTransitionTargetEnterFailure_UsesStringInstanceErrorAccounting()
         {
             var previousInstanceThreshold = FsmApi.Error.InstanceErrorThreshold;
